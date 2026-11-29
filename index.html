@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v212 — noms anglais des protéines en italique et zoom des images -->
+<!-- SimpleBrain v213 — préparation scientifique compatible avec les réponses en texte -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -224,7 +224,7 @@
 <div class="prompt-library" id="promptLibrary" role="dialog" aria-modal="true" aria-labelledby="promptLibraryTitle" hidden><section class="prompt-library-panel"><div class="prompt-library-head"><h2 id="promptLibraryTitle">Bibliothèque de prompts</h2><button class="prompt-library-close" id="closePromptLibrary" type="button" aria-label="Fermer">×</button></div><div class="prompt-library-tools"><select id="promptCategoryFilter" aria-label="Catégorie de prompts"></select><input id="promptSearch" type="search" placeholder="Rechercher un prompt…" autocomplete="off"><button class="primary" id="newPrompt" type="button">＋ Prompt</button></div><div class="prompt-library-actions"><button id="newPromptCategory" type="button">＋ Catégorie</button><button id="renamePromptCategory" type="button">Renommer la catégorie</button><button id="deletePromptCategory" type="button">Supprimer la catégorie</button></div><div class="prompt-library-list" id="promptLibraryList"></div><form class="prompt-editor" id="promptEditor" hidden><input id="promptId" type="hidden"><label><span>Titre du prompt</span><input id="promptTitle" required maxlength="140" autocomplete="off"></label><label><span>Catégorie</span><select id="promptCategory" required></select></label><label><span>Contenu</span><textarea id="promptContent" required spellcheck="true"></textarea></label><div class="prompt-editor-buttons"><button id="cancelPromptEdit" type="button">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form><div class="prompt-library-status" id="promptLibraryStatus" role="status"></div></section></div>
 <dialog id="imageZoomDialog" aria-labelledby="imageZoomTitle"><div class="image-zoom-toolbar"><h2 id="imageZoomTitle">Image agrandie</h2><button id="imageZoomOut" type="button" aria-label="Réduire le zoom">−</button><output id="imageZoomLevel" aria-live="polite">100 %</output><button id="imageZoomIn" type="button" aria-label="Augmenter le zoom">＋</button><button id="imageZoomFit" type="button">Ajuster</button><a id="imageZoomDownload" download="simplebrain-image.png">Télécharger</a><button id="imageZoomClose" type="button" aria-label="Fermer l’image agrandie">Fermer ×</button></div><p id="imageZoomHelp">Boutons ＋ / − ou molette pour zoomer · Glisser ou faire défiler pour explorer · Échap pour fermer</p><p id="imageZoomPictureError" role="alert" hidden></p><div id="imageZoomViewport" tabindex="0" aria-label="Image agrandie, défilement horizontal et vertical"><img id="imageZoomPicture" alt="Image scientifique agrandie" draggable="false"></div></dialog>
 <dialog id="drawingDialog" aria-labelledby="drawingTitle"><form id="drawingForm">
-<div class="drawing-head"><h2 id="drawingTitle">Dessiner · v212</h2><button type="button" id="closeDrawingDialog" aria-label="Fermer">×</button></div>
+<div class="drawing-head"><h2 id="drawingTitle">Dessiner · v213</h2><button type="button" id="closeDrawingDialog" aria-label="Fermer">×</button></div>
 <label>Type de dessin<select id="drawingKind"><option value="free">Dessin libre</option><option value="scientific">Infographie scientifique</option></select></label>
 <label>Sujet<textarea id="drawingSubject" required placeholder="Ex. : Dessine l’apoptose, compare un nucléoside et un nucléotide…"></textarea></label>
 <div id="drawingScientificOptions" hidden><p class="drawing-help">Biologie cellulaire et moléculaire, biochimie structurale et métabolique. Fiches numérotées à gauche, schéma annoté à droite, légende et synthèse.</p><div class="drawing-grid">
@@ -608,22 +608,37 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     $('drawingDialogError').textContent='';updateDrawingOptions();$('drawingDialog').showModal();$('drawingSubject').focus();
   }
   function readDrawingOptions(){return {kind:$('drawingKind').value,domain:$('drawingDomain').value,level:$('drawingLevel').value,format:$('drawingFormat').value,explain:$('drawingExplain').checked,instructions:$('drawingInstructions').value.trim()||DEFAULT_INFOGRAPHIC_INSTRUCTIONS}}
-  function validateInfographicPlan(raw){
-    const text=String(raw||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
-    let plan;try{plan=JSON.parse(text)}catch{throw Error('Le plan scientifique reçu est illisible. Réessayez ; aucune image n’a été demandée.')}
-    if(!plan||typeof plan.visualPrompt!=='string'||!plan.visualPrompt.trim()||typeof plan.explanation!=='string'||!plan.explanation.trim())throw Error('Le plan scientifique est incomplet. Réessayez ; aucune image n’a été demandée.');
+  function validateInfographicPlan(raw,metadata={}){
+    if(metadata.refusal||metadata.finishReason==='content_filter')throw Error('Le modèle de préparation n’a pas fourni de plan exploitable. Aucune image n’a été demandée.');
+    if(metadata.finishReason==='length'||metadata.finishReason==='max_tokens')throw Error('Le contenu scientifique a été interrompu par la limite de réponse. Augmentez cette limite dans les réglages, puis réessayez. Aucune image n’a été demandée.');
+    const text=String(raw||'').replace(/^\uFEFF/,'').trim().replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
+    if(!text)throw Error('Le modèle de préparation a renvoyé une réponse vide. Réessayez ou choisissez un autre modèle. Aucune image n’a été demandée.');
+    // Compatibilité avec les anciens plans JSON, les blocs de code et les réponses Markdown.
+    const clean=text.replace(/^```(?:json|markdown|md|text)?\s*\n?/i,'').replace(/\s*```$/,'').trim();
+    const candidates=[clean];
+    const fenced=text.match(/```json\s*([\s\S]*?)```/i);if(fenced)candidates.push(fenced[1].trim());
+    const first=clean.indexOf('{'),last=clean.lastIndexOf('}');if(first>=0&&last>first)candidates.push(clean.slice(first,last+1));
+    let plan=null;
+    for(const candidate of candidates){
+      try{const value=JSON.parse(candidate);if(value&&typeof value.visualPrompt==='string'&&value.visualPrompt.trim()&&typeof value.explanation==='string'&&value.explanation.trim()){plan={visualPrompt:value.visualPrompt.trim(),explanation:value.explanation.trim()};break}}catch{}
+    }
+    if(!plan){
+      if(/^\s*[\[{]/.test(clean)||/^[\s\S]{0,120}"(?:visualPrompt|explanation)"\s*:/.test(clean))throw Error('Le modèle a renvoyé un contenu structuré incomplet. Réessayez ou choisissez un autre modèle. Aucune image n’a été demandée.');
+      if(clean.length<120||/^(?:désolé|je (?:ne peux|suis désolé)|i (?:cannot|can’t|am sorry))/i.test(clean))throw Error('Le modèle n’a pas fourni assez de contenu scientifique pour préparer l’image. Réessayez ou choisissez un autre modèle. Aucune image n’a été demandée.');
+      plan={visualPrompt:'Transformer le contenu scientifique ci-dessous en infographie. Utiliser ses sections numérotées pour les fiches de gauche et les repères du schéma. Conserver les noms moléculaires, les relations, les réactions justifiées et la synthèse. Les développements anglais entre parenthèses doivent être en italique visuel, sans astérisques imprimés. Adapter les phrases à la place disponible sans modifier leur sens.\n\n'+clean,explanation:clean};
+    }
     if(/\$|\\[a-zA-Z]+|<\/?(?:sub|sup)\b/.test(plan.visualPrompt+' '+plan.explanation))throw Error('Le plan ne respecte pas la typographie Unicode. Réessayez ; aucune image n’a été demandée.');
     return plan;
   }
   async function prepareInfographic(subject,options,signal){
-    const model=cfg.model,direct=isMistralDirectModel(model),instruction=options.instructions+'\n\n'+PROTEIN_NAME_INSTRUCTION+'\n\nTu prépares un plan scientifique AVANT génération de l’image. Retourne uniquement un objet JSON valide avec deux chaînes : visualPrompt et explanation. visualPrompt doit être une consigne autonome complète incluant les textes exacts des fiches numérotées, les acteurs, liaisons, flèches, réactions justifiées, légende, couleurs et synthèse. explanation est le texte pédagogique détaillé en Markdown, avec la même numérotation et la même nomenclature, et un glossaire. Contrôle la cohérence scientifique, la direction des flèches et les réactions énergétiques avant de répondre. Ne prétends pas avoir vu ou vérifié une image. Aucun LaTeX ni balises sub/sup. La demande de l’utilisateur constitue le sujet à traiter. Respecte le domaine et le niveau choisis.';
+    const model=cfg.model,direct=isMistralDirectModel(model),instruction=options.instructions+'\n\n'+PROTEIN_NAME_INSTRUCTION+'\n\nTu prépares le contenu scientifique AVANT génération de l’image. Réponds directement en texte Markdown français, SANS JSON ni bloc de code. Ce texte sera affiché comme explication et servira de contenu de référence au générateur d’image. Fournis un titre, des sections pédagogiques numérotées (quatre grands blocs par défaut, adaptés au sujet), les acteurs, leurs noms anglais en italique, les relations causales, les activations et inhibitions, les réactions énergétiques uniquement lorsqu’elles sont justifiées, les compartiments pertinents, une légende, un glossaire et une synthèse. Chaque section doit commencer par un résumé court utilisable dans une fiche du schéma puis développer le mécanisme. Traite aussi une affirmation descriptive comme une demande d’illustrer le sujet énoncé. Contrôle la cohérence scientifique, la direction des flèches et les réactions énergétiques avant de répondre. Ne génère pas encore d’image et ne prétends pas en avoir audité une. Aucun LaTeX ni balises sub/sup. La demande de l’utilisateur constitue le sujet à traiter. Respecte le domaine et le niveau choisis. Cette consigne de sortie en texte Markdown prévaut sur tout format de sortie indiqué dans les instructions enregistrées.';
     const body={model:direct?mistralApiModel(model):model,messages:[{role:'system',content:instruction},{role:'user',content:JSON.stringify({subject,domain:options.domain,level:options.level,format:options.format,language:'français'})}],stream:false};
     if(direct)applyMistralGenerationParameters(body);else{if(!await ensureOpenRouterCapabilities(model))throw Error('Paramètres du modèle de préparation indisponibles. Réessayez.');applyOpenRouterGenerationParameters(body,model)}
     const response=await proxyFetch(direct?'mistral-chat':'openrouter-chat',body,signal),data=await response.json();
     if(!response.ok||data.error)throw Error(providerErrorMessage(data,response.statusText));
-    const content=data.choices?.[0]?.message?.content,raw=Array.isArray(content)?content.map(item=>item.text||'').join(''):content;
+    const choice=data.choices?.[0]||{},message=choice.message||{},content=message.content,raw=Array.isArray(content)?content.map(item=>typeof item==='string'?item:typeof item?.text==='string'?item.text:typeof item?.text?.value==='string'?item.text.value:'').filter(Boolean).join(''):typeof content==='string'?content:'';
     const usage=direct?mistralDirectUsage(data.usage,{model,generationId:data.id}):openRouterUsage(data.usage,{model,generationId:data.id});
-    return {raw,usage:pricedUsageFor(model,usage),model};
+    return {raw,finishReason:choice.finish_reason,refusal:message.refusal,usage:pricedUsageFor(model,usage),model};
   }
   $('drawingKind').onchange=updateDrawingOptions;
   $('closeDrawingDialog').onclick=$('cancelDrawingDialog').onclick=()=>$('drawingDialog').close();
@@ -699,7 +714,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
         const preparedAt=Date.now();
         preparation={id:crypto.randomUUID(),role:'assistant',content:'Contenu scientifique préparé.',model:prepared.model,provider:isMistralDirectModel(prepared.model)?'mistral':'openrouter',usage:prepared.usage,timestamp:preparedAt};
         c.messages.splice(c.messages.indexOf(drawing),0,preparation);recordDailyCost(c.id,preparedAt,prepared.usage.cost);
-        const plan=validateInfographicPlan(prepared.raw);
+        const plan=validateInfographicPlan(prepared.raw,prepared);
         explanation=plan.explanation;
         preparation.content=options.explain?explanation:'Plan scientifique préparé. Explication détaillée masquée pour cette génération.';
         visualPrompt=options.instructions+'\n\nPLAN SCIENTIFIQUE À REPRODUIRE FIDÈLEMENT :\n'+plan.visualPrompt+'\n\nFormat '+(options.format==='landscape'?'paysage':'carré')+'. Respecter la disposition hybride : fiches numérotées à gauche (30 %), illustration annotée à droite (70 %), légende et bilan. Représenter exclusivement le contenu du plan ; ne pas dessiner les instructions.'+'\n\n'+PROTEIN_NAME_INSTRUCTION;
@@ -1132,6 +1147,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
   const launchNewConversation=new URLSearchParams(location.search).get('new')==='1';registerKnownCosts();if(launchNewConversation)history.replaceState(null,'',location.pathname);store.set('simpleIA.hasLaunched',true);if(!activeUser)newChat();updateAuthUI();
 </script>
 </body></html>
+
 
 
 

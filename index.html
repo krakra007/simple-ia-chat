@@ -612,9 +612,12 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     $('drawingDialogError').textContent='';updateDrawingOptions();$('drawingDialog').showModal();$('drawingSubject').focus();
   }
   function readDrawingOptions(){return {kind:$('drawingKind').value,domain:$('drawingDomain').value,level:$('drawingLevel').value,format:$('drawingFormat').value,instructions:$('drawingInstructions').value.trim()||DEFAULT_INFOGRAPHIC_INSTRUCTIONS}}
+  function infographicResponseTruncated(result){
+    return result.finishReason==='length'||result.finishReason==='max_tokens';
+  }
   function validateInfographicPlan(raw,metadata={}){
     if(metadata.refusal||metadata.finishReason==='content_filter')throw Error('Le modèle de préparation n’a pas fourni de plan exploitable. Aucune image n’a été demandée.');
-    if(metadata.finishReason==='length'||metadata.finishReason==='max_tokens')throw Error('Le contenu scientifique a été interrompu par la limite de réponse. Augmentez cette limite dans les réglages, puis réessayez. Aucune image n’a été demandée.');
+    if(infographicResponseTruncated(metadata))throw Error('La préparation du schéma a été interrompue par la limite de sortie du modèle. Choisissez un sujet plus ciblé ou un autre modèle. Aucune image n’a été demandée.');
     const text=String(raw||'').replace(/^\uFEFF/,'').trim().replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
     if(!text)throw Error('Le modèle de préparation a renvoyé une réponse vide. Réessayez ou choisissez un autre modèle. Aucune image n’a été demandée.');
     // Compatibilité avec les anciens plans JSON, les blocs de code et les réponses Markdown.
@@ -637,15 +640,20 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(/\$|\\[a-zA-Z]+|<\/?(?:sub|sup)\b/.test(plan.visualPrompt+' '+plan.explanation))throw Error('Le plan ne respecte pas la typographie Unicode. Réessayez ; aucune image n’a été demandée.');
     return plan;
   }
-  async function prepareInfographic(subject,options,signal){
+  const INFOGRAPHIC_PREPARATION_MAX_TOKENS=8192;
+  async function prepareInfographic(subject,options,signal,compact=false){
     const instruction=options.instructions+'\n\n'+PROTEIN_NAME_INSTRUCTION+'\n\n'+
       "Tu prépares deux livrables complémentaires à partir du sujet fourni. Réponds en Markdown français avec exactement deux parties : === PLAN IMAGE === puis === EXPLICATION ===. Aucun JSON, LaTeX ni balises sub/sup. Respecte le domaine et le niveau choisis.\n\nPLAN IMAGE : rédige une consigne autonome de 8000 caractères maximum. Prépare deux planches distinctes : le schéma principal de signalisation en page 1 et les mini-fiches numérotées en page 2. Décris les deux contenus dans des sous-parties séparées au sein de PLAN IMAGE. Cette répartition prime sur toute ancienne consigne de colonnes ou de mise en page. Pour chaque fiche, fournis un titre et une ou deux phrases courtes qui décrivent l’étape. Indique les mêmes repères sur le schéma, les compartiments, les acteurs, le sens et le type des flèches, les réactions utiles, les couleurs, la légende et le bilan. Applique les préférences graphiques enregistrées.\n\nEXPLICATION : rédige le texte complet destiné à la conversation, avec un titre puis des sous-titres numérotés qui reprennent exactement l’ordre et les repères des fiches. Pour chaque étape, développe le mécanisme en plusieurs points : déclencheur et localisation, acteurs et interactions, enchaînement causal, puis conséquences immédiates. Détaille les branches en aval dans la section correspondante. Précise les domaines, isoformes, résidus et réactions biochimiques quand ils sont établis et pertinents. N’invente pas de stœchiométrie fixe, de site ou de lien causal. Développe les noms anglais en italique à la première mention. Termine par une synthèse fonctionnelle et, quand cela s’applique, explique la régulation et l’extinction du signal.\n\nAssure la cohérence scientifique et la concordance des numéros, des noms et des relations entre les deux parties. Garde le développement détaillé dans EXPLICATION et les textes courts des fiches dans PLAN IMAGE. Traite aussi une affirmation descriptive comme le sujet à traiter.";
-    return requestInfographicText(instruction,JSON.stringify({subject,domain:options.domain,level:options.level,format:options.format,language:'français'}),signal);
+    const lengthGuidance=compact
+      ? 'Cette contrainte de longueur prime sur les consignes précédentes. Sélectionne au plus quatre étapes essentielles. Limite le plan visuel à 1 800 caractères et l’explication à 400 mots. Termine les deux sections et conserve la numérotation commune.'
+      : 'Limite le plan visuel à 4 000 caractères et l’explication à 1 000 mots. Privilégie une séquence complète avec les étapes et branches essentielles.';
+    const content=JSON.stringify({subject,domain:options.domain,level:options.level,format:options.format,language:'français'});
+    return requestInfographicText(instruction+'\n\n'+lengthGuidance,content,signal,INFOGRAPHIC_PREPARATION_MAX_TOKENS);
   }
   async function requestInfographicText(instruction,userContent,signal,maxTokens){
     const model=cfg.model,direct=isMistralDirectModel(model);
     const body={model:direct?mistralApiModel(model):model,messages:[{role:'system',content:instruction},{role:'user',content:userContent}],stream:false};
-    if(direct){applyMistralGenerationParameters(body);if(maxTokens)body.max_tokens=Math.min(body.max_tokens,maxTokens)}else{if(!await ensureOpenRouterCapabilities(model))throw Error('Paramètres du modèle de préparation indisponibles. Réessayez.');applyOpenRouterGenerationParameters(body,model,maxTokens?{maxTokens}:{})}
+    if(direct){applyMistralGenerationParameters(body);if(maxTokens)body.max_tokens=Math.min(8192,maxTokens)}else{if(!await ensureOpenRouterCapabilities(model))throw Error('Paramètres du modèle de préparation indisponibles. Réessayez.');applyOpenRouterGenerationParameters(body,model,maxTokens?{maxTokens}:{})}
     const response=await proxyFetch(direct?'mistral-chat':'openrouter-chat',body,signal),data=await response.json();
     if(!response.ok||data.error)throw Error(providerErrorMessage(data,response.statusText));
     const choice=data.choices?.[0]||{},message=choice.message||{},content=message.content,raw=Array.isArray(content)?content.map(item=>typeof item==='string'?item:typeof item?.text==='string'?item.text:typeof item?.text?.value==='string'?item.text.value:'').filter(Boolean).join(''):typeof content==='string'?content:'';
@@ -733,13 +741,25 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       let visualPrompt=prompt;
       if(scientific){
         drawing.content='Préparation du contenu scientifique…';renderMessages();
-        const prepared=await prepareInfographic(prompt,options,requestController.signal);
-        // Enregistrer le coût de préparation même si la validation ou l’image échoue.
+        let prepared=await prepareInfographic(prompt,options,requestController.signal);
+        let preparationUsage=prepared.usage;
         const preparedAt=Date.now();
-        preparation={id:crypto.randomUUID(),role:'assistant',content:'Contenu scientifique préparé.',model:prepared.model,provider:isMistralDirectModel(prepared.model)?'mistral':'openrouter',usage:prepared.usage,timestamp:preparedAt};
-        c.messages.splice(c.messages.indexOf(drawing),0,preparation);recordDailyCost(c.id,preparedAt,prepared.usage.cost);
+        try{
+          if(infographicResponseTruncated(prepared)){
+            drawing.content='Préparation d’un plan scientifique plus concis…';
+            renderMessages();
+            prepared=await prepareInfographic(prompt,options,requestController.signal,true);
+            preparationUsage=mergePricedUsage(preparationUsage,prepared.usage);
+          }
+        }finally{
+          recordDailyCost(c.id,preparedAt,preparationUsage.cost);
+          Object.assign(drawing,{usage:preparationUsage,model:prepared.model,provider:isMistralDirectModel(prepared.model)?'mistral':'openrouter'});
+        }
         const plan=validateInfographicPlan(prepared.raw,prepared);
-        preparation.content=plan.explanation;
+        preparation={id:crypto.randomUUID(),role:'assistant',content:plan.explanation,model:drawing.model,provider:drawing.provider,usage:preparationUsage,timestamp:preparedAt};
+        c.messages.splice(c.messages.indexOf(drawing),0,preparation);
+        Object.assign(drawing,{model,provider});
+        delete drawing.usage;
         visualPrompt=plan.visualPrompt;
         drawing.content='Génération de l’infographie…';save();renderMessages();
       }

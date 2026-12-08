@@ -701,12 +701,32 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const content=JSON.stringify({subject,domain:options.domain,level:options.level,format:options.format,language:'français'});
     return requestInfographicText(instruction+'\n\n'+SIGNALING_RECRUITMENT_CONVENTION+' Identifie les recrutements pertinents dans le plan et précise la protéine recrutée et son site d’ancrage dans le texte quand ils sont connus.\n\n'+lengthGuidance,content,signal,INFOGRAPHIC_PREPARATION_MAX_TOKENS);
   }
+  async function requestDrawingJson(action,body,signal){
+    let response,raw;
+    try{
+      response=await proxyFetch(action,body,signal);
+      raw=await response.text();
+    }catch(error){
+      if(signal?.aborted||error.name==='AbortError')throw error;
+      if(error.name==='TypeError'){
+        throw Error('Le navigateur n’a pas reçu de réponse complète du service SimpleBrain. La cause peut être une coupure réseau ou une interruption du serveur. Le service a pu recevoir la demande.');
+      }
+      throw error;
+    }
+    let data;
+    try{
+      data=JSON.parse(raw);
+    }catch{
+      throw Error(response.ok?'Le service a renvoyé une réponse illisible.':'Le service a renvoyé une réponse illisible (HTTP '+response.status+').');
+    }
+    if(!response.ok||data?.error)throw Error(providerErrorMessage(data,'HTTP '+response.status));
+    return data;
+  }
   async function requestInfographicText(instruction,userContent,signal,maxTokens){
     const model=cfg.model,direct=isMistralDirectModel(model);
     const body={model:direct?mistralApiModel(model):model,messages:[{role:'system',content:instruction},{role:'user',content:userContent}],stream:false};
     if(direct){applyMistralGenerationParameters(body);if(maxTokens)body.max_tokens=Math.min(8192,maxTokens)}else{if(!await ensureOpenRouterCapabilities(model))throw Error('Paramètres du modèle de préparation indisponibles. Réessayez.');applyOpenRouterGenerationParameters(body,model,maxTokens?{maxTokens}:{})}
-    const response=await proxyFetch(direct?'mistral-chat':'openrouter-chat',body,signal),data=await response.json();
-    if(!response.ok||data.error)throw Error(providerErrorMessage(data,response.statusText));
+    const data=await requestDrawingJson(direct?'mistral-chat':'openrouter-chat',body,signal);
     const choice=data.choices?.[0]||{},message=choice.message||{},content=message.content,raw=Array.isArray(content)?content.map(item=>typeof item==='string'?item:typeof item?.text==='string'?item.text:typeof item?.text?.value==='string'?item.text.value:'').filter(Boolean).join(''):typeof content==='string'?content:'';
     const usage=direct?mistralDirectUsage(data.usage,{model,generationId:data.id}):openRouterUsage(data.usage,{model,generationId:data.id});
     return {raw,finishReason:choice.finish_reason,refusal:message.refusal,usage:pricedUsageFor(model,usage),model};
@@ -736,23 +756,19 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   async function requestDrawing(prompt,reference,signal,options={}){
     const instruction=drawingServiceInstruction();
     if(!reference){
-      const response=await proxyFetch('openai-image',{model:'gpt-image-2',prompt:checkDrawingPromptLength(instruction+' '+prompt),size:options.kind==='scientific'&&options.format==='landscape'?'1536x1024':'1024x1024'},signal);
-      const data=await response.json();
-      if(!response.ok)throw Error(providerErrorMessage(data,response.statusText));
+      const data=await requestDrawingJson('openai-image',{model:'gpt-image-2',prompt:checkDrawingPromptLength(instruction+' '+prompt),size:options.kind==='scientific'&&options.format==='landscape'?'1536x1024':'1024x1024'},signal);
       const base64=data.data?.[0]?.b64_json;
       if(!base64)throw Error('Le service d’image n’a fourni aucun fichier.');
       return {image:'data:image/png;base64,'+base64,usage:{...gptImage2Usage(data.usage),size:options.kind==='scientific'&&options.format==='landscape'?'1536 × 1024':'1024 × 1024'}};
     }
 
     const text=checkDrawingPromptLength(instruction+' Reprends la disposition, la palette, la hiérarchie visuelle et les conventions graphiques de l’image jointe. La consigne ci-dessous détermine le nouveau contenu, les légendes et le sens des flèches.'+(options.kind==='scientific'?' Adapte la référence à la planche demandée ci-dessous. La séparation en deux pages prime sur sa composition.':'')+'\n\n'+prompt);
-    const response=await proxyFetch('openrouter-chat',{
+    const data=await requestDrawingJson('openrouter-chat',{
       model:REFERENCE_IMAGE_MODEL,
       messages:[{role:'user',content:[{type:'text',text},{type:'image_url',image_url:{url:reference.data}}]}],
       modalities:['image','text'],
       stream:false
     },signal);
-    const data=await response.json();
-    if(!response.ok||data.error)throw Error(providerErrorMessage(data,response.statusText));
     const images=data.choices?.[0]?.message?.images;
     const image=Array.isArray(images)?images.map(item=>item.image_url?.url).find(url=>typeof url==='string'&&DRAW_IMAGE_DATA.test(url)):null;
     if(!image)throw Error('OpenRouter n’a renvoyé aucune image. La référence est toujours jointe.');
@@ -788,6 +804,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     save();
     startFaviconSpin();
     let preparation=null,activeDrawing=drawing;
+    let stage='Préparation du contenu scientifique';
     try{
       let visualPrompt=prompt;
       if(scientific){
@@ -797,6 +814,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
         const preparedAt=Date.now();
         try{
           if(infographicResponseTruncated(prepared)){
+            stage='Nouvelle préparation du plan scientifique';
             drawing.content='Préparation d’un plan scientifique plus concis…';
             renderMessages();
             prepared=await prepareInfographic(prompt,options,requestController.signal,true);
@@ -815,6 +833,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
         drawing.content='Génération de l’infographie…';save();renderMessages();
       }
       if(visualPrompt.length>DRAWING_CONTENT_BUDGET){
+        stage='Condensation de la consigne visuelle';
         drawing.content='Condensation de la consigne visuelle…';renderMessages();
         const compact=await requestInfographicText('Condenser une consigne de dessin à 10000 caractères maximum. Retourner uniquement la consigne finale complète, en français et sans JSON. Conserver le sujet, les numéros, tous les acteurs essentiels, leurs noms anglais entre parenthèses en italique, les relations et sens des flèches, les réactions justifiées, la disposition et les préférences graphiques. Supprimer les répétitions et les développements explicatifs sans couper une branche du mécanisme. Typographie scientifique Unicode uniquement. '+PROTEIN_NAME_INSTRUCTION,visualPrompt,requestController.signal,4096);
         const compactAt=Date.now(),compaction={id:crypto.randomUUID(),role:'assistant',content:'Consigne visuelle condensée ; le texte explicatif complet est conservé.',model:compact.model,provider:isMistralDirectModel(compact.model)?'mistral':'openrouter',usage:compact.usage,timestamp:compactAt};
@@ -831,6 +850,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
         }
         if(scientific){activeDrawing.content='Génération · '+page.title;renderMessages()}
         const pagePrompt=scientific?buildScientificDrawingPrompt({visualPrompt},options,page):visualPrompt;
+        stage=scientific?page.title+' · '+model:'Génération de l’image · '+model;
         const result=await requestDrawing(pagePrompt,reference,requestController.signal,options);
         const timestamp=Math.max(Date.now(),activeDrawing.timestamp);
         Object.assign(activeDrawing,result,{content:page.title,pending:false,timestamp});
@@ -843,8 +863,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
         renderAttachments();
       }
     }catch(error){
-      const detail=error.name==='AbortError'?'Génération interrompue.':'Erreur : '+error.message;
-      Object.assign(activeDrawing,{content:activeDrawing!==drawing?'Page 2/2 · Mini-fiches des étapes — '+detail:detail,pending:false,timestamp:Math.max(Date.now(),activeDrawing.timestamp)});
+      const detail=error.name==='AbortError'?'Génération interrompue.':'Erreur : '+stage+' — '+error.message;
+      Object.assign(activeDrawing,{content:detail,pending:false,timestamp:Math.max(Date.now(),activeDrawing.timestamp)});
       if(current()?.id===c.id&&!input.value){input.value=prompt;autoGrow()}
     }finally{
       if(preparation){

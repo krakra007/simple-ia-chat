@@ -640,6 +640,11 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(/\$|\\[a-zA-Z]+|<\/?(?:sub|sup)\b/.test(plan.visualPrompt+' '+plan.explanation))throw Error('Le plan ne respecte pas la typographie Unicode. Réessayez ; aucune image n’a été demandée.');
     return plan;
   }
+  const SIGNALING_RECRUITMENT_CONVENTION = [
+    'Dans un schéma de signalisation, si un recrutement est établi et pertinent, représente-le par une flèche violette en pointillés (#6D28D9), orientée du site de recrutement vers la protéine recrutée.',
+    'Distingue ce tracé de la flèche pleine d’activation, de la barre d’inhibition et de la translocation. Le recrutement indique un ancrage ou un rapprochement local. Il n’implique pas à lui seul une activation.',
+    'Ajoute « Recrutement » avec un échantillon de la flèche dans la légende de la planche du schéma si elle utilise ce signe. Garde cette convention même avec une référence visuelle.'
+  ].join(' ');
   const INFOGRAPHIC_PREPARATION_MAX_TOKENS=8192;
   async function prepareInfographic(subject,options,signal,compact=false){
     const instruction=options.instructions+'\n\n'+PROTEIN_NAME_INSTRUCTION+'\n\n'+
@@ -648,7 +653,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       ? 'Cette contrainte de longueur prime sur les consignes précédentes. Sélectionne au plus quatre étapes essentielles. Limite le plan visuel à 1 800 caractères et l’explication à 400 mots. Termine les deux sections et conserve la numérotation commune.'
       : 'Limite le plan visuel à 4 000 caractères et l’explication à 1 000 mots. Privilégie une séquence complète avec les étapes et branches essentielles.';
     const content=JSON.stringify({subject,domain:options.domain,level:options.level,format:options.format,language:'français'});
-    return requestInfographicText(instruction+'\n\n'+lengthGuidance,content,signal,INFOGRAPHIC_PREPARATION_MAX_TOKENS);
+    return requestInfographicText(instruction+'\n\n'+SIGNALING_RECRUITMENT_CONVENTION+' Identifie les recrutements pertinents dans le plan et précise la protéine recrutée et son site d’ancrage dans le texte quand ils sont connus.\n\n'+lengthGuidance,content,signal,INFOGRAPHIC_PREPARATION_MAX_TOKENS);
   }
   async function requestInfographicText(instruction,userContent,signal,maxTokens){
     const model=cfg.model,direct=isMistralDirectModel(model);
@@ -668,7 +673,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     {title:'Page 2/2 · Mini-fiches des étapes',layout:'Dessine uniquement la page 2 sur toute la planche : liste complète des mini-fiches numérotées, chacune avec un titre et une ou deux phrases courtes. Conserve chaque numéro, son ordre et sa couleur. Utilise une grille si nécessaire pour rendre le texte lisible. N’affiche aucun schéma de signalisation ni aperçu de la page 1.'}
   ];
   function buildScientificDrawingPrompt(plan,options,page){
-    return SCIENTIFIC_IMAGE_STYLE+'\nFormat : '+(options.format==='landscape'?'paysage':'carré')+'.\n'+page.title+'\n'+page.layout+' Cette répartition prime sur les indications de colonnes du plan et sur la disposition d’une référence éventuelle.\n\nPLAN SCIENTIFIQUE COMMUN :\n'+plan.visualPrompt;
+    return SCIENTIFIC_IMAGE_STYLE+'\n'+SIGNALING_RECRUITMENT_CONVENTION+'\nFormat : '+(options.format==='landscape'?'paysage':'carré')+'.\n'+page.title+'\n'+page.layout+' Cette répartition prime sur les indications de colonnes du plan et sur la disposition d’une référence éventuelle.\n\nPLAN SCIENTIFIQUE COMMUN :\n'+plan.visualPrompt;
   }
   function checkDrawingPromptLength(text){if(text.length>DRAWING_PROMPT_LIMIT)throw Error('La consigne visuelle dépasse encore la limite du service d’image. Réduisez le périmètre du schéma ; aucune image n’a été demandée.');return text}
   $('drawingKind').onchange=updateDrawingOptions;

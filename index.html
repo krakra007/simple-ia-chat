@@ -559,15 +559,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function setFavicon(rotation=0){const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=canvas.height=64;ctx.translate(32,32);ctx.rotate(rotation*Math.PI/180);ctx.font='52px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🧠',0,2);$('favicon').href=canvas.toDataURL('image/png')}
   function startFaviconSpin(){if(faviconSpinTimer)return;let rotation=0;setFavicon(rotation);faviconSpinTimer=setInterval(()=>setFavicon(rotation=(rotation+24)%360),120)}
   function stopFaviconSpin(){clearInterval(faviconSpinTimer);faviconSpinTimer=null;setFavicon()}
-  const OPENAI_DRAWING_MODEL={id:'gpt-image-2.6-sunburst',label:'GPT Image 2.6 Sunburst',textInputRate:5,imageInputRate:8,imageOutputRate:30};
-  function openAIDrawingUsage(raw,size){
-    const input=Number(raw?.input_tokens)||0,output=Number(raw?.output_tokens)||0;
-    const imageInput=Number(raw?.input_tokens_details?.image_tokens)||0;
-    const textInput=Number(raw?.input_tokens_details?.text_tokens??Math.max(0,input-imageInput))||0;
-    const {textInputRate,imageInputRate,imageOutputRate}=OPENAI_DRAWING_MODEL;
-    const cost=textInput||imageInput||output?(textInput*textInputRate+imageInput*imageInputRate+output*imageOutputRate)/1000000:null;
-    return {kind:'image',accountingVersion:1,size,input,output,cost,estimated:cost!==null};
-  }
+  const GPT_IMAGE_2_1024_ESTIMATE=0.03;
+  function gptImage2Usage(raw){const input=Number(raw?.input_tokens)||0,output=Number(raw?.output_tokens)||0,textInput=Number(raw?.input_tokens_details?.text_tokens),imageInput=Number(raw?.input_tokens_details?.image_tokens),hasDetails=Number.isFinite(textInput)||Number.isFinite(imageInput),cost=hasDetails?((Number.isFinite(textInput)?textInput:0)*2.5+(Number.isFinite(imageInput)?imageInput:0)*4+output*15)/1000000:(input||output)?(input*2.5+output*15)/1000000:GPT_IMAGE_2_1024_ESTIMATE;return {kind:'image',size:'1024 × 1024',input,output,cost,estimated:!(raw&&(input||output||hasDetails))}}
   const REFERENCE_IMAGE_MODEL='google/gemini-nano-banana-2.1';
   const REFERENCE_IMAGE_LABEL='Nano Banana 2.1';
   const DRAW_IMAGE_DATA=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/i;
@@ -692,13 +685,12 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   async function requestDrawing(prompt,reference,signal,options={}){
     const instruction=drawingServiceInstruction();
     if(!reference){
-      const size=options.kind==='scientific'&&options.format==='landscape'?'1536x1024':'1024x1024';
-      const response=await proxyFetch('openai-image',{model:OPENAI_DRAWING_MODEL.id,prompt:checkDrawingPromptLength(instruction+' '+prompt),size},signal);
+      const response=await proxyFetch('openai-image',{model:'gpt-image-2',prompt:checkDrawingPromptLength(instruction+' '+prompt),size:options.kind==='scientific'&&options.format==='landscape'?'1536x1024':'1024x1024'},signal);
       const data=await response.json();
       if(!response.ok)throw Error(providerErrorMessage(data,response.statusText));
       const base64=data.data?.[0]?.b64_json;
       if(!base64)throw Error('Le service d’image n’a fourni aucun fichier.');
-      return {image:'data:image/png;base64,'+base64,usage:openAIDrawingUsage(data.usage,size.replace('x',' × '))};
+      return {image:'data:image/png;base64,'+base64,usage:{...gptImage2Usage(data.usage),size:options.kind==='scientific'&&options.format==='landscape'?'1536 × 1024':'1024 × 1024'}};
     }
 
     const text=checkDrawingPromptLength(instruction+' Reprends la disposition, la palette, la hiérarchie visuelle et les conventions graphiques de l’image jointe. La consigne ci-dessous détermine le nouveau contenu, les légendes et le sens des flèches.'+(options.kind==='scientific'?' Adapte la référence à la planche demandée ci-dessous. La séparation en deux pages prime sur sa composition.':'')+'\n\n'+prompt);
@@ -726,7 +718,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       return;
     }
     const reference=pendingFiles[0],now=Date.now(),requestId=crypto.randomUUID();
-    const model=reference?REFERENCE_IMAGE_LABEL:OPENAI_DRAWING_MODEL.label;
+    const model=reference?REFERENCE_IMAGE_LABEL:'GPT Image 2';
     const provider=reference?'openrouter':cfg.provider;
     const scientific=options.kind==='scientific';
     const content=(reference?prompt+'\n\n[Image de référence : '+reference.name+']':prompt)+(scientific?'\n\n[Infographie scientifique · '+options.level+']':'');
@@ -886,7 +878,7 @@ Réponse finale : ${answerContext}`;
     if(questionIndex<0)return;
     const question=history[questionIndex].content?.trim();
     if(!question)return;
-    if(answer.image||answer.model==='GPT Image 2'||answer.model===OPENAI_DRAWING_MODEL.label){
+    if(answer.image||answer.model==='GPT Image 2'){
       $('input').value=question;
       autoGrow();
       openDrawingDialog();

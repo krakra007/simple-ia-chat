@@ -187,6 +187,17 @@
 .generated-image img{cursor:zoom-in}.generated-image img:focus-visible{outline:3px solid #79b8ff;outline-offset:3px}
 #imageZoomDialog{box-sizing:border-box;position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:#13161c;color:#fff;overflow:hidden}#imageZoomDialog::backdrop{background:#000d}#imageZoomDialog[open]{display:flex;flex-direction:column}#imageZoomDialog .image-zoom-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-bottom:1px solid #46505e;background:#202630}#imageZoomDialog h2{font:600 17px system-ui;margin:0 auto 0 0}#imageZoomDialog button,#imageZoomDialog a{box-sizing:border-box;min-height:40px;padding:8px 12px;border:1px solid #637084;border-radius:8px;background:#2c3543;color:#fff;font:16px system-ui;text-decoration:none;cursor:pointer}#imageZoomDialog button:disabled{opacity:.4;cursor:default}#imageZoomLevel{font:15px system-ui;min-width:48px;text-align:center}#imageZoomViewport{flex:1;min-height:0;overflow:auto;padding:16px;box-sizing:border-box;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;cursor:grab}#imageZoomViewport.dragging{cursor:grabbing}#imageZoomPicture{display:block;max-width:none;max-height:none;margin:0 auto;user-select:none;-webkit-user-drag:none}#imageZoomHelp{margin:0;padding:7px 12px;color:#bac6d7;font:13px system-ui}#imageZoomPictureError{color:#ffb8b8;padding:12px}@media(max-width:600px){#imageZoomDialog .image-zoom-toolbar{gap:6px;padding:8px}#imageZoomDialog h2{flex-basis:100%;font-size:16px}#imageZoomDialog button,#imageZoomDialog a{font-size:14px;padding:8px 10px}#imageZoomHelp{font-size:12px}}
 </style>
+  <style>
+    .topbar .cost-counters{display:flex;align-items:center;gap:8px;font-size:12px}
+    .topbar .cost-counters::after{content:none}
+    .cost-counter{white-space:nowrap;min-width:0}
+    .cost-counter+.cost-counter{padding-left:8px;border-left:1px solid #3b5d81}
+    @media(max-width:900px),(pointer:coarse){
+      .topbar .cost-counters{justify-content:center;gap:4px;padding:6px 3px;font-size:10px}
+      .cost-counter{overflow:hidden;text-overflow:ellipsis}
+      .cost-counter+.cost-counter{padding-left:4px}
+    }
+  </style>
 </head>
 <body>
 <div class="app" id="app">
@@ -194,7 +205,7 @@
   <main id="mainContent">
     <header class="topbar">
       <button class="icon" id="toggleSidebar" title="Replier ou afficher l’historique" aria-label="Replier ou afficher l’historique" aria-controls="historyPanel" aria-expanded="false">☰</button>
-      <select class="select" id="model" aria-label="Modèle OpenRouter"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><button class="comparison-toggle" id="comparisonBtn" title="Comparer trois IA" aria-label="Comparer trois IA" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="9.25" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="16.5" y="4" width="5.5" height="16" rx="1.2"></rect></svg></button><button class="comparison-toggle" id="slmComparisonBtn" title="Comparer quatre IA économiques" aria-label="Comparer quatre IA économiques" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.2"></circle><circle cx="19" cy="5" r="2.2"></circle><circle cx="5" cy="19" r="2.2"></circle><circle cx="19" cy="19" r="2.2"></circle><path d="m13 4-5 9h4l-1 7 5-10h-4z"></path></svg></button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button class="quick-toggle" id="shortAnswerBtn" title="Réponse courte : 200 mots maximum" aria-label="Réponse courte : 200 mots maximum" aria-pressed="false">📝</button><button class="quick-toggle" id="antiHallucinationBtn" title="Rigueur renforcée : projet, science et médecine" aria-label="Rigueur renforcée : projet, science et médecine" aria-pressed="false">🛡</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost" id="dailyCost" data-mobile-cost="$0.00" title="Coût estimé des réponses générées aujourd’hui">$0.00</div><button class="icon" id="settingsBtn" title="Clés et réglages" aria-label="Clés et réglages">⚙</button>
+      <select class="select" id="model" aria-label="Modèle OpenRouter"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><button class="comparison-toggle" id="comparisonBtn" title="Comparer trois IA" aria-label="Comparer trois IA" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="9.25" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="16.5" y="4" width="5.5" height="16" rx="1.2"></rect></svg></button><button class="comparison-toggle" id="slmComparisonBtn" title="Comparer quatre IA économiques" aria-label="Comparer quatre IA économiques" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.2"></circle><circle cx="19" cy="5" r="2.2"></circle><circle cx="5" cy="19" r="2.2"></circle><circle cx="19" cy="19" r="2.2"></circle><path d="m13 4-5 9h4l-1 7 5-10h-4z"></path></svg></button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button class="quick-toggle" id="shortAnswerBtn" title="Réponse courte : 200 mots maximum" aria-label="Réponse courte : 200 mots maximum" aria-pressed="false">📝</button><button class="quick-toggle" id="antiHallucinationBtn" title="Rigueur renforcée : projet, science et médecine" aria-label="Rigueur renforcée : projet, science et médecine" aria-pressed="false">🛡</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost cost-counters"><span class="cost-counter" id="dailyCost" title="Coût des réponses du jour">Jour $0.00</span><span class="cost-counter" id="monthlyCost" title="Coût cumulé du mois en cours">Mois $0.00</span></div><button class="icon" id="settingsBtn" title="Clés et réglages" aria-label="Clés et réglages">⚙</button>
     </header>
     <section class="settings" id="settings">
       <div class="settings-head"><h2>Compte et paramètres</h2><button class="settings-close" id="closeSettings" title="Fermer les réglages" aria-label="Fermer les réglages">×</button></div><p>Les modèles sont accessibles par une passerelle sécurisée. Aucune clé API n’est conservée sur cet appareil.</p>
@@ -496,8 +507,43 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function dayKey(timestamp){return new Date(timestamp).toDateString()}
   function recordDailyCost(conversationId,timestamp,cost){const key=conversationId+':'+timestamp;if(dailyLedger.recorded[key])return;const day=dayKey(timestamp);dailyLedger.recorded[key]=true;dailyLedger.totals[day]=(Number(dailyLedger.totals[day])||0)+Number(cost||0);store.set('simpleIA.dailyLedger',dailyLedger)}
   function registerKnownCosts(){for(const c of chats)for(const m of c.messages)if(m.role==='assistant'&&m.usage)recordDailyCost(c.id,m.timestamp||c.created,Number(m.usage.cost||0))}
-  function syncedDailyTotal(){const today=dayKey(Date.now());return chats.reduce((sum,c)=>sum+c.messages.reduce((subtotal,m)=>{const stamp=m.timestamp||c.updated||c.created;if(m.role!=='assistant'||m.pending||dayKey(stamp)!==today)return subtotal;return subtotal+Number(m.usage?.cost||0)},0),0)}
-  function updateDailyCost(){const total=syncedDailyTotal(),amount=formatDailyCost(total),el=$('dailyCost');el.textContent=amount;el.dataset.mobileCost=amount;const today=dayKey(Date.now()),usages=chats.flatMap(c=>c.messages.filter(m=>m.role==='assistant'&&!m.pending&&dayKey(m.timestamp||c.updated||c.created)===today).map(m=>m.usage).filter(Boolean)),estimated=usages.some(u=>u.costEstimated||u.isByok||u.hasByok||u.accountingVersion!==1),router=usages.reduce((sum,u)=>sum+Number(u.routerCost||0),0),provider=usages.reduce((sum,u)=>sum+Number(u.providerCost||0),0);el.title=(estimated?'Total estimé':'Total déclaré par les API')+' des réponses du jour : '+formatCost(total)+(usages.some(u=>u.isByok||u.hasByok)?' · OpenRouter : '+formatCost(router)+' · clés personnelles : ≈ '+formatCost(provider):'')+' · USD, hors taxes et conversion bancaire';}
+  function conversationCosts(now=new Date()){
+    const year=now.getFullYear(),month=now.getMonth();
+    const monthStart=new Date(year,month,1).getTime(),nextMonth=new Date(year,month+1,1).getTime();
+    const dayStart=new Date(year,month,now.getDate()).getTime(),nextDay=new Date(year,month,now.getDate()+1).getTime();
+    let monthly=0,daily=0;
+    const dailyUsages=[];
+    for(const chat of chats){
+      for(const message of chat.messages){
+        if(message.role!=='assistant'||message.pending||!message.usage)continue;
+        const timestamp=new Date(message.timestamp||chat.updated||chat.created).getTime();
+        if(!(timestamp>=monthStart&&timestamp<nextMonth))continue;
+        const cost=Number(message.usage.cost||0);
+        if(!Number.isFinite(cost))continue;
+        monthly+=cost;
+        if(timestamp>=dayStart&&timestamp<nextDay){
+          daily+=cost;
+          dailyUsages.push(message.usage);
+        }
+      }
+    }
+    return {daily,monthly,dailyUsages};
+  }
+  function updateDailyCost(){
+    const now=new Date(),{daily,monthly,dailyUsages}=conversationCosts(now);
+    const dayCounter=$('dailyCost'),monthCounter=$('monthlyCost');
+    dayCounter.textContent='Jour '+formatDailyCost(daily);
+    monthCounter.textContent='Mois '+formatDailyCost(monthly);
+    const estimated=dailyUsages.some(usage=>usage.costEstimated||usage.isByok||usage.hasByok||usage.accountingVersion!==1);
+    const router=dailyUsages.reduce((sum,usage)=>sum+Number(usage.routerCost||0),0);
+    const provider=dailyUsages.reduce((sum,usage)=>sum+Number(usage.providerCost||0),0);
+    const hasByok=dailyUsages.some(usage=>usage.isByok||usage.hasByok);
+    dayCounter.title=(estimated?'Total estimé':'Total déclaré par les API')+' des réponses du jour : '+formatCost(daily)
+      +(hasByok?' · OpenRouter : '+formatCost(router)+' · clés personnelles : ≈ '+formatCost(provider):'')
+      +' · USD, hors taxes et conversion bancaire';
+    const monthName=now.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+    monthCounter.title='Coût cumulé en '+monthName+' : '+formatCost(monthly)+' · USD, hors taxes et conversion bancaire';
+  }
   function scheduleDailyCostReset(){clearTimeout(dailyCostResetTimer);const now=new Date(),nextMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);dailyCostResetTimer=setTimeout(()=>{updateDailyCost();scheduleDailyCostReset()},Math.max(1000,nextMidnight.getTime()-Date.now()+1000))}
   function refreshDailyCostClock(){updateDailyCost();scheduleDailyCostReset()}
   async function copyRich(i,button){const m=current().messages[i],html='<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.5;color:#111">'+markdown(m.content)+'</div>';try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([m.content],{type:'text/plain'})})])}else await navigator.clipboard.writeText(m.content);button.textContent='✓';setTimeout(()=>button.textContent='📄',1000)}catch{button.textContent='!';setTimeout(()=>button.textContent='📄',1000)}}

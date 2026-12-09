@@ -445,17 +445,84 @@ Sciences et médecine :
   function mergeCloudMessage(cloud,local){if(!cloud)return local;if(local.pending&&!cloud.pending)return cloud;const merged={...cloud,...local};if(!local.image&&cloud.image)merged.image=cloud.image;if(merged.image)delete merged.imageInCloud;return merged}
   function mergeConversationMessages(remoteMessages,localMessages){const remote=remoteMessages||[],local=localMessages||[],remoteById=new Map(remote.filter(message=>message.id).map(message=>[message.id,message]));if(local.some(message=>message.pending)){const localIds=new Set(local.map(message=>message.id).filter(Boolean)),merged=local.map(message=>mergeCloudMessage(message.id&&remoteById.get(message.id),message));for(const message of remote)if(!message.id||!localIds.has(message.id))merged.push(message);return merged}const merged=new Map();for(const message of remote)merged.set(message.id||crypto.randomUUID(),message);for(const message of local){const key=message.id||crypto.randomUUID(),cloud=merged.get(key);merged.set(key,mergeCloudMessage(cloud,message))}return [...merged.values()].sort((a,b)=>(a.timestamp||0)-(b.timestamp||0))}
   function mergeCloudConversation(remote,local){if(!local)return remote;const localIsNewer=Number(local.updated||0)>=Number(remote.updated||0),createdValues=[local.created,remote.created].map(Number).filter(Number.isFinite);local.title=localIsNewer?local.title:remote.title;local.important=localIsNewer?Boolean(local.important):Boolean(remote.important);local.agentId=localIsNewer?(local.agentId||remote.agentId):(remote.agentId||local.agentId);local.created=createdValues.length?Math.min(...createdValues):Date.now();local.updated=Math.max(Number(local.updated)||0,Number(remote.updated)||0);local.messages=mergeConversationMessages(remote.messages,local.messages);return local}
-  async function fetchAllCloudRows(table,orderColumn,ascending=true){const rows=[],pageSize=500;for(let from=0;;from+=pageSize){const {data,error}=await sb.from(table).select('*').order(orderColumn,{ascending}).order('id',{ascending:true}).range(from,from+pageSize-1);if(error)throw error;const page=data||[];rows.push(...page);if(page.length<pageSize)break}return rows}
+  let cloudTitles = [];
+  let openingChat = null;
+  function cloudHeader(c) {
+    const title = String(c.title || 'Nouvelle conversation');
+    const important = title.startsWith(IMPORTANT_TITLE_PREFIX);
+    const plain = important ? title.slice(IMPORTANT_TITLE_PREFIX.length) : title;
+    return {
+      id:c.id, title:cleanLegacyAgentTitle(plain), important,
+      agentId:agentIdFromTitle(plain) ? BIOLOGY_AGENT_ID : undefined,
+      created:Date.parse(c.created_at), updated:Date.parse(c.updated_at)
+    };
+  }
+  async function fetchAllCloudRows(table, orderColumn, ascending=true, conversationId=null) {
+    const rows = [], userId = activeUser.id;
+    let size = table === 'messages' ? 50 : 500;
+    for (;;) {
+      if (activeUser?.id !== userId) throw Error('Session modifiée');
+      let query = sb.from(table).select('*').eq('user_id',userId);
+      if (conversationId) query = query.eq('conversation_id',conversationId);
+      const {data,error} = await query.order(orderColumn,{ascending}).order('id',{ascending:true})
+        .range(rows.length,rows.length + size - 1);
+      if (activeUser?.id !== userId) throw Error('Session modifiée');
+      if (error) {
+        if (table !== 'messages' || size === 1) throw error;
+        size = Math.max(1,Math.floor(size/5));
+        continue;
+      }
+      rows.push(...data);
+      if (data.length < size) return rows;
+      if (table === 'messages' && !conversationId)
+        setSyncStatus('Chargement des messages… ' + rows.length + ' messages reçus');
+    }
+  }
+  function historyEntries() {
+    if (!cloudTitles.length) return [...chats];
+    const localIds = new Set(chats.map(c=>c.id));
+    return chats.concat(cloudTitles.filter(c=>!localIds.has(c.id)));
+  }
+  async function openCloudTitle(header) {
+    const token = openingChat = {};
+    const userId = activeUser.id;
+    try {
+      const rows = await fetchAllCloudRows('messages','created_at',true,header.id);
+      if (openingChat !== token || activeUser?.id !== userId) return;
+      if (!chats.some(c=>c.id===header.id)) {
+        if (!cloudTitles.includes(header)) return;
+        if (!rows.length) throw Error('Aucun message reçu pour ce titre.');
+        const messages = rows.map(cloudMessage);
+        chats.push({...header,messages});
+        for (const m of messages) syncedMessageIds.add(m.id);
+      }
+      activeId = header.id;
+      restoreConversationModel(current());
+      setMobileHistoryOpen(false);
+      render();
+    } catch (error) {
+      if (openingChat === token) alert('Ouverture impossible : '+error.message);
+    }
+  }
   async function loadFromCloud(){
     if(!activeUser)return;
-    setSyncStatus('Chargement complet des conversations…');
+    const userId = activeUser.id;
+    setSyncStatus('Chargement des titres…');
     const cs=await fetchAllCloudRows('conversations','updated_at',false);
-    setSyncStatus(`Chargement des messages… ${cs.length} conversation${cs.length>1?'s':''}`);
+    if(activeUser?.id !== userId)return;
+    const visibleConversations=cs.filter(c=>c.title!==LEGACY_AGENT_SETTINGS_TITLE);
+    const headers=visibleConversations.map(cloudHeader);
+    cloudTitles=headers;
+    renderHistory();
+    setSyncStatus(`Chargement des messages… ${headers.length} conversations`);
     const ms=cs.length?await fetchAllCloudRows('messages','created_at',true):[];
-    const legacySettingsIds=new Set((cs||[]).filter(conversation=>conversation.title===LEGACY_AGENT_SETTINGS_TITLE).map(conversation=>conversation.id)),visibleConversations=(cs||[]).filter(conversation=>!legacySettingsIds.has(conversation.id)),visibleMessages=(ms||[]).filter(message=>!legacySettingsIds.has(message.conversation_id));
+    if(activeUser?.id !== userId)return;
+    const visibleIds = new Set(headers.map(c=>c.id));
+    const visibleMessages = ms.filter(m=>visibleIds.has(m.conversation_id));
     const remoteMessageIds=new Set(visibleMessages.map(message=>message.id).filter(Boolean)),messagesByConversation=new Map();
     for(const message of visibleMessages){if(!messagesByConversation.has(message.conversation_id))messagesByConversation.set(message.conversation_id,[]);messagesByConversation.get(message.conversation_id).push(cloudMessage(message))}
-    const remoteChats=visibleConversations.map(c=>{const cloudTitle=String(c.title||'Nouvelle conversation'),important=cloudTitle.startsWith(IMPORTANT_TITLE_PREFIX),plainTitle=important?cloudTitle.slice(IMPORTANT_TITLE_PREFIX.length):cloudTitle,agentId=agentIdFromTitle(plainTitle)?BIOLOGY_AGENT_ID:undefined;return {id:c.id,title:cleanLegacyAgentTitle(plainTitle),important,agentId,created:new Date(c.created_at).getTime(),updated:new Date(c.updated_at).getTime(),messages:messagesByConversation.get(c.id)||[]}});
+    const remoteChats=cloudTitles.map(c=>({...c,messages:messagesByConversation.get(c.id)||[]}));
+    cloudTitles=[];
     const localChats=chats,localById=new Map(localChats.map(chat=>[chat.id,chat])),remoteIds=new Set(remoteChats.map(chat=>chat.id)),preservedActiveId=activeId;
     chats=remoteChats.map(remote=>mergeCloudConversation(remote,localById.get(remote.id)));
     for(const local of localChats)if(!remoteIds.has(local.id))chats.push(local);
@@ -466,6 +533,7 @@ Sciences et médecine :
     let cleanupError='';
     if(removedIds.length)try{await deleteRemoteConversations(removedIds)}catch(error){cleanupError=error.message}
     launchDraftPending=false;
+    renderHistory();
     if(!activeId)newChat();else restoreConversationModel(current());
     registerKnownCosts();
     persistLocalHistory();store.set('simpleIA.active',activeId);
@@ -476,21 +544,28 @@ Sciences et médecine :
   async function deleteRemoteConversations(ids){if(!activeUser||!ids?.length)return;for(let index=0;index<ids.length;index+=50){const batch=ids.slice(index,index+50),{error}=await sb.from('conversations').delete().eq('user_id',activeUser.id).in('id',batch);if(error)throw error}}
   async function deleteRemoteConversation(id){if(!activeUser)return;try{await deleteRemoteConversations([id])}catch(error){setSyncStatus('Suppression à synchroniser : '+error.message,true)}}
   function textMessageContent(content){return Array.isArray(content)?content.filter(item=>item?.type==='text').map(item=>item.text||'').join('\n'):String(content||'')}
-  async function updateAuthUI(){const {data:{session}}=await sb.auth.getSession();activeUser=session?.user||null;$('authLoggedOut').hidden=Boolean(activeUser);$('authLoggedIn').hidden=!activeUser;$('authUser').textContent=activeUser?'Connecté : '+activeUser.email:'';if(!activeUser){loadedCloudUserId='';syncedMessageIds.clear();mistralDirectModels=[];notesCloudReady=false;setSyncStatus('Connectez-vous pour synchroniser PC, Mac et Android.');return}if(loadedCloudUserId===activeUser.id)return;try{if(!cloudLoadPromise)cloudLoadPromise=loadFromCloud().then(()=>{loadedCloudUserId=activeUser.id}).finally(()=>{cloudLoadPromise=null});await cloudLoadPromise;await loadPromptLibraryFromCloud();await loadNotesFromCloud();if(!openRouterCataloguePromise)openRouterCataloguePromise=fetchOpenRouterPrices().finally(()=>{openRouterCataloguePromise=null});Promise.allSettled([openRouterCataloguePromise,fetchMistralModels()]).then(()=>{saveConfig();render()})}catch(e){setSyncStatus('Erreur de synchronisation : '+e.message,true)}}
+  async function updateAuthUI(){const {data:{session}}=await sb.auth.getSession();activeUser=session?.user||null;$('authLoggedOut').hidden=Boolean(activeUser);$('authLoggedIn').hidden=!activeUser;$('authUser').textContent=activeUser?'Connecté : '+activeUser.email:'';if(!activeUser){cloudTitles=[];openingChat=null;renderHistory();loadedCloudUserId='';syncedMessageIds.clear();mistralDirectModels=[];notesCloudReady=false;setSyncStatus('Connectez-vous pour synchroniser PC, Mac et Android.');return}if(loadedCloudUserId===activeUser.id)return;try{if(!cloudLoadPromise)cloudLoadPromise=loadFromCloud().then(()=>{loadedCloudUserId=activeUser.id}).finally(()=>{cloudLoadPromise=null});await cloudLoadPromise;await loadPromptLibraryFromCloud();await loadNotesFromCloud();if(!openRouterCataloguePromise)openRouterCataloguePromise=fetchOpenRouterPrices().finally(()=>{openRouterCataloguePromise=null});Promise.allSettled([openRouterCataloguePromise,fetchMistralModels()]).then(()=>{saveConfig();render()})}catch(e){setSyncStatus('Erreur de synchronisation : '+e.message,true)}}
   async function signIn(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password)return setSyncStatus('Saisissez votre e-mail et votre mot de passe.',true);setSyncStatus('Connexion…');const {error}=await sb.auth.signInWithPassword({email,password});if(error)return setSyncStatus(error.message,true);await updateAuthUI()}
   async function signUp(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<12)return setSyncStatus('Utilisez un e-mail et un mot de passe d’au moins 12 caractères.',true);setSyncStatus('Création du compte…');const {data,error}=await sb.auth.signUp({email,password});if(error)return setSyncStatus(error.message,true);if(!data.session)return setSyncStatus('Compte créé. Vérifiez votre e-mail puis revenez vous connecter.');await updateAuthUI()}
-  function newChat(){if(dictationRequested)stopDictation(true);resetDefaultChatModel();chats=chats.filter(c=>(c.messages||[]).length);const now=Date.now(),c={id:crypto.randomUUID(),title:'Nouvelle conversation',messages:[],lastModel:DEFAULT_CHAT_MODEL,agentId:cfg.agentMode?BIOLOGY_AGENT_ID:undefined,created:now,updated:now};chats.unshift(c);activeId=c.id;$('input').value='';autoGrow();if(typeof closePromptLibrary==='function')closePromptLibrary();setMobileHistoryOpen(false);save();render()}
-  function historyPeriod(timestamp){const now=new Date(),date=new Date(timestamp||0),startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate()),startYesterday=new Date(startToday);startYesterday.setDate(startYesterday.getDate()-1),startWeek=new Date(startToday);startWeek.setDate(startWeek.getDate()-(startWeek.getDay()+6)%7);const startMonth=new Date(now.getFullYear(),now.getMonth(),1);if(date>=startToday)return 'Aujourd’hui';if(date>=startYesterday)return 'Hier';if(date>=startWeek)return 'Cette semaine';if(date>=startMonth)return 'Ce mois';return 'Avant'}
+  function newChat(){openingChat=null;if(dictationRequested)stopDictation(true);resetDefaultChatModel();chats=chats.filter(c=>(c.messages||[]).length);const now=Date.now(),c={id:crypto.randomUUID(),title:'Nouvelle conversation',messages:[],lastModel:DEFAULT_CHAT_MODEL,agentId:cfg.agentMode?BIOLOGY_AGENT_ID:undefined,created:now,updated:now};chats.unshift(c);activeId=c.id;$('input').value='';autoGrow();if(typeof closePromptLibrary==='function')closePromptLibrary();setMobileHistoryOpen(false);save();render()}
+  function historyPeriod(timestamp){const now=new Date(),date=new Date(timestamp||0),startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate()),startYesterday=new Date(startToday);startYesterday.setDate(startYesterday.getDate()-1);const startWeek=new Date(startToday);startWeek.setDate(startWeek.getDate()-(startWeek.getDay()+6)%7);const startMonth=new Date(now.getFullYear(),now.getMonth(),1);if(date>=startToday)return 'Aujourd’hui';if(date>=startYesterday)return 'Hier';if(date>=startWeek)return 'Cette semaine';if(date>=startMonth)return 'Ce mois';return 'Avant'}
   let historyQuery='';
   function normalizedSearchText(text){return String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr')}
   function conversationMatchesSearch(c){const query=normalizedSearchText(historyQuery).trim();if(!query)return true;const source=[c.title,...(c.messages||[]).map(m=>m.content||'')].join('\n');return normalizedSearchText(source).includes(query)}
   function closeChatMenus(){document.querySelectorAll('.chat-menu.open').forEach(menu=>menu.classList.remove('open'));document.querySelectorAll('.chat-menu-toggle[aria-expanded="true"]').forEach(button=>button.setAttribute('aria-expanded','false'))}
-  function renderHistory(){const h=$('history'),labels=['Aujourd’hui','Hier','Cette semaine','Ce mois','Avant'],ordered=[...chats].filter(conversationMatchesSearch).sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0)),marked=ordered.filter(c=>c.important),regular=ordered.filter(c=>!c.important),groups=Object.fromEntries(labels.map(label=>[label,[]]));regular.forEach(c=>groups[historyPeriod(c.updated||c.created)].push(c));const item=c=>`<div class="chat-item ${c.id===activeId?'active':''}" data-id="${c.id}">${c.important?'<span class="chat-important-star" title="Conversation marquée" aria-label="Conversation marquée">★</span>':''}${c.agentId?'<span class="chat-agent-dot" title="Conversation avec le professeur-chercheur" aria-label="Conversation avec le professeur-chercheur"></span>':''}<span class="chat-title">${esc(c.title)}</span><div class="chat-menu-wrap"><button class="chat-menu-toggle" data-menu="${c.id}" title="Actions" aria-label="Actions pour cette conversation" aria-expanded="false">⋯</button><div class="chat-menu" role="menu"><button data-mark="${c.id}" role="menuitem"><span class="chat-menu-star">★</span><span>${c.important?'Retirer la marque':'Marquer'}</span></button><button data-rename="${c.id}" role="menuitem"><span class="chat-menu-icon">✎</span><span>Renommer</span></button><button data-del="${c.id}" role="menuitem"><span class="chat-menu-icon">×</span><span>Effacer</span></button></div></div></div>`,section=(label,items)=>`<section class="history-group"><div class="history-group-label">${label}</div>${items.map(item).join('')}</section>`,html=(marked.length?section('Marquées',marked):'')+labels.filter(label=>groups[label].length).map(label=>section(label,groups[label])).join('');h.innerHTML=html||`<div class="history-empty">Aucune conversation ne contient « ${esc(historyQuery)} ».</div>`;
-    h.querySelectorAll('.chat-item').forEach(el=>el.onclick=e=>{if(e.target.closest('.chat-menu-wrap'))return;activeId=el.dataset.id;restoreConversationModel(current());setMobileHistoryOpen(false);save();render()});
+  function renderHistory(){const h=$('history'),labels=['Aujourd’hui','Hier','Cette semaine','Ce mois','Avant'],ordered=historyEntries().filter(conversationMatchesSearch).sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0)),marked=ordered.filter(c=>c.important),regular=ordered.filter(c=>!c.important),groups=Object.fromEntries(labels.map(label=>[label,[]]));regular.forEach(c=>groups[historyPeriod(c.updated||c.created)].push(c));const item=c=>!c.messages?`<button type="button" class="chat-item" style="width:100%;text-align:left;background:transparent;color:inherit;border:0" data-cloud-title="${esc(c.id)}"><span class="chat-title">${esc(c.title)}</span></button>`:`<div class="chat-item ${c.id===activeId?'active':''}" data-id="${c.id}">${c.important?'<span class="chat-important-star" title="Conversation marquée" aria-label="Conversation marquée">★</span>':''}${c.agentId?'<span class="chat-agent-dot" title="Conversation avec le professeur-chercheur" aria-label="Conversation avec le professeur-chercheur"></span>':''}<span class="chat-title">${esc(c.title)}</span><div class="chat-menu-wrap"><button class="chat-menu-toggle" data-menu="${c.id}" title="Actions" aria-label="Actions pour cette conversation" aria-expanded="false">⋯</button><div class="chat-menu" role="menu"><button data-mark="${c.id}" role="menuitem"><span class="chat-menu-star">★</span><span>${c.important?'Retirer la marque':'Marquer'}</span></button><button data-rename="${c.id}" role="menuitem"><span class="chat-menu-icon">✎</span><span>Renommer</span></button><button data-del="${c.id}" role="menuitem"><span class="chat-menu-icon">×</span><span>Effacer</span></button></div></div></div>`,section=(label,items)=>`<section class="history-group"><div class="history-group-label">${label}</div>${items.map(item).join('')}</section>`,html=(marked.length?section('Marquées',marked):'')+labels.filter(label=>groups[label].length).map(label=>section(label,groups[label])).join('');h.innerHTML=html||`<div class="history-empty">Aucune conversation ne contient « ${esc(historyQuery)} ».</div>`;
+    h.querySelectorAll('[data-cloud-title]').forEach(button=>button.onclick=()=>{
+      const header=cloudTitles.find(c=>c.id===button.dataset.cloudTitle);
+      if (!header || !activeUser) return;
+      button.disabled=true;
+      button.querySelector('.chat-title').textContent='Chargement…';
+      openCloudTitle(header).finally(()=>{if(button.isConnected)renderHistory()});
+    });
+    h.querySelectorAll('.chat-item[data-id]').forEach(el=>el.onclick=e=>{openingChat=null;if(e.target.closest('.chat-menu-wrap'))return;activeId=el.dataset.id;restoreConversationModel(current());setMobileHistoryOpen(false);save();render()});
     h.querySelectorAll('[data-menu]').forEach(button=>button.onclick=e=>{e.stopPropagation();const menu=button.nextElementSibling,willOpen=!menu.classList.contains('open');closeChatMenus();if(willOpen){menu.classList.add('open');button.setAttribute('aria-expanded','true')}});
     h.querySelectorAll('[data-mark]').forEach(button=>button.onclick=e=>{e.stopPropagation();const c=chats.find(x=>x.id===button.dataset.mark);if(!c)return;c.important=!c.important;c.updated=Date.now();save();renderHistory()});
     h.querySelectorAll('[data-rename]').forEach(button=>button.onclick=e=>{e.stopPropagation();const c=chats.find(x=>x.id===button.dataset.rename);if(!c)return;const title=prompt('Nouveau nom de la conversation :',c.title);if(title===null)return;const clean=title.trim();if(!clean)return;c.title=clean.slice(0,120);c.updated=Date.now();save();renderHistory()});
-    h.querySelectorAll('[data-del]').forEach(button=>button.onclick=e=>{e.stopPropagation();const id=button.dataset.del,c=chats.find(x=>x.id===id);if(!c||!confirm(`Effacer la conversation « ${c.title} » ?`))return;chats=chats.filter(x=>x.id!==id);if(activeId===id){activeId=chats[0]?.id||null;restoreConversationModel(current())}deleteRemoteConversation(id);save();render()})}
+    h.querySelectorAll('[data-del]').forEach(button=>button.onclick=e=>{e.stopPropagation();const id=button.dataset.del,c=chats.find(x=>x.id===id);if(!c||!confirm(`Effacer la conversation « ${c.title} » ?`))return;cloudTitles=cloudTitles.filter(x=>x.id!==id);chats=chats.filter(x=>x.id!==id);if(activeId===id){activeId=chats[0]?.id||null;restoreConversationModel(current())}deleteRemoteConversation(id);save();render()})}
   function modelEntryFor(map,model){return map[model]||Object.entries(map).sort(([a],[b])=>b.length-a.length).find(([key])=>model.startsWith(key))?.[1]}
   function ratesFor(model,inputTokens=0){const tier=modelEntryFor(LONG_CONTEXT_PRICE,model);if(tier&&Number(inputTokens)>tier.above)return tier.rates;return modelEntryFor(PRICE,model)}
   function applyModelPrice(){const r=ratesFor(cfg.model);if(r){cfg.inputPrice=r[0];cfg.outputPrice=r[1];cfg.pricedModel=cfg.model}else if(isMistralDirectModel(cfg.model)){cfg.inputPrice=0;cfg.outputPrice=0;cfg.pricedModel=cfg.model}}
@@ -1167,7 +1242,7 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
   $('mainContent').addEventListener('pointerdown',e=>{if(!mobileLayout()||e.target.closest('.topbar'))return;setMobileHistoryOpen(false);if(!e.target.closest('#settings'))$('settings').classList.remove('open')});
   $('toggleSidebar').onclick=()=>{if(mobileLayout()){setMobileHistoryOpen(!$('app').classList.contains('mobile-history-open'));return}cfg.sidebarCollapsed=!cfg.sidebarCollapsed;save();render()};
   $('model').onchange=e=>{cfg.model=e.target.value;cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;applyResearchDefaultForSelectedModel();applyModelPrice();save();setFields()};$('deepResearch').onchange=e=>{cfg.deepResearch=modelSupportsWebResearch(cfg.model)&&e.target.checked;save();updateResearchControl();updateAgentControl()};$('reasoningEffort').onchange=e=>{cfg.reasoningEffort=e.target.value;saveConfig();updateReasoningControl();updateParameterSupport()};
-  $('stop').onclick=()=>requestController?.abort();$('input').oninput=autoGrow;$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}};$('signIn').onclick=signIn;$('signUp').onclick=()=>signUp();$('syncNow').onclick=()=>pushToCloud().catch(e=>setSyncStatus(e.message,true));$('signOut').onclick=async()=>{await sb.auth.signOut();await updateAuthUI()};sb.auth.onAuthStateChange(()=>setTimeout(updateAuthUI,0));
+  $('stop').onclick=()=>requestController?.abort();$('input').oninput=autoGrow;$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}};$('signIn').onclick=signIn;$('signUp').onclick=()=>signUp();$('syncNow').onclick=()=>activeUser&&loadedCloudUserId!==activeUser.id?updateAuthUI():pushToCloud().catch(e=>setSyncStatus(e.message,true));$('signOut').onclick=async()=>{await sb.auth.signOut();await updateAuthUI()};sb.auth.onAuthStateChange(()=>setTimeout(updateAuthUI,0));
   document.addEventListener('click',e=>{if(!e.target.closest('.chat-menu-wrap'))closeChatMenus();const send=e.target.closest('#send'),redo=e.target.closest('[data-redo]');if(send){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}else if(redo){e.preventDefault();redoResponse(Number(redo.dataset.redo))}});
   for(const k of ['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed','inputPrice','outputPrice','systemPrompt','agentPrompt'])$(k).oninput=e=>{cfg[k]=e.target.value;if(k==='inputPrice'||k==='outputPrice')cfg.pricedModel='manual:'+cfg.model;saveConfig();if(['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed'].includes(k))updateParameterSupport()};$('clearAll').onclick=()=>{if(confirm('Supprimer définitivement toutes les conversations ?')){chats=[];activeId=null;save();newChat()}};
   const baseRenderMessages=renderMessages;renderMessages=function(){const c=current(),isWelcome=!c||!c.messages.length;$('app').classList.toggle('welcome-active',isWelcome);if(isWelcome){const box=$('messages');updateDailyCost();box.innerHTML='<div class="empty welcome"><h1>Simple<span class="brand-suffix">Br</span><em class="accent">AI</em><span class="brand-tail">n</span></h1></div>';return}baseRenderMessages();const rows=[...$('messages').querySelectorAll('.row')];c.messages.forEach((m,i)=>{if(!m.image||!rows[i])return;const wrap=rows[i].firstElementChild;if(!wrap)return;const media=document.createElement('div');media.className='generated-image';const image=document.createElement('img');image.src=m.image;image.alt='Image générée — cliquer pour agrandir et zoomer';image.loading='eager';image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-label','Agrandir et zoomer l’image');image.onclick=()=>openImageZoom(m.image,image);image.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openImageZoom(m.image,image)}};const download=document.createElement('a');download.className='download-image';download.href=m.image;const format=DRAW_IMAGE_DATA.exec(m.image)?.[1]?.toLowerCase()||'png';download.download='simplebrain-image.'+format;download.textContent='⇩ Télécharger l’image '+format.toUpperCase();media.append(image,download);const actions=wrap.querySelector('.message-actions');wrap.insertBefore(media,actions);const usage=wrap.querySelector('.usage');if(usage)media.after(usage)});$('messages').scrollTop=$('messages').scrollHeight};

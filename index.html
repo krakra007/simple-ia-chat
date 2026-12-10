@@ -425,11 +425,51 @@ Sciences et médecine :
   function normalizeMarkdownTables(source){const lines=String(source??'').split('\n'),out=[];let i=0,fenced=false;while(i<lines.length){const line=lines[i];if(/^\s*```/.test(line)){fenced=!fenced;out.push(line);i++;continue}if(!fenced&&line.includes('|')){let separator=i+1;while(separator<lines.length&&!lines[separator].trim())separator++;if(separator<lines.length&&isMarkdownTableSeparator(lines[separator])){const expected=cells(line).length;out.push(line.trim(),lines[separator].trim());i=separator+1;while(i<lines.length){while(i<lines.length&&!lines[i].trim()){let next=i+1;while(next<lines.length&&!lines[next].trim())next++;if(next<lines.length&&lines[next].trim().startsWith('|'))i=next;else break}if(i>=lines.length||!lines[i].trim()||!lines[i].trim().startsWith('|'))break;let row=lines[i].trim();i++;while(cells(row).length<expected&&i<lines.length){const continuation=lines[i].trim();if(/^```/.test(continuation)||continuation.startsWith('|'))break;if(continuation)row+=/^[-*+]\s+/.test(continuation)?' • '+continuation.replace(/^[-*+]\s+/,''):' '+continuation;i++}out.push(row)}continue}}out.push(line);i++}return out.join('\n')}
   function normalizeModelMarkdown(source){return normalizeMarkdownTables(normalizeModelBreaks(source))}
   const baseMarkdown=markdown;markdown=function(source){let count=0;const normalized=normalizeModelMarkdown(source).split('\n').map(line=>{const m=line.match(/^(\s*)1\.\s+(.*)$/);if(m){count++;return m[1]+count+'. '+m[2]}if(/^\s*#{1,4}\s+/.test(line))count=0;return line}).join('\n');return baseMarkdown(normalized)};function current(){return chats.find(c=>c.id===activeId)}
-  const MAX_CONVERSATIONS=400;
-  function pruneConversationHistory(){if(chats.length<=MAX_CONVERSATIONS)return [];const excess=chats.length-MAX_CONVERSATIONS,candidates=chats.filter(chat=>!chat.important&&chat.id!==activeId).sort((a,b)=>(a.updated||a.created||0)-(b.updated||b.created||0)),removed=candidates.slice(0,excess),removedIds=new Set(removed.map(chat=>chat.id));if(!removedIds.size)return [];for(const chat of removed)for(const message of chat.messages||[])if(message.id)syncedMessageIds.delete(message.id);chats=chats.filter(chat=>!removedIds.has(chat.id));return [...removedIds]}
+  const MAX_CONVERSATIONS=100;
+  function retentionCandidates(items) {
+    const saved=items.filter(chat=>chat.messages?.some(message=>!message.pending));
+    const excess=Math.max(0,saved.length-MAX_CONVERSATIONS);
+    return saved.filter(chat=>!chat.important&&!chat.messages.some(message=>message.pending))
+      .sort((a,b)=>(a.updated||a.created||0)-(b.updated||b.created||0)||a.id.localeCompare(b.id))
+      .slice(0,excess);
+  }
+  let retentionRun=null;
+  async function pruneConversationHistory() {
+    if(!activeUser)return [];
+    if(retentionRun)return retentionRun;
+    const userId=activeUser.id;
+    retentionRun=(async()=>{
+      const candidates=retentionCandidates(chats),removedIds=[];
+      for(let index=0;index<candidates.length;index+=50){
+        if(activeUser?.id!==userId)break;
+        const batch=candidates.slice(index,index+50).filter(chat=>!chat.important&&!chat.messages.some(message=>message.pending));
+        if(!batch.length)continue;
+        // Recheck the star in Supabase when deleting, including marks made on another device.
+        const {data,error}=await sb.from('conversations').delete().eq('user_id',userId)
+          .in('id',batch.map(chat=>chat.id)).not('title','like',IMPORTANT_TITLE_PREFIX+'%').select('id');
+        if(error)throw error;
+        if(activeUser?.id!==userId)break;
+        const ids=new Set(data.map(row=>row.id));
+        if(!ids.size)continue;
+        for(const chat of chats)if(ids.has(chat.id)){
+          for(const message of chat.messages||[])syncedMessageIds.delete(message.id);
+        }
+        chats=chats.filter(chat=>!ids.has(chat.id));
+        cloudTitles=cloudTitles.filter(chat=>!ids.has(chat.id));
+        const key=historyTitleCacheKey(userId),cached=store.get(key,[]);
+        if(Array.isArray(cached))store.set(key,cached.filter(chat=>!ids.has(chat.id)));
+        persistLocalHistory();
+        if(ids.has(activeId)){activeId=chats[0]?.id||null;store.set('simpleIA.active',activeId);restoreConversationModel(current());render()}
+        else renderHistory();
+        removedIds.push(...ids);
+      }
+      return removedIds;
+    })();
+    try{return await retentionRun}finally{retentionRun=null}
+  }
   function cachedChats(){return chats.map(chat=>({...chat,messages:(chat.messages||[]).map(message=>{const cached={...message};if(typeof cached.image==='string'&&cached.image.startsWith('data:')){delete cached.image;cached.imageInCloud=true}return cached})}))}
   function persistLocalHistory(){const snapshot=cachedChats();if(store.set('simpleIA.chats',snapshot))return true;console.warn('Historique local saturé : la copie existante est conservée et Supabase reste la source de récupération.');return false}
-  function save(){for(const chat of chats)for(const message of chat.messages||[])if(message.role==='assistant'&&typeof message.content==='string')message.content=normalizeModelMarkdown(message.content);const removedIds=pruneConversationHistory();persistLocalHistory();store.set('simpleIA.active',activeId);store.set('simpleIA.cfg',cfg);if(removedIds.length&&activeUser)deleteRemoteConversations(removedIds).catch(error=>setSyncStatus('Nettoyage des anciennes conversations en attente : '+error.message,true));scheduleSync()}
+  function save(){for(const chat of chats)for(const message of chat.messages||[])if(message.role==='assistant'&&typeof message.content==='string')message.content=normalizeModelMarkdown(message.content);persistLocalHistory();store.set('simpleIA.active',activeId);store.set('simpleIA.cfg',cfg);scheduleSync()}
   function saveConfig(){store.set('simpleIA.cfg',cfg)}
   function setSyncStatus(text,isError=false){const el=$('syncStatus');if(el){el.textContent=text;el.style.color=isError?'#ffabab':'#b4cbe5'}}
   function scheduleSync(){if(!activeUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>pushToCloud().catch(e=>setSyncStatus('Synchronisation en attente : '+e.message,true)),800)}
@@ -439,7 +479,7 @@ Sciences et médecine :
   function cloudContent(m){let content=normalizeModelMarkdown(String(m.content||''));if(m.comparisonGroup)content+='\n\n'+COMPARISON_MARKER+encodeURIComponent(m.comparisonGroup)+'|'+encodeURIComponent(m.modelLabel||m.model||'Modèle IA')+']]';if(m.image)content+='\n\n'+IMAGE_MARKER+m.image+']]';if(m.globalDocument)content+='\n\n'+GLOBAL_DOCUMENT_MARKER;if(m.usage?.accountingVersion===1)content+='\n\n[[SIMPLEBRAIN_USAGE:'+encodeURIComponent(JSON.stringify(m.usage))+']]';return content||'Image générée.'}
   function unpackCloudMessage(m){let content=String(m.content||''),image,comparisonGroup,modelLabel,usage,globalDocument=false;const globalStart=content.lastIndexOf(GLOBAL_DOCUMENT_MARKER);if(globalStart>=0){globalDocument=true;content=(content.slice(0,globalStart)+content.slice(globalStart+GLOBAL_DOCUMENT_MARKER.length)).trim()}const usageStart=content.lastIndexOf('[[SIMPLEBRAIN_USAGE:');if(usageStart>=0){const end=content.indexOf(']]',usageStart);if(end>=0){try{const parsed=JSON.parse(decodeURIComponent(content.slice(usageStart+20,end)));if(parsed?.accountingVersion===1)usage=parsed}catch{}content=(content.slice(0,usageStart)+content.slice(end+2)).trim()}}const imageStart=content.lastIndexOf(IMAGE_MARKER);if(imageStart>=0){const end=content.indexOf(']]',imageStart);if(end>=0){image=content.slice(imageStart+IMAGE_MARKER.length,end);content=(content.slice(0,imageStart)+content.slice(end+2)).trim()}}const compareStart=content.lastIndexOf(COMPARISON_MARKER);if(compareStart>=0){const end=content.indexOf(']]',compareStart);if(end>=0){const [group,label]=content.slice(compareStart+COMPARISON_MARKER.length,end).split('|');try{comparisonGroup=decodeURIComponent(group||'');modelLabel=decodeURIComponent(label||'')}catch{}content=(content.slice(0,compareStart)+content.slice(end+2)).trim()}}return {content:normalizeModelMarkdown(content||'Image générée.'),image,comparisonGroup,modelLabel,usage,globalDocument}}
   function syncBatches(rows,maxRows,maxChars){const batches=[];let batch=[],size=0;for(const row of rows){const rowSize=JSON.stringify(row).length;if(batch.length&&(batch.length>=maxRows||size+rowSize>maxChars)){batches.push(batch);batch=[];size=0}batch.push(row);size+=rowSize}if(batch.length)batches.push(batch);return batches}
-  async function performCloudPush(){if(!activeUser)return;const conversations=chats.filter(c=>(c.messages||[]).some(m=>!m.pending));if(!conversations.length){setSyncStatus('✓ Rien de nouveau à synchroniser.');return}setSyncStatus('Synchronisation…');for(const batch of syncBatches(conversations.map(dbConversation),75,500000)){const {error}=await sb.from('conversations').upsert(batch);if(error)throw error}const rows=conversations.flatMap(c=>c.messages.filter(m=>!m.pending).map((m,index)=>({id:m.id||(m.id=crypto.randomUUID()),conversation_id:c.id,user_id:activeUser.id,role:m.role,content:cloudContent(m),provider:m.provider||cfg.provider,model:m.model||null,input_tokens:m.usage?.input||null,output_tokens:m.usage?.output||null,estimated_cost:m.usage?.cost??null,created_at:new Date(m.timestamp||c.created||Date.now()+index).toISOString()}))).filter(row=>!syncedMessageIds.has(row.id));for(const batch of syncBatches(rows,20,750000)){const {error}=await sb.from('messages').upsert(batch);if(error)throw error;for(const row of batch)syncedMessageIds.add(row.id)}setSyncStatus(rows.length?'✓ Nouveaux messages synchronisés.':'✓ Synchronisation à jour.');}
+  async function performCloudPush(){if(!activeUser)return;const conversations=chats.filter(c=>(c.messages||[]).some(m=>!m.pending));if(!conversations.length){setSyncStatus('✓ Rien de nouveau à synchroniser.');return}setSyncStatus('Synchronisation…');for(const batch of syncBatches(conversations.map(dbConversation),75,500000)){const {error}=await sb.from('conversations').upsert(batch);if(error)throw error}const rows=conversations.flatMap(c=>c.messages.filter(m=>!m.pending).map((m,index)=>({id:m.id||(m.id=crypto.randomUUID()),conversation_id:c.id,user_id:activeUser.id,role:m.role,content:cloudContent(m),provider:m.provider||cfg.provider,model:m.model||null,input_tokens:m.usage?.input||null,output_tokens:m.usage?.output||null,estimated_cost:m.usage?.cost??null,created_at:new Date(m.timestamp||c.created||Date.now()+index).toISOString()}))).filter(row=>!syncedMessageIds.has(row.id));for(const batch of syncBatches(rows,20,750000)){const {error}=await sb.from('messages').upsert(batch);if(error)throw error;for(const row of batch)syncedMessageIds.add(row.id)}const removed=loadedCloudUserId===activeUser?.id?await pruneConversationHistory():[];setSyncStatus(removed.length?`✓ ${removed.length} ancienne(s) conversation(s) supprimée(s).`:rows.length?'✓ Nouveaux messages synchronisés.':'✓ Synchronisation à jour.');}
   async function pushToCloud(){if(!activeUser)return;if(syncInFlight){syncQueued=true;return syncInFlight}syncInFlight=(async()=>{do{syncQueued=false;await performCloudPush()}while(syncQueued)})();try{return await syncInFlight}finally{syncInFlight=null}}
   function cloudMessage(m){const saved=unpackCloudMessage(m),usage=saved.usage||(m.input_tokens!==null||m.output_tokens!==null||m.estimated_cost!==null?{input:m.input_tokens||0,output:m.output_tokens||0,cost:Number(m.estimated_cost||0)}:undefined);if(usage&&m.model==='GPT Image 2'){usage.kind='image';usage.size='1024 × 1024'}return {id:m.id,role:m.role,content:saved.content,image:saved.image,comparisonGroup:saved.comparisonGroup,modelLabel:saved.modelLabel,globalDocument:saved.globalDocument,provider:m.provider,model:m.model,timestamp:new Date(m.created_at).getTime(),usage}}
   function mergeCloudMessage(cloud,local){if(!cloud)return local;if(local.pending&&!cloud.pending)return cloud;const merged={...cloud,...local};if(!local.image&&cloud.image)merged.image=cloud.image;if(merged.image)delete merged.imageInCloud;return merged}
@@ -539,15 +579,14 @@ Sciences et médecine :
     chats.sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
     syncedMessageIds=remoteMessageIds;
     activeId=chats.some(chat=>chat.id===preservedActiveId)?preservedActiveId:chats[0]?.id||null;
-    const removedIds=pruneConversationHistory();
-    let cleanupError='';
-    if(removedIds.length)try{await deleteRemoteConversations(removedIds)}catch(error){cleanupError=error.message}
+    let removedIds=[],cleanupError='';
+    try{removedIds=await pruneConversationHistory()}catch(error){cleanupError=error.message}
     launchDraftPending=false;
     renderHistory();
     if(!activeId)newChat();else restoreConversationModel(current());
     registerKnownCosts();
     persistLocalHistory();store.set('simpleIA.active',activeId);
-    setSyncStatus(cleanupError?'Historique limité localement ; nettoyage Supabase en attente : '+cleanupError:`✓ ${chats.length} conversation${chats.length>1?'s':''} conservée${chats.length>1?'s':''}${removedIds.length?' · '+removedIds.length+' ancienne'+(removedIds.length>1?'s':'')+' supprimée'+(removedIds.length>1?'s':''):''}.`,Boolean(cleanupError));
+    setSyncStatus(cleanupError?'Nettoyage Supabase en attente : '+cleanupError:`✓ ${chats.length} conversation${chats.length>1?'s':''} conservée${chats.length>1?'s':''}${removedIds.length?' · '+removedIds.length+' ancienne'+(removedIds.length>1?'s':'')+' supprimée'+(removedIds.length>1?'s':''):''}.`,Boolean(cleanupError));
     render();
     if(chats.some(chat=>(chat.messages||[]).some(message=>!message.pending&&message.id&&!remoteMessageIds.has(message.id))))scheduleSync()
   }

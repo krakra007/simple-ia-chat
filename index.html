@@ -286,7 +286,7 @@
   <form id="chapterForm">
     <fieldset id="chapterSettings">
       <label class="chapter-topic">Sujet<textarea id="chapterTopic" required rows="2" maxlength="600" placeholder="Le contrôle de la division cellulaire"></textarea></label>
-      <label>Niveau<select id="chapterLevel"><option>PASS</option><option>Licence</option><option selected>Master</option></select></label>
+      <label>Niveau<select id="chapterLevel"><option>PASS</option><option>Licence</option><option selected>Master</option><option>Master · Sciences et ingénierie</option><option>Doctorat · Sciences et ingénierie</option></select></label>
       <label>Pages visées, figures comprises<input id="chapterPages" type="number" min="2" max="15" value="10" required></label>
       <label>Modèle de rédaction<select id="chapterWriter" required></select></label>
       <label>Moteur des figures<select id="chapterIllustrator"><option value="openai">GPT Image</option><option value="gemini">Gemini</option></select></label>
@@ -1633,12 +1633,22 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     });
   };
 
+  const CHAPTER_SCIENCE_LEVELS={
+    'Master · Sciences et ingénierie':'Adapte le chapitre à la discipline du sujet, notamment physique, chimie, science des matériaux ou ingénierie. Présente les mécanismes et les modèles dans l’ordre où ils deviennent utiles. Explique les hypothèses, définis les grandeurs et leurs unités SI à leur première apparition, relie les équations aux phénomènes, puis illustre par un exemple et précise les limites du modèle lorsque cela apporte un éclairage.',
+    'Doctorat · Sciences et ingénierie':'Adapte le chapitre à la discipline du sujet, notamment physique, chimie, science des matériaux ou ingénierie. Explicite les hypothèses, les échelles, les conditions aux limites et les domaines de validité pertinents. Dérive les relations centrales au niveau approprié et définis les variables et unités SI. Compare les modèles ou mécanismes concurrents lorsque c’est pertinent. Discute les méthodes de validation, les sources d’incertitude et les questions ouvertes. Distingue clairement loi établie, approximation et hypothèse. N’invente ni données, ni citations.'
+  };
+
+  function chapterWritingInstructions(draft){
+    const science=CHAPTER_SCIENCE_LEVELS[draft.level];
+    return 'Tu rédiges un chapitre de manuel au niveau '+draft.level+'. Réponds avec un objet JSON valide uniquement, sans balises Markdown autour. Écris en '+draft.language+'. Le texte doit être en prose continue, pédagogique et rigoureuse. Donne le nom complet anglais des protéines à leur première mention si le sujet en comporte. Pour les formules chimiques, utilise les indices et exposants Unicode, sans LaTeX ni HTML. N’invente pas de références.'+(science?' '+science:'');
+  }
+
   async function chapterText(draft,prompt,signal) {
     const direct=isMistralDirectModel(draft.writer);
     if(!direct&&!await ensureOpenRouterCapabilities(draft.writer))throw Error('Modèle de rédaction indisponible.');
     signal.throwIfAborted();
     const body={model:direct?mistralApiModel(draft.writer):draft.writer,stream:false,messages:[
-      {role:'system',content:'Tu rédiges un chapitre de manuel. Réponds avec un objet JSON valide uniquement, sans balises Markdown autour. Écris en '+draft.language+'. Le texte doit être en prose continue, pédagogique et rigoureuse. Donne le nom complet anglais des protéines à leur première mention et emploie les indices et exposants Unicode dans les formules. N’invente pas de références.'},
+      {role:'system',content:chapterWritingInstructions(draft)},
       {role:'user',content:prompt}
     ]};
     if(direct){applyMistralGenerationParameters(body);body.max_tokens=4096}
@@ -1707,7 +1717,10 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
   }
 
   async function chapterFigure(draft,section,signal) {
-    const prompt='Figure de manuel autonome, lisible à la largeur d’une page A4. Une seule illustration compacte. Aucun encadré de cours, titre de chapitre ou longue légende dans l’image. Utilise de courts libellés en '+draft.language+'. Idée pédagogique : '+section.figureIdea+'\n'+section.prompt;
+    const science=CHAPTER_SCIENCE_LEVELS[draft.level]
+      ?' Figure technique de niveau '+draft.level+'. Respecte les conventions de la discipline. Indique les unités et le sens des axes lorsque pertinent. Signale les courbes schématiques et n’invente aucune valeur expérimentale.'
+      :'';
+    const prompt='Figure de manuel autonome, lisible à la largeur d’une page A4. Une seule illustration compacte. Aucun encadré de cours, titre de chapitre ou longue légende dans l’image. Utilise de courts libellés en '+draft.language+'.'+science+' Idée pédagogique : '+section.figureIdea+'\n'+section.prompt;
     const result=await requestDrawing(prompt,null,signal,{kind:'scientific',format:'landscape',engine:draft.engine});
     chargeChapter(draft,result.usage);
     section.image=result.image;

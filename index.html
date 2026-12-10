@@ -201,6 +201,37 @@
       .cost-counter+.cost-counter{padding-left:4px}
     }
   </style>
+<style>
+#chapterDialog{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border:1px solid #444;border-radius:12px;background:#232323;color:#f2f2f2}
+#chapterDialog::backdrop{background:#0009}
+#chapterDialog [hidden]{display:none}
+.chapter-header,.chapter-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chapter-header{justify-content:space-between;margin-bottom:12px}
+.chapter-header h2{margin:0;font-size:20px}
+#chapterSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:0;margin:0;padding:0}
+#chapterDialog label{display:grid;gap:4px;min-width:0;font-size:14px}
+.chapter-topic{grid-column:1/-1}
+#chapterDialog textarea,#chapterDialog input,#chapterDialog select{width:100%;border-radius:6px;border:1px solid #555;padding:8px;background:#171717;color:#f2f2f2;font:inherit}
+#chapterDialog textarea{resize:vertical}
+#chapterDialog button{font:inherit;border:1px solid #666;padding:7px 10px;border-radius:6px;background:#303030;color:#fff;cursor:pointer}
+#chapterDialog button.primary{background:#285b8f;border-color:#487eaa}
+#chapterDialog button:disabled{opacity:.5;cursor:default}
+.chapter-format{align-self:end;padding:8px 0;color:#ccc;font-size:14px}
+.chapter-actions{margin-top:12px}
+#chapterStatus{font-size:14px;margin:10px 0;color:#c6dbed}
+#chapterBody{width:100%;max-width:210mm;margin:16px auto 0;padding:clamp(16px,5vw,20mm);background:#fff;color:#20242a;font:16px/1.55 Georgia,serif;overflow-wrap:anywhere}
+#chapterBody h1,#chapterBody h2{color:#19344d;line-height:1.2}
+#chapterBody h1{font-size:clamp(24px,4vw,36px);margin:0 0 1.1em}
+#chapterBody h2{font-size:clamp(19px,3vw,26px);margin:1em 0 .45em}
+#chapterBody figure{margin:1em 0;break-inside:avoid}
+#chapterBody img{display:block;width:auto;max-width:100%;max-height:110mm;margin:0 auto}
+#chapterBody figcaption{font-size:.92em;margin:.55em 0}
+#chapterBody details{font:14px/1.4 system-ui;color:#304258;border-bottom:1px solid #ddd;padding:6px 0 10px}
+#chapterBody summary{cursor:pointer}
+#chapterBody details label{margin:7px 0}
+#chapterBody details textarea{background:#f7f8fa;color:#17283b;border-color:#9aa8b2}
+@media(max-width:520px){#chapterSettings{grid-template-columns:1fr}#chapterDialog textarea,#chapterDialog input,#chapterDialog select{font-size:16px}}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -228,7 +259,7 @@
     </section>
     <div class="chat-workspace" id="chatWorkspace"><div class="conversation-surface">
     <section class="messages" id="messages"></section>
-    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false">📚</button><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false">📓</button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation">📘</button></div></div></section>
+    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button class="prompt-library-button" id="chapterBtn" type="button" title="Créer un chapitre illustré" aria-label="Créer un chapitre illustré">📖</button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false">📚</button><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false">📓</button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation">📘</button></div></div></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -250,6 +281,28 @@
 <p class="drawing-help">Le modèle de texte sélectionné prépare le contenu, puis le générateur crée l’image. Deux appels sont facturés. Les détails scientifiques et les libellés de l’image restent à relire.</p></div>
 <p id="drawingReferenceInfo" class="drawing-help"></p><p id="drawingDialogError" role="alert"></p>
 <div class="drawing-actions"><button type="button" id="cancelDrawingDialog">Annuler</button><button type="submit" class="drawing-primary">Générer</button></div></form></dialog>
+<dialog id="chapterDialog" aria-labelledby="chapterTitle">
+  <header class="chapter-header"><h2 id="chapterTitle">Chapitre illustré</h2><button id="chapterClose" type="button" aria-label="Fermer">×</button></header>
+  <form id="chapterForm">
+    <fieldset id="chapterSettings">
+      <label class="chapter-topic">Sujet<textarea id="chapterTopic" required rows="2" maxlength="600" placeholder="Le contrôle de la division cellulaire"></textarea></label>
+      <label>Niveau<select id="chapterLevel"><option>PASS</option><option>Licence</option><option selected>Master</option></select></label>
+      <label>Pages visées, figures comprises<input id="chapterPages" type="number" min="2" max="15" value="10" required></label>
+      <label>Modèle de rédaction<select id="chapterWriter" required></select></label>
+      <label>Moteur des figures<select id="chapterIllustrator"><option value="openai">GPT Image</option><option value="gemini">Gemini</option></select></label>
+      <label>Nombre de figures<input id="chapterFigures" type="number" min="0" max="6" value="4" required></label>
+      <div class="chapter-format">A4 portrait · 210 × 297 mm</div>
+    </fieldset>
+    <div class="chapter-actions">
+      <button class="primary" id="chapterCreate" type="submit">Créer le chapitre</button>
+      <button id="chapterStop" type="button" hidden>Mettre en pause</button>
+      <button id="chapterResume" type="button" hidden>Reprendre</button>
+      <button id="chapterWord" type="button" disabled>Télécharger Word</button>
+    </div>
+  </form>
+  <p id="chapterStatus" role="status" aria-live="polite"></p>
+  <article id="chapterBody" hidden></article>
+</dialog>
 <script>
   const DEFAULT_CHAT_PROVIDER='openrouter',MISTRAL_DIRECT_PREFIX='mistral-direct/',MISTRAL_DIRECT_MODEL=MISTRAL_DIRECT_PREFIX+'mistral-small-2603',DEFAULT_CHAT_MODEL=MISTRAL_DIRECT_MODEL,TITLE_MODEL='google/gemma-3-12b-it',REASONING_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
   const BIOLOGY_AGENT_ID='biology-professor-researcher';
@@ -1369,17 +1422,17 @@ Produis directement le contenu complet et structuré du document.`;
   function convertLatexFormula(value){let text=String(value||'').trim(),previous='';for(let pass=0;pass<8&&text!==previous;pass++){previous=text;text=text.replace(/\\frac\s*\{((?:[^{}]|\{[^{}]*\})+)\}\s*\{((?:[^{}]|\{[^{}]*\})+)\}/g,'($1)⁄($2)').replace(/\\sqrt\s*\{([^{}]+)\}/g,'√($1)').replace(/\\(?:mathrm|mathbf|mathit|text|operatorname|ce)\s*\{([^{}]*)\}/g,'$1')}const symbols={alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',epsilon:'ε',theta:'θ',lambda:'λ',mu:'μ',pi:'π',rho:'ρ',sigma:'σ',Sigma:'Σ',tau:'τ',phi:'φ',Phi:'Φ',omega:'ω',Omega:'Ω',rightarrow:'→',to:'→',leftarrow:'←',leftrightarrow:'↔',rightleftharpoons:'⇌',times:'×',cdot:'·',pm:'±',leq:'≤',le:'≤',geq:'≥',ge:'≥',neq:'≠',approx:'≈',infty:'∞',sum:'∑',degree:'°'};text=text.replace(/\\(alpha|beta|gamma|delta|Delta|epsilon|theta|lambda|mu|pi|rho|sigma|Sigma|tau|phi|Phi|omega|Omega|rightarrow|to|leftarrow|leftrightarrow|rightleftharpoons|times|cdot|pm|leq|le|geq|ge|neq|approx|infty|sum|degree)\b/g,(_,name)=>symbols[name]).replace(/\\(?:left|right|quad|qquad)\b/g,' ').replace(/\\[,;!]/g,' ');text=text.replace(/_\{([^{}]+)\}|_([A-Za-z0-9+\-=()])/g,(_,group,single)=>scientificScript(group??single,WORD_SUBSCRIPT_MAP)).replace(/\^\{([^{}]+)\}|\^([A-Za-z0-9+\-=()])/g,(_,group,single)=>scientificScript(group??single,WORD_SUPERSCRIPT_MAP));return text.replace(/([ΔΣΩΦ])\s+(?=[A-Z])/g,'$1').replace(/\\([A-Za-z]+)\b/g,'$1').replace(/[{}]/g,'').replace(/\s+/g,' ').trim()}
   function prepareWordContent(content){let source=String(content??'').replace(/\r/g,'').trim();const outer=source.match(/^```(?:markdown|md|text)?\s*\n([\s\S]*?)\n```\s*$/i);if(outer)source=outer[1].trim();source=source.replace(/\\\[([\s\S]*?)\\\]/g,(_,formula)=>convertLatexFormula(formula)).replace(/\\\(([\s\S]*?)\\\)/g,(_,formula)=>convertLatexFormula(formula)).replace(/\$\$([\s\S]*?)\$\$/g,(_,formula)=>convertLatexFormula(formula)).replace(/(^|[^\\$])\$([^$\n]+)\$/g,(_,prefix,formula)=>prefix+convertLatexFormula(formula));return source.split('\n').map(line=>/\\(?:frac|sqrt|mathrm|mathbf|mathit|text|operatorname|ce|alpha|beta|gamma|delta|Delta|theta|lambda|mu|pi|sigma|rightarrow|rightleftharpoons|times|cdot|leq|geq|neq|approx)\b|_\{|\^\{/.test(line)?convertLatexFormula(line):line).join('\n').trim()}
   function wordXml(value){return String(value??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]))}
-  function buildWordDocument(content){
+  function buildWordDocument(content,figures=new Map()){
     const root=document.createElement('div');root.innerHTML=markdown(prepareWordContent(content));const links=[];
     function run(text,style={}){if(!text)return '';const props=(style.bold?'<w:b/>':'')+(style.italic?'<w:i/>':'')+(style.code?'<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>':'')+(style.link?'<w:color w:val="0563C1"/><w:u w:val="single"/>':'');return '<w:r>'+(props?'<w:rPr>'+props+'</w:rPr>':'')+'<w:t xml:space="preserve">'+wordXml(text)+'</w:t></w:r>'}
     function inlineNode(node,style={}){if(node.nodeType===3)return run(node.textContent,style);if(node.nodeType!==1)return '';if(node.tagName==='BR')return '<w:r><w:br/></w:r>';const next={...style,bold:style.bold||node.tagName==='STRONG'||node.tagName==='B',italic:style.italic||node.tagName==='EM'||node.tagName==='I',code:style.code||node.tagName==='CODE'};if(node.tagName==='A'){const url=node.getAttribute('href')||'';if(/^https?:\/\//i.test(url)){const id='link'+(links.length+1);links.push({id,url});return '<w:hyperlink r:id="'+id+'">'+[...node.childNodes].map(child=>inlineNode(child,{...next,link:true})).join('')+'</w:hyperlink>'}}return [...node.childNodes].map(child=>inlineNode(child,next)).join('')}
     function paragraphFromNodes(nodes,props='',style={}){return '<w:p>'+(props?'<w:pPr>'+props+'</w:pPr>':'')+[...nodes].map(child=>inlineNode(child,style)).join('')+'</w:p>'}
     function paragraph(node,props='',style={}){return paragraphFromNodes(node.childNodes,props,style)}
     function listBlock(node,level=0){const ordered=node.tagName==='OL',numId=ordered?2:1,depth=Math.min(level,8);return [...node.children].filter(child=>child.tagName==='LI').map(li=>{const textNodes=[...li.childNodes].filter(child=>!(child.nodeType===1&&(child.tagName==='UL'||child.tagName==='OL'))),nested=[...li.children].filter(child=>child.tagName==='UL'||child.tagName==='OL');return paragraphFromNodes(textNodes,'<w:numPr><w:ilvl w:val="'+depth+'"/><w:numId w:val="'+numId+'"/></w:numPr>')+nested.map(list=>listBlock(list,depth+1)).join('')}).join('')}
-    function block(node){const tag=node.tagName;if(/^H[1-4]$/.test(tag))return paragraph(node,'<w:pStyle w:val="Heading'+tag.slice(1)+'"/>');if(tag==='UL'||tag==='OL')return listBlock(node);if(tag==='TABLE'){const rows=[...node.querySelectorAll('tr')],width=9000/Math.max(1,rows[0]?.children.length||1);return '<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(side=>'<w:'+side+' w:val="single" w:sz="4" w:color="CCCCCC"/>').join('')+'</w:tblBorders></w:tblPr><w:tblGrid>'+[...Array(rows[0]?.children.length||1)].map(()=>'<w:gridCol w:w="'+Math.floor(width)+'"/>').join('')+'</w:tblGrid>'+rows.map(row=>'<w:tr>'+[...row.children].map(cell=>'<w:tc><w:tcPr><w:tcW w:w="'+Math.floor(width)+'" w:type="dxa"/>'+(cell.tagName==='TH'?'<w:shd w:fill="E8EEF5"/>':'')+'</w:tcPr>'+paragraph(cell,'',{bold:cell.tagName==='TH'})+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>'}if(tag==='PRE')return (node.textContent||'').split('\n').map(line=>'<w:p><w:pPr><w:shd w:fill="F2F2F2"/></w:pPr>'+run(line,{code:true})+'</w:p>').join('');if(tag==='HR')return '<w:p/>';return paragraph(node)}
+    function block(node){const figure=node.tagName==='P'&&figures.get(node.textContent);if(figure)return wordChapterFigure(figure);const tag=node.tagName;if(/^H[1-4]$/.test(tag))return paragraph(node,'<w:pStyle w:val="Heading'+tag.slice(1)+'"/>');if(tag==='UL'||tag==='OL')return listBlock(node);if(tag==='TABLE'){const rows=[...node.querySelectorAll('tr')],width=9000/Math.max(1,rows[0]?.children.length||1);return '<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(side=>'<w:'+side+' w:val="single" w:sz="4" w:color="CCCCCC"/>').join('')+'</w:tblBorders></w:tblPr><w:tblGrid>'+[...Array(rows[0]?.children.length||1)].map(()=>'<w:gridCol w:w="'+Math.floor(width)+'"/>').join('')+'</w:tblGrid>'+rows.map(row=>'<w:tr>'+[...row.children].map(cell=>'<w:tc><w:tcPr><w:tcW w:w="'+Math.floor(width)+'" w:type="dxa"/>'+(cell.tagName==='TH'?'<w:shd w:fill="E8EEF5"/>':'')+'</w:tcPr>'+paragraph(cell,'',{bold:cell.tagName==='TH'})+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>'}if(tag==='PRE')return (node.textContent||'').split('\n').map(line=>'<w:p><w:pPr><w:shd w:fill="F2F2F2"/></w:pPr>'+run(line,{code:true})+'</w:p>').join('');if(tag==='HR')return '<w:p/>';return paragraph(node)}
     const body=[...root.children].map(block).join(''),xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';return {document:xml+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>',links}
   }
-  async function createWordBlob(content){if(!window.JSZip)throw Error('Le module Word n’a pas chargé. Vérifiez la connexion puis rechargez la page.');const zip=new JSZip(),xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',doc=buildWordDocument(content);zip.file('[Content_Types].xml',xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>');zip.file('_rels/.rels',xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="officeDocument" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');zip.file('word/document.xml',doc.document);zip.file('word/_rels/document.xml.rels',xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="styles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="numbering" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>'+doc.links.map(link=>'<Relationship Id="'+link.id+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="'+wordXml(link.url)+'" TargetMode="External"/>').join('')+'</Relationships>');zip.file('word/styles.xml',xml+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'+[1,2,3,4].map(level=>'<w:style w:type="paragraph" w:styleId="Heading'+level+'"><w:name w:val="heading '+level+'"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="'+(level-1)+'"/></w:pPr><w:rPr><w:b/><w:color w:val="1F3864"/><w:sz w:val="'+[36,30,26,24][level-1]+'"/></w:rPr></w:style>').join('')+'</w:styles>');zip.file('word/numbering.xml',xml+'<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+[1,2].map(id=>'<w:abstractNum w:abstractNumId="'+id+'"><w:multiLevelType w:val="multilevel"/>'+[...Array(9)].map((_,level)=>{const left=720*(level+1),marker=id===1?['•','◦','▪'][level%3]:'%'+(level+1)+'.';return '<w:lvl w:ilvl="'+level+'"><w:start w:val="1"/><w:numFmt w:val="'+(id===1?'bullet':'decimal')+'"/><w:lvlText w:val="'+marker+'"/><w:lvlJc w:val="left"/><w:pPr><w:tabs><w:tab w:val="num" w:pos="'+left+'"/></w:tabs><w:ind w:left="'+left+'" w:hanging="360"/></w:pPr></w:lvl>'}).join('')+'</w:abstractNum><w:num w:numId="'+id+'"><w:abstractNumId w:val="'+id+'"/></w:num>').join('')+'</w:numbering>');return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'})}
+  async function createWordBlob(content,figures=new Map()){if(!window.JSZip)throw Error('Le module Word n’a pas chargé. Vérifiez la connexion puis rechargez la page.');const zip=new JSZip(),xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',doc=buildWordDocument(content,figures);for(const figure of figures.values())zip.file('word/media/chapterImage'+figure.index+'.png',figure.base64,{base64:true});zip.file('[Content_Types].xml',xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>');zip.file('_rels/.rels',xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="officeDocument" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');zip.file('word/document.xml',doc.document);zip.file('word/_rels/document.xml.rels',xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="styles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="numbering" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>'+[...figures.values()].map(figure=>'<Relationship Id="chapterImage'+figure.index+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/chapterImage'+figure.index+'.png"/>').join('')+doc.links.map(link=>'<Relationship Id="'+link.id+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="'+wordXml(link.url)+'" TargetMode="External"/>').join('')+'</Relationships>');zip.file('word/styles.xml',xml+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'+[1,2,3,4].map(level=>'<w:style w:type="paragraph" w:styleId="Heading'+level+'"><w:name w:val="heading '+level+'"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="'+(level-1)+'"/></w:pPr><w:rPr><w:b/><w:color w:val="1F3864"/><w:sz w:val="'+[36,30,26,24][level-1]+'"/></w:rPr></w:style>').join('')+'</w:styles>');zip.file('word/numbering.xml',xml+'<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+[1,2].map(id=>'<w:abstractNum w:abstractNumId="'+id+'"><w:multiLevelType w:val="multilevel"/>'+[...Array(9)].map((_,level)=>{const left=720*(level+1),marker=id===1?['•','◦','▪'][level%3]:'%'+(level+1)+'.';return '<w:lvl w:ilvl="'+level+'"><w:start w:val="1"/><w:numFmt w:val="'+(id===1?'bullet':'decimal')+'"/><w:lvlText w:val="'+marker+'"/><w:lvlJc w:val="left"/><w:pPr><w:tabs><w:tab w:val="num" w:pos="'+left+'"/></w:tabs><w:ind w:left="'+left+'" w:hanging="360"/></w:pPr></w:lvl>'}).join('')+'</w:abstractNum><w:num w:numId="'+id+'"><w:abstractNumId w:val="'+id+'"/></w:num>').join('')+'</w:numbering>');return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'})}
   $('artifactClose').onclick=closeArtifact;$('artifactExpand').onclick=()=>{artifactState.expanded=!artifactState.expanded;renderArtifact()};$('artifactDownload').onclick=async()=>{const message=artifactMessage();if(!message)return;const title=artifactTitle(current(),message),button=$('artifactDownload');button.disabled=true;$('artifactStatus').textContent='Préparation du fichier Word…';try{const blob=await createWordBlob(message.content),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=(title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'').trim().slice(0,90)||'Document')+'.docx';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$('artifactStatus').textContent='Fichier Word prêt.'}catch(error){$('artifactStatus').textContent='Téléchargement impossible : '+error.message}finally{button.disabled=false}};document.addEventListener('keydown',event=>{if(event.key==='Escape'&&artifactMessage())closeArtifact()});
 
   const DEFAULT_SCIENCE_CHECK_PROMPT=`Vérifie scientifiquement la réponse précédente sans produire une nouvelle réponse indépendante.
@@ -1466,6 +1519,260 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
   $('promptLibraryBtn').onclick=openPromptLibrary;$('openPromptLibrarySettings').onclick=openPromptLibrary;$('closePromptLibrary').onclick=closePromptLibrary;$('promptLibrary').onclick=event=>{if(event.target===$('promptLibrary'))closePromptLibrary()};$('promptCategoryFilter').onchange=renderPromptLibrary;$('promptSearch').oninput=renderPromptLibrary;$('newPrompt').onclick=()=>openPromptEditor();$('newPromptCategory').onclick=createPromptCategory;$('renamePromptCategory').onclick=renamePromptCategory;$('deletePromptCategory').onclick=deletePromptCategory;$('cancelPromptEdit').onclick=()=>{$('promptEditor').hidden=true};$('promptEditor').onsubmit=async event=>{event.preventDefault();const id=$('promptId').value||crypto.randomUUID(),existing=savedPrompts.find(item=>item.id===id),now=Date.now(),item={id,categoryId:$('promptCategory').value,title:$('promptTitle').value.trim().slice(0,140),content:$('promptContent').value.trim(),createdAt:existing?.createdAt||now,updatedAt:now};if(!item.title||!item.content||!item.categoryId)return;if(existing)Object.assign(existing,item);else savedPrompts.push(item);savePromptLibraryLocal();$('promptEditor').hidden=true;renderPromptLibrary();try{await syncPromptLibraryItem('saved_prompts',promptRow(item));promptLibraryMessage(promptLibraryCloudReady?'✓ Prompt enregistré et synchronisé.':'Prompt enregistré sur cet appareil.')}catch(error){promptLibraryMessage('Prompt enregistré localement ; synchronisation impossible : '+error.message,true)}};document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('promptLibrary').hidden)closePromptLibrary()});
   savePromptLibraryLocal();renderPromptLibrary();
   resetDefaultChatModel();setFavicon();saveConfig();render();scheduleDailyCostReset();document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDailyCostClock()});window.addEventListener('focus',refreshDailyCostClock);window.addEventListener('pageshow',refreshDailyCostClock);openRouterCataloguePromise=fetchOpenRouterPrices().finally(()=>{openRouterCataloguePromise=null});openRouterCataloguePromise.then(()=>{saveConfig();render()}).catch(()=>{});
+  const chapterDialog=$('chapterDialog'), chapterForm=$('chapterForm');
+  let chapter=null, chapterController=null;
+
+  function openChapter() {
+    if(requestController){alert('Attends la fin de la réponse en cours.');return}
+    const models=modelList().filter(model=>!model.id.startsWith('perplexity/'));
+    const select=$('chapterWriter'), recommended=models.find(m=>m.id==='openai/gpt-6-astra')?.id||cfg.model;
+    const previous=select.value||recommended;
+    select.replaceChildren(...models.map(m=>new Option(m.label+(m.id===recommended?' · suggéré':''),m.id)));
+    select.value=models.some(m=>m.id===previous)?previous:models[0]?.id||'';
+    if(!$('chapterTopic').value.trim())$('chapterTopic').value=$('input').value.trim().slice(0,600);
+    renderChapter();
+    chapterDialog.showModal();
+  }
+
+  async function chapterText(draft,prompt,signal) {
+    const direct=isMistralDirectModel(draft.writer);
+    if(!direct&&!await ensureOpenRouterCapabilities(draft.writer))throw Error('Modèle de rédaction indisponible.');
+    signal.throwIfAborted();
+    const body={model:direct?mistralApiModel(draft.writer):draft.writer,stream:false,messages:[
+      {role:'system',content:'Tu rédiges un chapitre de manuel. Réponds avec un objet JSON valide uniquement, sans balises Markdown autour. Écris en '+draft.language+'. Le texte doit être en prose continue, pédagogique et rigoureuse. Donne le nom complet anglais des protéines à leur première mention et emploie les indices et exposants Unicode dans les formules. N’invente pas de références.'},
+      {role:'user',content:prompt}
+    ]};
+    if(direct){applyMistralGenerationParameters(body);body.max_tokens=4096}
+    else applyOpenRouterGenerationParameters(body,draft.writer,{maxTokens:5000,sampling:false});
+    const response=await proxyFetch(direct?'mistral-chat':'openrouter-chat',body,signal);
+    const data=await readJsonResponse(response,'Modèle de rédaction');
+    if(!response.ok)throw Error(providerErrorMessage(data,response.statusText));
+    const usage=direct?mistralDirectUsage(data.usage,{model:draft.writer}):openRouterUsage(data.usage,{model:draft.writer});
+    chargeChapter(pricedUsageFor(draft.writer,usage).cost);
+    const choice=data.choices?.[0];
+    if(choice?.finish_reason==='length')throw Error('Le modèle a interrompu la rédaction. Tu peux reprendre.');
+    const content=choice?.message?.content;
+    const raw=Array.isArray(content)?content.map(item=>item.text||'').join(''):String(content||'');
+    try{return JSON.parse(raw.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}
+    catch{throw Error('Le modèle a renvoyé un résultat incomplet ou illisible. Tu peux reprendre.')}
+  }
+
+  function chargeChapter(cost) {
+    recordDailyCost('chapter-'+crypto.randomUUID(),Date.now(),cost);
+    updateDailyCost();
+  }
+
+  function chapterString(value,max) {
+    return typeof value==='string'?value.trim().slice(0,max):'';
+  }
+
+  function validateChapterPlan(result,count,figures) {
+    if(!chapterString(result?.title,180)||!Array.isArray(result.sections)||result.sections.length!==count)
+      throw Error('Le plan reçu est incomplet. Tu peux relancer sa création.');
+    const sections=result.sections.map(item=>({
+      title:chapterString(item?.title,150),aim:chapterString(item?.aim,650),
+      figureIdea:chapterString(item?.figure,500),before:'',after:'',caption:'',prompt:'',image:null,figureError:''
+    }));
+    if(sections.some(section=>!section.title||!section.aim)||sections.filter(section=>section.figureIdea).length!==figures)
+      throw Error('Le plan ne contient pas les sections ou les figures demandées. Tu peux le relancer.');
+    let number=0;
+    for(const section of sections)if(section.figureIdea)section.number=++number;
+    return {title:chapterString(result.title,180),sections};
+  }
+
+  async function chapterFigure(draft,section,signal) {
+    const prompt='Figure de manuel autonome, lisible à la largeur d’une page A4. Une seule illustration compacte. Aucun encadré de cours, titre de chapitre ou longue légende dans l’image. Utilise de courts libellés en '+draft.language+'. Idée pédagogique : '+section.figureIdea+'\n'+section.prompt;
+    const result=await requestDrawing(prompt,null,signal,{kind:'scientific',format:'landscape',engine:draft.engine});
+    chargeChapter(result.usage?.cost);
+    section.image=result.image;
+    section.figureError='';
+  }
+
+  async function runChapter(work) {
+    if(chapterController||requestController)return;
+    const controller=chapterController=new AbortController();
+    try{await work(controller.signal)}
+    catch(error){$('chapterStatus').textContent=error.name==='AbortError'?'En pause. Tu peux reprendre.':error.message}
+    finally{chapterController=null;renderChapter()}
+  }
+
+  function continueChapter() {
+    const draft=chapter;
+    return runChapter(async signal=>{
+      if(!draft.sections.length){
+        $('chapterStatus').textContent='Préparation du plan…';
+        renderChapter();
+        const ask='Sujet : '+draft.topic+'\nNiveau : '+draft.level+'\nPrépare '+draft.count+' sections dans l’ordre pédagogique, avec exactement '+draft.figures+' figures, au plus une par section. Répartis les figures selon les besoins du texte, en variant les formes (vue d’ensemble, comparaison, illustration de structure, schéma local). Prévois une ouverture, des explications et une synthèse. Schéma JSON attendu : {"title":"titre","sections":[{"title":"intitulé","aim":"notions et progression","figure":"idée de figure ou chaîne vide"}]}.';
+        Object.assign(draft,validateChapterPlan(await chapterText(draft,ask,signal),draft.count,draft.figures));
+      }
+      const outline=draft.sections.map(({title,aim,number,figureIdea})=>({title,aim,number,figureIdea}));
+      for(const [index,section] of draft.sections.entries()){
+        signal.throwIfAborted();
+        if(section.before)continue;
+        $('chapterStatus').textContent='Rédaction de la section '+(index+1)+' sur '+draft.sections.length+'…';
+        renderChapter();
+        const previous=draft.sections.slice(0,index).map(s=>s.title+'\n'+s.before+'\n'+s.after).join('\n\n');
+        const ask='Sujet : '+draft.topic+'\nNiveau : '+draft.level+'\nPlan commun : '+JSON.stringify(outline)+'\nRédige uniquement la section '+(index+1)+', environ '+draft.words+' mots. Utilise des paragraphes suivis. N’inclus pas son titre dans le texte et évite de répéter les définitions déjà données.\nTexte précédent :\n'+previous+'\n'+(section.number
+          ?'Introduis la figure '+section.number+' dans le dernier paragraphe de before. Écris dans after le commentaire pédagogique puis la suite du texte. Dans prompt, donne une consigne graphique fidèle à la section. Dans caption, donne la légende sans répéter la numérotation.'
+          :'Écris toute la section dans before et laisse after, prompt et caption vides.')+'\nSchéma JSON : {"before":"prose","after":"prose","prompt":"consigne de la figure","caption":"légende"}.';
+        const result=await chapterText(draft,ask,signal);
+        const before=chapterString(result?.before,15000),after=chapterString(result?.after,12000);
+        const prompt=chapterString(result?.prompt,3500),caption=chapterString(result?.caption,1000);
+        if(!before||(section.number&&(!after||!prompt||!caption)))throw Error('Section '+(index+1)+' incomplète. Les sections précédentes sont disponibles.');
+        Object.assign(section,{before,after,prompt,caption});
+      }
+      for(const section of draft.sections.filter(s=>s.number&&!s.image)){
+        signal.throwIfAborted();
+        $('chapterStatus').textContent='Création de la figure '+section.number+' sur '+draft.figures+'…';
+        renderChapter();
+        try{await chapterFigure(draft,section,signal)}
+        catch(error){if(signal.aborted)throw error;section.figureError=error.message}
+      }
+      $('chapterStatus').textContent=draft.sections.some(s=>s.number&&!s.image)
+        ?'Texte terminé. Tu peux relancer les figures manquantes.'
+        :'Chapitre prêt. Tu peux modifier les sections et exporter en Word.';
+    });
+  }
+
+  function renderChapter() {
+    const draft=chapter,busy=Boolean(chapterController),body=$('chapterBody');
+    $('chapterStop').hidden=!busy;
+    $('chapterResume').hidden=busy||!draft||Boolean(draft.sections.length&&draft.sections.every(s=>s.before&&(!s.number||s.image)));
+    $('chapterWord').disabled=busy||!draft?.sections.some(s=>s.before);
+    $('chapterCreate').disabled=busy;
+    $('chapterClose').disabled=busy;
+    $('chapterSettings').disabled=busy;
+    body.hidden=!draft?.sections.length;
+    body.replaceChildren();
+    if(body.hidden)return;
+    const heading=document.createElement('h1');
+    heading.textContent=draft.title;
+    body.append(heading);
+    for(const section of draft.sections.filter(s=>s.before)){
+      const article=document.createElement('section'),title=document.createElement('h2');
+      title.textContent=section.title;
+      article.append(title);
+      const appendText=value=>{
+        const div=document.createElement('div');
+        div.innerHTML=markdown(prepareWordContent(value));
+        article.append(div);
+      };
+      appendText(section.before);
+      if(section.number){
+        const figure=document.createElement('figure'),caption=document.createElement('figcaption');
+        if(section.image&&DRAW_IMAGE_DATA.test(section.image)){
+          const image=document.createElement('img');
+          image.src=section.image;
+          image.alt=section.caption;
+          figure.append(image);
+        }else if(section.figureError){
+          const error=document.createElement('p');
+          error.textContent='Figure indisponible. '+section.figureError;
+          figure.append(error);
+        }
+        caption.textContent='Figure '+section.number+' — '+section.caption;
+        figure.append(caption);
+        if(!busy){
+          const redo=document.createElement('button');
+          redo.type='button';
+          redo.textContent=section.image?'Refaire la figure':'Créer la figure';
+          redo.onclick=()=>runChapter(async signal=>{
+            $('chapterStatus').textContent='Création de la figure '+section.number+'…';
+            renderChapter();
+            await chapterFigure(draft,section,signal);
+            $('chapterStatus').textContent='Figure '+section.number+' mise à jour.';
+          });
+          figure.append(redo);
+        }
+        article.append(figure);
+      }
+      if(section.after)appendText(section.after);
+      if(!busy){
+        const edit=document.createElement('details'),label=document.createElement('summary');
+        label.textContent='Modifier cette section';
+        edit.append(label);
+        const fields=section.number?[['before','Texte avant la figure'],['caption','Légende'],['after','Texte après la figure']]:[['before','Texte']];
+        for(const [key,name] of fields){
+          const holder=document.createElement('label'),input=document.createElement('textarea');
+          holder.textContent=name;
+          input.value=section[key];
+          input.rows=key==='caption'?2:5;
+          holder.append(input);
+          edit.append(holder);
+        }
+        const apply=document.createElement('button');
+        apply.type='button';
+        apply.textContent='Appliquer';
+        apply.onclick=()=>{
+          fields.forEach(([key],index)=>{section[key]=edit.querySelectorAll('textarea')[index].value.trim()||section[key]});
+          renderChapter();
+        };
+        edit.append(apply);
+        article.append(edit);
+      }
+      body.append(article);
+    }
+  }
+
+  async function chapterWord(draft) {
+    const figures=new Map(),parts=['# '+draft.title];
+    for(const section of draft.sections.filter(s=>s.before)){
+      parts.push('## '+section.title,section.before);
+      if(section.number){
+        if(section.image){
+          const image=new Image();
+          image.src=section.image;
+          await image.decode();
+          const canvas=document.createElement('canvas');
+          canvas.width=image.naturalWidth;
+          canvas.height=image.naturalHeight;
+          canvas.getContext('2d').drawImage(image,0,0);
+          const marker='SBCHAPTER'+crypto.randomUUID().replace(/-/g,'');
+          figures.set(marker,{base64:canvas.toDataURL('image/png').split(',')[1],ratio:canvas.width/canvas.height,index:figures.size+1,caption:section.caption});
+          parts.push(marker);
+        }
+        parts.push('*Figure '+section.number+' — '+section.caption+'*');
+      }
+      if(section.after)parts.push(section.after);
+    }
+    const blob=await createWordBlob(parts.join('\n\n'),figures);
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;
+    link.download=(draft.title.replace(/[\\/:*?"<>|]/g,'-').slice(0,100)||'Chapitre')+'.docx';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+
+  function wordChapterFigure(figure) {
+    const width=Math.round(Math.min(5600000,2800000*figure.ratio)),height=Math.round(width/figure.ratio),id=figure.index;
+    const caption=wordXml(figure.caption);
+    return '<w:p><w:pPr><w:keepNext/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+width+'" cy="'+height+'"/><wp:docPr id="'+id+'" name="Figure '+id+'" descr="'+caption+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+id+'" name="Figure '+id+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="chapterImage'+id+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+width+'" cy="'+height+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  }
+
+  $('chapterBtn').onclick=openChapter;
+  $('chapterStop').onclick=()=>chapterController?.abort();
+  $('chapterClose').onclick=()=>chapterDialog.close();
+  chapterDialog.oncancel=e=>{if(chapterController)e.preventDefault()};
+  $('chapterResume').onclick=continueChapter;
+  $('chapterWord').onclick=()=>runChapter(async()=>{
+    $('chapterStatus').textContent='Préparation du fichier Word…';
+    $('chapterWord').disabled=true;
+    $('chapterStop').hidden=true;
+    await chapterWord(chapter);
+    $('chapterStatus').textContent='Document Word exporté.';
+  });
+  chapterForm.onsubmit=e=>{
+    e.preventDefault();
+    if(chapterController||requestController)return;
+    const topic=$('chapterTopic').value.trim(),writer=$('chapterWriter').value;
+    if(!topic||!writer)return;
+    const pages=Number($('chapterPages').value),figures=Number($('chapterFigures').value);
+    const count=Math.max(2,Math.ceil(pages/1.6),figures);
+    if(chapter?.sections.some(s=>s.before)&&!confirm('Remplacer le chapitre affiché ? Télécharge-le avant de le remplacer si tu veux en garder une copie.'))return;
+    chapter={topic,writer,engine:$('chapterIllustrator').value,level:$('chapterLevel').value,language:cfg.english?'anglais':'français',figures,count,title:topic,sections:[],words:Math.max(180,Math.round((pages*355-figures*145)/count))};
+    continueChapter();
+  };
+
   const launchNewConversation=new URLSearchParams(location.search).get('new')==='1';registerKnownCosts();if(launchNewConversation)history.replaceState(null,'',location.pathname);store.set('simpleIA.hasLaunched',true);if(!activeUser)newChat();updateAuthUI();
 </script>
 </body></html>

@@ -264,7 +264,7 @@
     </section>
     <div class="chat-workspace" id="chatWorkspace"><div class="conversation-surface">
     <section class="messages" id="messages"></section>
-    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button class="prompt-library-button" id="chapterBtn" type="button" title="Créer un chapitre illustré" aria-label="Créer un chapitre illustré">📖</button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false">📚</button><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false">📓</button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation">📘</button></div></div></section>
+    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button class="prompt-library-button" id="ragBtn" type="button" title="Rechercher dans mes documents" aria-label="Rechercher dans mes documents">RAG</button><button class="prompt-library-button" id="chapterBtn" type="button" title="Créer un chapitre illustré" aria-label="Créer un chapitre illustré">📖</button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false">📚</button><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false">📓</button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation">📘</button></div></div></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -286,6 +286,7 @@
 <p class="drawing-help">Le modèle de texte sélectionné prépare le contenu, puis le générateur crée l’image. Deux appels sont facturés. Les détails scientifiques et les libellés de l’image restent à relire.</p></div>
 <p id="drawingReferenceInfo" class="drawing-help"></p><p id="drawingDialogError" role="alert"></p>
 <div class="drawing-actions"><button type="button" id="cancelDrawingDialog">Annuler</button><button type="submit" class="drawing-primary">Générer</button></div></form></dialog>
+<dialog id="ragDialog" style="max-width:min(42rem,90vw);max-height:85vh;overflow:auto"><form id="ragForm"><h2>Rechercher dans mes documents</h2><label>Question <input id="ragQuestion" required maxlength="4000" style="width:100%"></label><p><button id="ragSubmit">Rechercher</button> <button type="button" id="ragClose">Fermer</button></p></form><div id="ragResults" aria-live="polite"></div></dialog>
 <dialog id="chapterDialog" aria-labelledby="chapterTitle">
   <header class="chapter-header"><h2 id="chapterTitle">Chapitre illustré</h2><button id="chapterClose" type="button" aria-label="Fermer">×</button></header>
   <form id="chapterForm">
@@ -1212,6 +1213,51 @@ Réponse finale : ${answerContext}`;
     if(!/^\s*#{1,4}\s+Sources\b/im.test(answer))answer+='\n\n### Sources\n'+sources.map((source,index)=>`${index+1}. [${source.label}](${source.url})`).join('\n');
     return answer
   }
+  async function retrieveRag(question, signal) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw Error('Connecte-toi à SimpleBrain pour consulter ta bibliothèque.');
+    const response = await nativeFetch(SUPABASE_URL + '/functions/v1/rag-search', {
+      method: 'POST', signal,
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token },
+      body: JSON.stringify({ question })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw Error('RAG · ' + (data.error?.message || data.message || data.error || response.status));
+    if (!Array.isArray(data.passages)) throw Error('Format de réponse RAG inattendu.');
+    return data.passages.filter(p => p && typeof p.texte === 'string' && p.texte.trim() && p.fichier)
+      .map((p, i) => ({ source: i + 1, fichier: p.fichier, unite: p.unite, numero: p.numero, texte: p.texte }));
+  }
+  let ragController;
+  $('ragBtn').onclick = () => {
+    $('ragQuestion').value = $('input').value.trim();
+    $('ragResults').replaceChildren();
+    $('ragDialog').showModal();
+    $('ragQuestion').focus();
+  };
+  $('ragClose').onclick = () => $('ragDialog').close();
+  $('ragDialog').onclose = () => { ragController?.abort(); };
+  $('ragForm').onsubmit = async event => {
+    event.preventDefault();
+    const question = $('ragQuestion').value.trim();
+    if (!question || $('ragSubmit').disabled) return;
+    ragController = new AbortController();
+    const box = $('ragResults');
+    $('ragSubmit').disabled = true;
+    box.textContent = 'Recherche en cours…';
+    try {
+      const passages = await retrieveRag(question, ragController.signal);
+      box.textContent = passages.length ? '' : 'Aucun passage trouvé.';
+      for (const p of passages) {
+        const title = document.createElement('strong');
+        title.textContent = p.fichier + (p.numero == null ? '' : ' · '+(p.unite || 'page')+' '+p.numero);
+        const excerpt = document.createElement('p');
+        excerpt.textContent = p.texte;
+        box.append(title, excerpt);
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') box.textContent = error.message;
+    } finally { $('ragSubmit').disabled = false; }
+  };
   async function chatCompletion(c,onChunk){
     const isMistralDirect=isMistralDirectModel(cfg.model),isPerplexity=cfg.model.startsWith('perplexity/'),citedResponse=!isMistralDirect&&(isPerplexity||Boolean(cfg.deepResearch)),messages=apiMessages(c),last=[...messages.keys()].reverse().find(index=>messages[index].role==='user');
     if(isMistralDirect&&cfg.deepResearch)throw Error('La recherche approfondie n’est pas disponible avec l’API Mistral directe. Désactivez-la puis réessayez.');

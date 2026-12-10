@@ -1642,7 +1642,12 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
       {role:'user',content:prompt}
     ]};
     if(direct){applyMistralGenerationParameters(body);body.max_tokens=4096}
-    else applyOpenRouterGenerationParameters(body,draft.writer,{maxTokens:5000,sampling:false});
+    else {
+      applyOpenRouterGenerationParameters(body,draft.writer,{maxTokens:12000,sampling:false});
+      const supported=supportedParameters(draft.writer);
+      if(supported.has('response_format'))body.response_format={type:'json_object'};
+      if(supportedReasoningEfforts(draft.writer)?.includes('low'))body.reasoning={effort:'low'};
+    }
     const response=await proxyFetch(direct?'mistral-chat':'openrouter-chat',body,signal);
     const data=await readJsonResponse(response,'Modèle de rédaction');
     if(!response.ok)throw Error(providerErrorMessage(data,response.statusText));
@@ -1650,7 +1655,12 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     const priced=pricedUsageFor(draft.writer,usage);
     chargeChapter(draft,priced,Boolean(data.usage&&(priced.input>0||priced.output>0||priced.routerCost!==null||priced.providerCost!==null)));
     const choice=data.choices?.[0];
-    if(choice?.finish_reason==='length')throw Error('Le modèle a interrompu la rédaction. Tu peux reprendre.');
+    if(choice?.finish_reason==='length'||choice?.native_finish_reason==='MAX_TOKENS'){
+      const limit=body.max_completion_tokens??body.max_tokens;
+      const used=Number(usage.output)||0,reasoning=Number(usage.reasoningOutput)||0;
+      const detail=[limit?'limite demandée '+limit+' tokens':'',used?used+' tokens consommés':'',reasoning?'dont '+reasoning+' de raisonnement':''].filter(Boolean).join(' · ');
+      throw Error(modelLabel(draft.writer)+' a atteint la limite de génération'+(detail?' ('+detail+')':'')+'. Clique sur Reprendre pour relancer cette étape.');
+    }
     const content=choice?.message?.content;
     const raw=Array.isArray(content)?content.map(item=>item.text||'').join(''):String(content||'');
     try{return JSON.parse(raw.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}
@@ -1708,7 +1718,10 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     if(chapterController||requestController)return;
     const controller=chapterController=new AbortController();
     try{await work(controller.signal)}
-    catch(error){$('chapterStatus').textContent=error.name==='AbortError'?'En pause. Tu peux reprendre.':error.message}
+    catch(error){
+      const status=$('chapterStatus'),stage=status.textContent.replace(/…$/,'');
+      status.textContent=error.name==='AbortError'?'En pause. Tu peux reprendre.':[stage,error.message].filter(Boolean).join(' — ');
+    }
     finally{chapterController=null;if(archive)archiveChapter(chapter);renderChapter()}
   }
 

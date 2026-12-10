@@ -704,19 +704,27 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const monthStart=new Date(year,month,1).getTime(),nextMonth=new Date(year,month+1,1).getTime();
     const dayStart=new Date(year,month,now.getDate()).getTime(),nextDay=new Date(year,month,now.getDate()+1).getTime();
     let monthly=0,daily=0;
-    const dailyUsages=[];
+    const dailyUsages=[], seenChapterCharges=new Set();
+    function add(usage,timestamp){
+      if(!(timestamp>=monthStart&&timestamp<nextMonth))return;
+      const cost=finiteCost(usage.cost);
+      if(cost!==null)monthly+=cost;
+      if(timestamp>=dayStart&&timestamp<nextDay){
+        if(cost!==null)daily+=cost;
+        dailyUsages.push(usage);
+      }
+    }
+    function addChapterCharge(entry){
+      if(!entry?.id||!entry.usage||seenChapterCharges.has(entry.id))return;
+      seenChapterCharges.add(entry.id);
+      add(entry.usage,entry.timestamp);
+    }
+    for(const entry of readChapterCharges())addChapterCharge(entry);
     for(const chat of chats){
       for(const message of chat.messages){
-        if(message.role!=='assistant'||message.pending||!message.usage)continue;
-        const timestamp=new Date(message.timestamp||chat.updated||chat.created).getTime();
-        if(!(timestamp>=monthStart&&timestamp<nextMonth))continue;
-        const cost=Number(message.usage.cost||0);
-        if(!Number.isFinite(cost))continue;
-        monthly+=cost;
-        if(timestamp>=dayStart&&timestamp<nextDay){
-          daily+=cost;
-          dailyUsages.push(message.usage);
-        }
+        if(message.role!=='assistant'||message.pending)continue;
+        for(const entry of message.chapterData?.charges||[])addChapterCharge(entry);
+        if(message.usage)add(message.usage,new Date(message.timestamp||chat.updated||chat.created).getTime());
       }
     }
     return {daily,monthly,dailyUsages};
@@ -726,12 +734,13 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const dayCounter=$('dailyCost'),monthCounter=$('monthlyCost');
     dayCounter.textContent=formatDailyCost(daily);
     monthCounter.textContent=formatDailyCost(monthly);
-    const estimated=dailyUsages.some(usage=>usage.costEstimated||usage.isByok||usage.hasByok||usage.accountingVersion!==1);
+    const estimated=dailyUsages.some(usage=>usage.costEstimated||usage.costUnavailable||usage.isByok||usage.hasByok||usage.accountingVersion!==1);
     const router=dailyUsages.reduce((sum,usage)=>sum+Number(usage.routerCost||0),0);
     const provider=dailyUsages.reduce((sum,usage)=>sum+Number(usage.providerCost||0),0);
     const hasByok=dailyUsages.some(usage=>usage.isByok||usage.hasByok);
     dayCounter.title=(estimated?'Total estimé':'Total déclaré par les API')+' des réponses du jour : '+formatCost(daily)
       +(hasByok?' · OpenRouter : '+formatCost(router)+' · clés personnelles : ≈ '+formatCost(provider):'')
+      +(dailyUsages.some(usage=>usage.costUnavailable)?' · Certains coûts de chapitre sont indisponibles':'')
       +' · USD, hors taxes et conversion bancaire';
     const monthName=now.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
     monthCounter.title='Coût cumulé en '+monthName+' : '+formatCost(monthly)+' · USD, hors taxes et conversion bancaire';
@@ -1571,7 +1580,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     });
     draft.sections.forEach((section,index)=>{section.imageId=sections[index].imageId});
     const {archiveId,...settings}=draft;
-    const chapterData={...settings,version:1,sections};
+    const chapterData={...settings,version:1,sections,charges:[...(draft.charges||[])]};
     const currentImages=new Set(sections.map(section=>section.imageId).filter(Boolean));
     conversation.messages=conversation.messages.filter(message=>message.id!==messageId&&(message.model!=='Figure de chapitre'||currentImages.has(message.id)));
     conversation.messages.unshift({id:messageId,role:'assistant',content:'Chapitre illustré — '+draft.title,chapterData,model:draft.writer,timestamp:conversation.created});
@@ -1582,7 +1591,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
   }
 
   async function reopenChapter(conversation,message,button) {
-    const data={...message.chapterData,sections:message.chapterData.sections.map(section=>({...section}))};
+    const data={...message.chapterData,sections:message.chapterData.sections.map(section=>({...section})),charges:[...(message.chapterData.charges||[])]};
     const images=new Map(conversation.messages.filter(item=>item.image).map(item=>[item.id,item.image]));
     const needed=data.sections.filter(section=>section.imageId&&!images.has(section.imageId));
     if(needed.length&&activeUser){
@@ -1638,7 +1647,8 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     const data=await readJsonResponse(response,'Modèle de rédaction');
     if(!response.ok)throw Error(providerErrorMessage(data,response.statusText));
     const usage=direct?mistralDirectUsage(data.usage,{model:draft.writer}):openRouterUsage(data.usage,{model:draft.writer});
-    chargeChapter(pricedUsageFor(draft.writer,usage).cost);
+    const priced=pricedUsageFor(draft.writer,usage);
+    chargeChapter(draft,priced,Boolean(data.usage&&(priced.input>0||priced.output>0||priced.routerCost!==null||priced.providerCost!==null)));
     const choice=data.choices?.[0];
     if(choice?.finish_reason==='length')throw Error('Le modèle a interrompu la rédaction. Tu peux reprendre.');
     const content=choice?.message?.content;
@@ -1647,8 +1657,24 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     catch{throw Error('Le modèle a renvoyé un résultat incomplet ou illisible. Tu peux reprendre.')}
   }
 
-  function chargeChapter(cost) {
-    recordDailyCost('chapter-'+crypto.randomUUID(),Date.now(),cost);
+  function chapterChargesKey(){return activeUser?'simpleIA.chapterCharges.'+activeUser.id:null}
+
+  function readChapterCharges(){
+    const key=chapterChargesKey();
+    const saved=key?store.get(key,[]):[];
+    return Array.isArray(saved)?saved:[];
+  }
+
+  function chargeChapter(draft,usage,available=true) {
+    const cost=available?finiteCost(usage?.cost):null;
+    const entry={
+      id:crypto.randomUUID(),timestamp:Date.now(),
+      usage:{...usage,cost,accountingVersion:1,costEstimated:Boolean(usage?.costEstimated||usage?.estimated),costUnavailable:cost===null}
+    };
+    (draft.charges??=[]).push(entry);
+    const key=chapterChargesKey(), now=new Date(entry.timestamp);
+    const monthStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+    if(key)store.set(key,[...readChapterCharges().filter(item=>item.timestamp>=monthStart),entry]);
     updateDailyCost();
   }
 
@@ -1673,7 +1699,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
   async function chapterFigure(draft,section,signal) {
     const prompt='Figure de manuel autonome, lisible à la largeur d’une page A4. Une seule illustration compacte. Aucun encadré de cours, titre de chapitre ou longue légende dans l’image. Utilise de courts libellés en '+draft.language+'. Idée pédagogique : '+section.figureIdea+'\n'+section.prompt;
     const result=await requestDrawing(prompt,null,signal,{kind:'scientific',format:'landscape',engine:draft.engine});
-    chargeChapter(result.usage?.cost);
+    chargeChapter(draft,result.usage);
     section.image=result.image;
     section.figureError='';
   }

@@ -223,6 +223,11 @@
 #chapterBody h1,#chapterBody h2{color:#19344d;line-height:1.2}
 #chapterBody h1{font-size:clamp(24px,4vw,36px);margin:0 0 1.1em}
 #chapterBody h2{font-size:clamp(19px,3vw,26px);margin:1em 0 .45em}
+#chapterBody p{text-align:justify}
+#chapterBody .chapter-equation{display:grid;grid-template-columns:2.5em minmax(0,1fr) 2.5em;align-items:center;margin:.75em 0;break-inside:avoid}
+#chapterBody .chapter-equation-body{grid-column:2;min-width:0;overflow-x:auto;text-align:center}
+#chapterBody .chapter-equation-body mjx-container[display="true"]{margin:.35em 0}
+#chapterBody .chapter-equation>span{text-align:right}
 #chapterBody figure{margin:1em 0;break-inside:avoid}
 #chapterBody img{display:block;width:auto;max-width:100%;max-height:110mm;margin:0 auto}
 #chapterBody figcaption{font-size:.92em;margin:.55em 0}
@@ -1433,17 +1438,17 @@ Produis directement le contenu complet et structuré du document.`;
   function convertLatexFormula(value){let text=String(value||'').trim(),previous='';for(let pass=0;pass<8&&text!==previous;pass++){previous=text;text=text.replace(/\\frac\s*\{((?:[^{}]|\{[^{}]*\})+)\}\s*\{((?:[^{}]|\{[^{}]*\})+)\}/g,'($1)⁄($2)').replace(/\\sqrt\s*\{([^{}]+)\}/g,'√($1)').replace(/\\(?:mathrm|mathbf|mathit|text|operatorname|ce)\s*\{([^{}]*)\}/g,'$1')}const symbols={alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',epsilon:'ε',theta:'θ',lambda:'λ',mu:'μ',pi:'π',rho:'ρ',sigma:'σ',Sigma:'Σ',tau:'τ',phi:'φ',Phi:'Φ',omega:'ω',Omega:'Ω',rightarrow:'→',to:'→',leftarrow:'←',leftrightarrow:'↔',rightleftharpoons:'⇌',times:'×',cdot:'·',pm:'±',leq:'≤',le:'≤',geq:'≥',ge:'≥',neq:'≠',approx:'≈',infty:'∞',sum:'∑',degree:'°'};text=text.replace(/\\(alpha|beta|gamma|delta|Delta|epsilon|theta|lambda|mu|pi|rho|sigma|Sigma|tau|phi|Phi|omega|Omega|rightarrow|to|leftarrow|leftrightarrow|rightleftharpoons|times|cdot|pm|leq|le|geq|ge|neq|approx|infty|sum|degree)\b/g,(_,name)=>symbols[name]).replace(/\\(?:left|right|quad|qquad)\b/g,' ').replace(/\\[,;!]/g,' ');text=text.replace(/_\{([^{}]+)\}|_([A-Za-z0-9+\-=()])/g,(_,group,single)=>scientificScript(group??single,WORD_SUBSCRIPT_MAP)).replace(/\^\{([^{}]+)\}|\^([A-Za-z0-9+\-=()])/g,(_,group,single)=>scientificScript(group??single,WORD_SUPERSCRIPT_MAP));return text.replace(/([ΔΣΩΦ])\s+(?=[A-Z])/g,'$1').replace(/\\([A-Za-z]+)\b/g,'$1').replace(/[{}]/g,'').replace(/\s+/g,' ').trim()}
   function prepareWordContent(content){let source=String(content??'').replace(/\r/g,'').trim();const outer=source.match(/^```(?:markdown|md|text)?\s*\n([\s\S]*?)\n```\s*$/i);if(outer)source=outer[1].trim();source=source.replace(/\\\[([\s\S]*?)\\\]/g,(_,formula)=>convertLatexFormula(formula)).replace(/\\\(([\s\S]*?)\\\)/g,(_,formula)=>convertLatexFormula(formula)).replace(/\$\$([\s\S]*?)\$\$/g,(_,formula)=>convertLatexFormula(formula)).replace(/(^|[^\\$])\$([^$\n]+)\$/g,(_,prefix,formula)=>prefix+convertLatexFormula(formula));return source.split('\n').map(line=>/\\(?:frac|sqrt|mathrm|mathbf|mathit|text|operatorname|ce|alpha|beta|gamma|delta|Delta|theta|lambda|mu|pi|sigma|rightarrow|rightleftharpoons|times|cdot|leq|geq|neq|approx)\b|_\{|\^\{/.test(line)?convertLatexFormula(line):line).join('\n').trim()}
   function wordXml(value){return String(value??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]))}
-  function buildWordDocument(content,figures=new Map()){
+  function buildWordDocument(content,figures=new Map(),equations=new Map()){
     const root=document.createElement('div');root.innerHTML=markdown(prepareWordContent(content));const links=[];
     function run(text,style={}){if(!text)return '';const props=(style.bold?'<w:b/>':'')+(style.italic?'<w:i/>':'')+(style.code?'<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>':'')+(style.link?'<w:color w:val="0563C1"/><w:u w:val="single"/>':'');return '<w:r>'+(props?'<w:rPr>'+props+'</w:rPr>':'')+'<w:t xml:space="preserve">'+wordXml(text)+'</w:t></w:r>'}
     function inlineNode(node,style={}){if(node.nodeType===3)return run(node.textContent,style);if(node.nodeType!==1)return '';if(node.tagName==='BR')return '<w:r><w:br/></w:r>';const next={...style,bold:style.bold||node.tagName==='STRONG'||node.tagName==='B',italic:style.italic||node.tagName==='EM'||node.tagName==='I',code:style.code||node.tagName==='CODE'};if(node.tagName==='A'){const url=node.getAttribute('href')||'';if(/^https?:\/\//i.test(url)){const id='link'+(links.length+1);links.push({id,url});return '<w:hyperlink r:id="'+id+'">'+[...node.childNodes].map(child=>inlineNode(child,{...next,link:true})).join('')+'</w:hyperlink>'}}return [...node.childNodes].map(child=>inlineNode(child,next)).join('')}
     function paragraphFromNodes(nodes,props='',style={}){return '<w:p>'+(props?'<w:pPr>'+props+'</w:pPr>':'')+[...nodes].map(child=>inlineNode(child,style)).join('')+'</w:p>'}
     function paragraph(node,props='',style={}){return paragraphFromNodes(node.childNodes,props,style)}
     function listBlock(node,level=0){const ordered=node.tagName==='OL',numId=ordered?2:1,depth=Math.min(level,8);return [...node.children].filter(child=>child.tagName==='LI').map(li=>{const textNodes=[...li.childNodes].filter(child=>!(child.nodeType===1&&(child.tagName==='UL'||child.tagName==='OL'))),nested=[...li.children].filter(child=>child.tagName==='UL'||child.tagName==='OL');return paragraphFromNodes(textNodes,'<w:numPr><w:ilvl w:val="'+depth+'"/><w:numId w:val="'+numId+'"/></w:numPr>')+nested.map(list=>listBlock(list,depth+1)).join('')}).join('')}
-    function block(node){const figure=node.tagName==='P'&&figures.get(node.textContent);if(figure)return wordChapterFigure(figure);const tag=node.tagName;if(/^H[1-4]$/.test(tag))return paragraph(node,'<w:pStyle w:val="Heading'+tag.slice(1)+'"/>');if(tag==='UL'||tag==='OL')return listBlock(node);if(tag==='TABLE'){const rows=[...node.querySelectorAll('tr')],width=9000/Math.max(1,rows[0]?.children.length||1);return '<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(side=>'<w:'+side+' w:val="single" w:sz="4" w:color="CCCCCC"/>').join('')+'</w:tblBorders></w:tblPr><w:tblGrid>'+[...Array(rows[0]?.children.length||1)].map(()=>'<w:gridCol w:w="'+Math.floor(width)+'"/>').join('')+'</w:tblGrid>'+rows.map(row=>'<w:tr>'+[...row.children].map(cell=>'<w:tc><w:tcPr><w:tcW w:w="'+Math.floor(width)+'" w:type="dxa"/>'+(cell.tagName==='TH'?'<w:shd w:fill="E8EEF5"/>':'')+'</w:tcPr>'+paragraph(cell,'',{bold:cell.tagName==='TH'})+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>'}if(tag==='PRE')return (node.textContent||'').split('\n').map(line=>'<w:p><w:pPr><w:shd w:fill="F2F2F2"/></w:pPr>'+run(line,{code:true})+'</w:p>').join('');if(tag==='HR')return '<w:p/>';return paragraph(node)}
+    function block(node){if(node.tagName==='P'&&equations.has(node.textContent))return equations.get(node.textContent);const figure=node.tagName==='P'&&figures.get(node.textContent);if(figure)return wordChapterFigure(figure);const tag=node.tagName;if(/^H[1-4]$/.test(tag))return paragraph(node,'<w:pStyle w:val="Heading'+tag.slice(1)+'"/>');if(tag==='UL'||tag==='OL')return listBlock(node);if(tag==='TABLE'){const rows=[...node.querySelectorAll('tr')],width=9000/Math.max(1,rows[0]?.children.length||1);return '<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(side=>'<w:'+side+' w:val="single" w:sz="4" w:color="CCCCCC"/>').join('')+'</w:tblBorders></w:tblPr><w:tblGrid>'+[...Array(rows[0]?.children.length||1)].map(()=>'<w:gridCol w:w="'+Math.floor(width)+'"/>').join('')+'</w:tblGrid>'+rows.map(row=>'<w:tr>'+[...row.children].map(cell=>'<w:tc><w:tcPr><w:tcW w:w="'+Math.floor(width)+'" w:type="dxa"/>'+(cell.tagName==='TH'?'<w:shd w:fill="E8EEF5"/>':'')+'</w:tcPr>'+paragraph(cell,'',{bold:cell.tagName==='TH'})+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>'}if(tag==='PRE')return (node.textContent||'').split('\n').map(line=>'<w:p><w:pPr><w:shd w:fill="F2F2F2"/></w:pPr>'+run(line,{code:true})+'</w:p>').join('');if(tag==='HR')return '<w:p/>';return paragraph(node)}
     const body=[...root.children].map(block).join(''),xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';return {document:xml+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>',links}
   }
-  async function createWordBlob(content,figures=new Map()){if(!window.JSZip)throw Error('Le module Word n’a pas chargé. Vérifiez la connexion puis rechargez la page.');const zip=new JSZip(),xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',doc=buildWordDocument(content,figures);for(const figure of figures.values())zip.file('word/media/chapterImage'+figure.index+'.png',figure.base64,{base64:true});zip.file('[Content_Types].xml',xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>');zip.file('_rels/.rels',xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="officeDocument" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');zip.file('word/document.xml',doc.document);zip.file('word/_rels/document.xml.rels',xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="styles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="numbering" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>'+[...figures.values()].map(figure=>'<Relationship Id="chapterImage'+figure.index+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/chapterImage'+figure.index+'.png"/>').join('')+doc.links.map(link=>'<Relationship Id="'+link.id+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="'+wordXml(link.url)+'" TargetMode="External"/>').join('')+'</Relationships>');zip.file('word/styles.xml',xml+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'+[1,2,3,4].map(level=>'<w:style w:type="paragraph" w:styleId="Heading'+level+'"><w:name w:val="heading '+level+'"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="'+(level-1)+'"/></w:pPr><w:rPr><w:b/><w:color w:val="1F3864"/><w:sz w:val="'+[36,30,26,24][level-1]+'"/></w:rPr></w:style>').join('')+'</w:styles>');zip.file('word/numbering.xml',xml+'<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+[1,2].map(id=>'<w:abstractNum w:abstractNumId="'+id+'"><w:multiLevelType w:val="multilevel"/>'+[...Array(9)].map((_,level)=>{const left=720*(level+1),marker=id===1?['•','◦','▪'][level%3]:'%'+(level+1)+'.';return '<w:lvl w:ilvl="'+level+'"><w:start w:val="1"/><w:numFmt w:val="'+(id===1?'bullet':'decimal')+'"/><w:lvlText w:val="'+marker+'"/><w:lvlJc w:val="left"/><w:pPr><w:tabs><w:tab w:val="num" w:pos="'+left+'"/></w:tabs><w:ind w:left="'+left+'" w:hanging="360"/></w:pPr></w:lvl>'}).join('')+'</w:abstractNum><w:num w:numId="'+id+'"><w:abstractNumId w:val="'+id+'"/></w:num>').join('')+'</w:numbering>');return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'})}
+  async function createWordBlob(content,figures=new Map(),{equations=new Map(),justify=false}={}){if(!window.JSZip)throw Error('Le module Word n’a pas chargé. Vérifiez la connexion puis rechargez la page.');const zip=new JSZip(),xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',doc=buildWordDocument(content,figures,equations);for(const figure of figures.values())zip.file('word/media/chapterImage'+figure.index+'.png',figure.base64,{base64:true});zip.file('[Content_Types].xml',xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>');zip.file('_rels/.rels',xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="officeDocument" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');zip.file('word/document.xml',doc.document);zip.file('word/_rels/document.xml.rels',xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="styles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="numbering" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>'+[...figures.values()].map(figure=>'<Relationship Id="chapterImage'+figure.index+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/chapterImage'+figure.index+'.png"/>').join('')+doc.links.map(link=>'<Relationship Id="'+link.id+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="'+wordXml(link.url)+'" TargetMode="External"/>').join('')+'</Relationships>');zip.file('word/styles.xml',xml+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="276" w:lineRule="auto"/>'+(justify?'<w:jc w:val="both"/>':'')+'</w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'+[1,2,3,4].map(level=>'<w:style w:type="paragraph" w:styleId="Heading'+level+'"><w:name w:val="heading '+level+'"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="'+(level-1)+'"/></w:pPr><w:rPr><w:b/><w:color w:val="1F3864"/><w:sz w:val="'+[36,30,26,24][level-1]+'"/></w:rPr></w:style>').join('')+'</w:styles>');zip.file('word/numbering.xml',xml+'<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+[1,2].map(id=>'<w:abstractNum w:abstractNumId="'+id+'"><w:multiLevelType w:val="multilevel"/>'+[...Array(9)].map((_,level)=>{const left=720*(level+1),marker=id===1?['•','◦','▪'][level%3]:'%'+(level+1)+'.';return '<w:lvl w:ilvl="'+level+'"><w:start w:val="1"/><w:numFmt w:val="'+(id===1?'bullet':'decimal')+'"/><w:lvlText w:val="'+marker+'"/><w:lvlJc w:val="left"/><w:pPr><w:tabs><w:tab w:val="num" w:pos="'+left+'"/></w:tabs><w:ind w:left="'+left+'" w:hanging="360"/></w:pPr></w:lvl>'}).join('')+'</w:abstractNum><w:num w:numId="'+id+'"><w:abstractNumId w:val="'+id+'"/></w:num>').join('')+'</w:numbering>');return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'})}
   $('artifactClose').onclick=closeArtifact;$('artifactExpand').onclick=()=>{artifactState.expanded=!artifactState.expanded;renderArtifact()};$('artifactDownload').onclick=async()=>{const message=artifactMessage();if(!message)return;const title=artifactTitle(current(),message),button=$('artifactDownload');button.disabled=true;$('artifactStatus').textContent='Préparation du fichier Word…';try{const blob=await createWordBlob(message.content),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=(title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'').trim().slice(0,90)||'Document')+'.docx';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$('artifactStatus').textContent='Fichier Word prêt.'}catch(error){$('artifactStatus').textContent='Téléchargement impossible : '+error.message}finally{button.disabled=false}};document.addEventListener('keydown',event=>{if(event.key==='Escape'&&artifactMessage())closeArtifact()});
 
   const DEFAULT_SCIENCE_CHECK_PROMPT=`Vérifie scientifiquement la réponse précédente sans produire une nouvelle réponse indépendante.
@@ -1640,7 +1645,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
 
   function chapterWritingInstructions(draft){
     const science=CHAPTER_SCIENCE_LEVELS[draft.level];
-    return 'Tu rédiges un chapitre de manuel au niveau '+draft.level+'. Réponds avec un objet JSON valide uniquement, sans balises Markdown autour. Écris en '+draft.language+'. Le texte doit être en prose continue, pédagogique et rigoureuse. Donne le nom complet anglais des protéines à leur première mention si le sujet en comporte. Pour les formules chimiques, utilise les indices et exposants Unicode, sans LaTeX ni HTML. N’invente pas de références.'+(science?' '+science:'');
+    return 'Tu rédiges un chapitre de manuel au niveau '+draft.level+'. Réponds avec un objet JSON valide uniquement, sans balises Markdown autour. Écris en '+draft.language+'. Le texte doit être en prose continue, pédagogique et rigoureuse. Donne le nom complet anglais des protéines à leur première mention si le sujet en comporte. Pour les formules chimiques, utilise les indices et exposants Unicode, sans LaTeX ni HTML. N’invente pas de références.'+' Place les équations mathématiques importantes seules entre doubles signes dollar, sur leurs propres lignes, en LaTeX mathématique, sans numéro ni balise tag. Explique les variables dans le texte. '+(science?' '+science:'');
   }
 
   async function chapterText(draft,prompt,signal) {
@@ -1791,13 +1796,22 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     const heading=document.createElement('h1');
     heading.textContent=draft.title;
     body.append(heading);
+    let equationNumber=0;
     for(const section of draft.sections.filter(s=>s.before)){
       const article=document.createElement('section'),title=document.createElement('h2');
       title.textContent=section.title;
       article.append(title);
       const appendText=value=>{
         const div=document.createElement('div');
-        div.innerHTML=markdown(prepareWordContent(value));
+        for(const part of chapterMathParts(value)){
+          if(part.tex===undefined){
+            const prose=document.createElement('div');
+            prose.innerHTML=markdown(prepareWordContent(part.text));
+            div.append(prose);
+          }else{
+            div.append(previewChapterEquation(part.tex,++equationNumber));
+          }
+        }
         article.append(div);
       };
       appendText(section.before);
@@ -1858,10 +1872,95 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     }
   }
 
+  function chapterMathParts(source){
+    const text=String(source||''),parts=[];
+    const blocks=/\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]/g;
+    let end=0;
+    for(const match of text.matchAll(blocks)){
+      if(match.index>end)parts.push({text:text.slice(end,match.index)});
+      parts.push({tex:(match[1]??match[2]).trim().replace(/\\tag\*?\{[^{}]*\}|\\label\{[^{}]*\}/g,'').trim()});
+      end=match.index+match[0].length;
+    }
+    if(end<text.length)parts.push({text:text.slice(end)});
+    return parts;
+  }
+
+  async function chapterMathJax(){
+    const math=window.MathJax;
+    await math?.startup?.promise;
+    if(!math?.tex2mmlPromise||!math?.tex2chtmlPromise)throw Error('Le moteur d’équations est indisponible. Réessaie après son chargement.');
+    return math;
+  }
+
+  function checkChapterMath(tex){
+    if(!tex||/\\(?:href|url|require|includegraphics|class|style|cssId|html[A-Za-z]*|def|gdef|edef|newcommand|renewcommand|let|csname|unicode)\b/i.test(tex))
+      throw Error('Expression mathématique vide ou commande non prise en charge.');
+    return tex;
+  }
+
+  function previewChapterEquation(tex,number){
+    const row=document.createElement('div'),center=document.createElement('div'),label=document.createElement('span');
+    row.className='chapter-equation';
+    center.className='chapter-equation-body';
+    center.textContent=tex;
+    label.textContent='('+number+')';
+    row.append(center,label);
+    chapterMathJax().then(math=>math.tex2chtmlPromise(checkChapterMath(tex),{display:true}))
+      .then(node=>center.replaceChildren(node)).catch(()=>{center.textContent=tex});
+    return row;
+  }
+
+  function wordMathNode(node){
+    const children=[...node.children],name=node.localName;
+    const run=text=>'<m:r><m:t xml:space="preserve">'+wordXml(text)+'</m:t></m:r>';
+    const slot=(tag,index)=>'<m:'+tag+'>'+(children[index]?wordMathNode(children[index]):'')+'</m:'+tag+'>';
+    const contents=()=>children.map(wordMathNode).join('');
+    switch(name){
+      case 'mi':case 'mn':case 'mo':case 'mtext':case 'ms':return run(node.textContent);
+      case 'mspace':return run(' ');
+      case 'mfrac':return '<m:f>'+slot('num',0)+slot('den',1)+'</m:f>';
+      case 'msub':return '<m:sSub>'+slot('e',0)+slot('sub',1)+'</m:sSub>';
+      case 'msup':return '<m:sSup>'+slot('e',0)+slot('sup',1)+'</m:sSup>';
+      case 'msubsup':return '<m:sSubSup>'+slot('e',0)+slot('sub',1)+slot('sup',2)+'</m:sSubSup>';
+      case 'msqrt':return '<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>'+contents()+'</m:e></m:rad>';
+      case 'mroot':return '<m:rad>'+slot('deg',1)+slot('e',0)+'</m:rad>';
+      case 'mover':return '<m:limUpp>'+slot('e',0)+slot('lim',1)+'</m:limUpp>';
+      case 'munder':return '<m:limLow>'+slot('e',0)+slot('lim',1)+'</m:limLow>';
+      case 'munderover':return '<m:limUpp><m:e><m:limLow>'+slot('e',0)+slot('lim',1)+'</m:limLow></m:e>'+slot('lim',2)+'</m:limUpp>';
+      case 'mtable':return '<m:m>'+contents()+'</m:m>';
+      case 'mtr':return '<m:mr>'+contents()+'</m:mr>';
+      case 'mtd':return '<m:e>'+contents()+'</m:e>';
+      case 'merror':throw Error('LaTeX invalide.');
+      case 'annotation':case 'annotation-xml':return '';
+      default:return children.length?contents():run(node.textContent);
+    }
+  }
+
+  async function wordChapterEquation(tex,number){
+    const math=await chapterMathJax();
+    let equation;
+    try{
+      const mml=await math.tex2mmlPromise(checkChapterMath(tex),{display:true});
+      const doc=new DOMParser().parseFromString(mml,'application/xml');
+      if(doc.documentElement.localName!=='math')throw Error('Conversion MathML impossible.');
+      equation=wordMathNode(doc.documentElement);
+    }catch(error){throw Error('Équation '+number+' : '+error.message+' Modifie la section et réessaie l’export.')}
+    return '<w:p><w:pPr><w:tabs><w:tab w:val="center" w:pos="4819"/><w:tab w:val="right" w:pos="9638"/></w:tabs><w:jc w:val="left"/></w:pPr><w:r><w:tab/></w:r><m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">'+equation+'</m:oMath><w:r><w:tab/><w:t>('+number+')</w:t></w:r></w:p>';
+  }
+
   async function chapterWord(draft) {
-    const figures=new Map(),parts=['# '+draft.title];
+    const figures=new Map(),equations=new Map(),parts=['# '+draft.title];
+    async function appendProse(value){
+      for(const part of chapterMathParts(value)){
+        if(part.tex===undefined){parts.push(part.text);continue}
+        const marker='SBEQUATION'+crypto.randomUUID().replace(/-/g,'');
+        equations.set(marker,await wordChapterEquation(part.tex,equations.size+1));
+        parts.push(marker);
+      }
+    }
     for(const section of draft.sections.filter(s=>s.before)){
-      parts.push('## '+section.title,section.before);
+      parts.push('## '+section.title);
+      await appendProse(section.before);
       if(section.number){
         if(section.image){
           const image=new Image();
@@ -1877,9 +1976,9 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
         }
         parts.push('*Figure '+section.number+' — '+section.caption+'*');
       }
-      if(section.after)parts.push(section.after);
+      if(section.after)await appendProse(section.after);
     }
-    const blob=await createWordBlob(parts.join('\n\n'),figures);
+    const blob=await createWordBlob(parts.join('\n\n'),figures,{equations,justify:true});
     const url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;
     link.download=(draft.title.replace(/[\\/:*?"<>|]/g,'-').slice(0,100)||'Chapitre')+'.docx';

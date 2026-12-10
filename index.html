@@ -295,6 +295,7 @@
     </fieldset>
     <div class="chapter-actions">
       <button class="primary" id="chapterCreate" type="submit">Créer le chapitre</button>
+      <button id="chapterNew" type="button" hidden>Nouveau chapitre</button>
       <button id="chapterStop" type="button" hidden>Mettre en pause</button>
       <button id="chapterResume" type="button" hidden>Reprendre</button>
       <button id="chapterWord" type="button" disabled>Télécharger Word</button>
@@ -528,13 +529,14 @@ Sciences et médecine :
   function scheduleSync(){if(!activeUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>pushToCloud().catch(e=>setSyncStatus('Synchronisation en attente : '+e.message,true)),800)}
   const IMPORTANT_TITLE_PREFIX='★ ';
   function dbConversation(c){const agentMarker=c.agentId?' '+LEGACY_AGENT_TITLE_MARKER.trimStart()+encodeURIComponent(c.agentId)+']]':'';return {id:c.id,user_id:activeUser.id,title:(c.important?IMPORTANT_TITLE_PREFIX:'')+c.title+agentMarker,created_at:new Date(c.created||Date.now()).toISOString(),updated_at:new Date(c.updated||Date.now()).toISOString()}}
+  const CHAPTER_MARKER='[[SIMPLEBRAIN_CHAPTER:';
   const IMAGE_MARKER='[[SIMPLEBRAIN_IMAGE:',COMPARISON_MARKER='[[SIMPLEBRAIN_COMPARE:',GLOBAL_DOCUMENT_MARKER='[[SIMPLEBRAIN_GLOBAL_DOCUMENT]]';
-  function cloudContent(m){let content=normalizeModelMarkdown(String(m.content||''));if(m.comparisonGroup)content+='\n\n'+COMPARISON_MARKER+encodeURIComponent(m.comparisonGroup)+'|'+encodeURIComponent(m.modelLabel||m.model||'Modèle IA')+']]';if(m.image)content+='\n\n'+IMAGE_MARKER+m.image+']]';if(m.globalDocument)content+='\n\n'+GLOBAL_DOCUMENT_MARKER;if(m.usage?.accountingVersion===1)content+='\n\n[[SIMPLEBRAIN_USAGE:'+encodeURIComponent(JSON.stringify(m.usage))+']]';return content||'Image générée.'}
-  function unpackCloudMessage(m){let content=String(m.content||''),image,comparisonGroup,modelLabel,usage,globalDocument=false;const globalStart=content.lastIndexOf(GLOBAL_DOCUMENT_MARKER);if(globalStart>=0){globalDocument=true;content=(content.slice(0,globalStart)+content.slice(globalStart+GLOBAL_DOCUMENT_MARKER.length)).trim()}const usageStart=content.lastIndexOf('[[SIMPLEBRAIN_USAGE:');if(usageStart>=0){const end=content.indexOf(']]',usageStart);if(end>=0){try{const parsed=JSON.parse(decodeURIComponent(content.slice(usageStart+20,end)));if(parsed?.accountingVersion===1)usage=parsed}catch{}content=(content.slice(0,usageStart)+content.slice(end+2)).trim()}}const imageStart=content.lastIndexOf(IMAGE_MARKER);if(imageStart>=0){const end=content.indexOf(']]',imageStart);if(end>=0){image=content.slice(imageStart+IMAGE_MARKER.length,end);content=(content.slice(0,imageStart)+content.slice(end+2)).trim()}}const compareStart=content.lastIndexOf(COMPARISON_MARKER);if(compareStart>=0){const end=content.indexOf(']]',compareStart);if(end>=0){const [group,label]=content.slice(compareStart+COMPARISON_MARKER.length,end).split('|');try{comparisonGroup=decodeURIComponent(group||'');modelLabel=decodeURIComponent(label||'')}catch{}content=(content.slice(0,compareStart)+content.slice(end+2)).trim()}}return {content:normalizeModelMarkdown(content||'Image générée.'),image,comparisonGroup,modelLabel,usage,globalDocument}}
+  function cloudContent(m){let content=normalizeModelMarkdown(String(m.content||''));if(m.comparisonGroup)content+='\n\n'+COMPARISON_MARKER+encodeURIComponent(m.comparisonGroup)+'|'+encodeURIComponent(m.modelLabel||m.model||'Modèle IA')+']]';if(m.image)content+='\n\n'+IMAGE_MARKER+m.image+']]';if(m.chapterData)content+='\n\n'+CHAPTER_MARKER+encodeURIComponent(JSON.stringify(m.chapterData))+']]';if(m.globalDocument)content+='\n\n'+GLOBAL_DOCUMENT_MARKER;if(m.usage?.accountingVersion===1)content+='\n\n[[SIMPLEBRAIN_USAGE:'+encodeURIComponent(JSON.stringify(m.usage))+']]';return content||'Image générée.'}
+  function unpackCloudMessage(m){let content=String(m.content||''),image,comparisonGroup,modelLabel,usage,chapterData,globalDocument=false;const chapterStart=content.lastIndexOf(CHAPTER_MARKER);if(chapterStart>=0){const end=content.indexOf(']]',chapterStart);if(end>=0){try{const data=JSON.parse(decodeURIComponent(content.slice(chapterStart+CHAPTER_MARKER.length,end)));if(data?.version===1&&Array.isArray(data.sections)){chapterData=data;content=(content.slice(0,chapterStart)+content.slice(end+2)).trim()}}catch{}}}const globalStart=content.lastIndexOf(GLOBAL_DOCUMENT_MARKER);if(globalStart>=0){globalDocument=true;content=(content.slice(0,globalStart)+content.slice(globalStart+GLOBAL_DOCUMENT_MARKER.length)).trim()}const usageStart=content.lastIndexOf('[[SIMPLEBRAIN_USAGE:');if(usageStart>=0){const end=content.indexOf(']]',usageStart);if(end>=0){try{const parsed=JSON.parse(decodeURIComponent(content.slice(usageStart+20,end)));if(parsed?.accountingVersion===1)usage=parsed}catch{}content=(content.slice(0,usageStart)+content.slice(end+2)).trim()}}const imageStart=content.lastIndexOf(IMAGE_MARKER);if(imageStart>=0){const end=content.indexOf(']]',imageStart);if(end>=0){image=content.slice(imageStart+IMAGE_MARKER.length,end);content=(content.slice(0,imageStart)+content.slice(end+2)).trim()}}const compareStart=content.lastIndexOf(COMPARISON_MARKER);if(compareStart>=0){const end=content.indexOf(']]',compareStart);if(end>=0){const [group,label]=content.slice(compareStart+COMPARISON_MARKER.length,end).split('|');try{comparisonGroup=decodeURIComponent(group||'');modelLabel=decodeURIComponent(label||'')}catch{}content=(content.slice(0,compareStart)+content.slice(end+2)).trim()}}return {content:normalizeModelMarkdown(content||'Image générée.'),image,comparisonGroup,modelLabel,usage,chapterData,globalDocument}}
   function syncBatches(rows,maxRows,maxChars){const batches=[];let batch=[],size=0;for(const row of rows){const rowSize=JSON.stringify(row).length;if(batch.length&&(batch.length>=maxRows||size+rowSize>maxChars)){batches.push(batch);batch=[];size=0}batch.push(row);size+=rowSize}if(batch.length)batches.push(batch);return batches}
-  async function performCloudPush(){if(!activeUser)return;const conversations=chats.filter(c=>(c.messages||[]).some(m=>!m.pending));if(!conversations.length){setSyncStatus('✓ Rien de nouveau à synchroniser.');return}setSyncStatus('Synchronisation…');for(const batch of syncBatches(conversations.map(dbConversation),75,500000)){const {error}=await sb.from('conversations').upsert(batch);if(error)throw error}const rows=conversations.flatMap(c=>c.messages.filter(m=>!m.pending).map((m,index)=>({id:m.id||(m.id=crypto.randomUUID()),conversation_id:c.id,user_id:activeUser.id,role:m.role,content:cloudContent(m),provider:m.provider||cfg.provider,model:m.model||null,input_tokens:m.usage?.input||null,output_tokens:m.usage?.output||null,estimated_cost:m.usage?.cost??null,created_at:new Date(m.timestamp||c.created||Date.now()+index).toISOString()}))).filter(row=>!syncedMessageIds.has(row.id));for(const batch of syncBatches(rows,20,750000)){const {error}=await sb.from('messages').upsert(batch);if(error)throw error;for(const row of batch)syncedMessageIds.add(row.id)}const removed=loadedCloudUserId===activeUser?.id?await pruneConversationHistory():[];setSyncStatus(removed.length?`✓ ${removed.length} ancienne(s) conversation(s) supprimée(s).`:rows.length?'✓ Nouveaux messages synchronisés.':'✓ Synchronisation à jour.');}
+  async function performCloudPush(){if(!activeUser)return;const conversations=chats.filter(c=>(c.messages||[]).some(m=>!m.pending));if(!conversations.length){setSyncStatus('✓ Rien de nouveau à synchroniser.');return}setSyncStatus('Synchronisation…');for(const batch of syncBatches(conversations.map(dbConversation),75,500000)){const {error}=await sb.from('conversations').upsert(batch);if(error)throw error}const chapterMessages=new Map(conversations.flatMap(c=>c.messages).filter(m=>m.chapterData||m.model==='Figure de chapitre').map(m=>[m.id,m]));const rows=conversations.flatMap(c=>c.messages.filter(m=>!m.pending).map((m,index)=>({id:m.id||(m.id=crypto.randomUUID()),conversation_id:c.id,user_id:activeUser.id,role:m.role,content:cloudContent(m),provider:m.provider||cfg.provider,model:m.model||null,input_tokens:m.usage?.input||null,output_tokens:m.usage?.output||null,estimated_cost:m.usage?.cost??null,created_at:new Date(m.timestamp||c.created||Date.now()+index).toISOString()}))).filter(row=>!syncedMessageIds.has(row.id));for(const batch of syncBatches(rows,20,750000)){const {error}=await sb.from('messages').upsert(batch);if(error)throw error;for(const row of batch){if(!chapterMessages.has(row.id)||chats.find(c=>c.id===row.conversation_id)?.messages.find(m=>m.id===row.id)===chapterMessages.get(row.id))syncedMessageIds.add(row.id)}}const removed=loadedCloudUserId===activeUser?.id?await pruneConversationHistory():[];setSyncStatus(removed.length?`✓ ${removed.length} ancienne(s) conversation(s) supprimée(s).`:rows.length?'✓ Nouveaux messages synchronisés.':'✓ Synchronisation à jour.');}
   async function pushToCloud(){if(!activeUser)return;if(syncInFlight){syncQueued=true;return syncInFlight}syncInFlight=(async()=>{do{syncQueued=false;await performCloudPush()}while(syncQueued)})();try{return await syncInFlight}finally{syncInFlight=null}}
-  function cloudMessage(m){const saved=unpackCloudMessage(m),usage=saved.usage||(m.input_tokens!==null||m.output_tokens!==null||m.estimated_cost!==null?{input:m.input_tokens||0,output:m.output_tokens||0,cost:Number(m.estimated_cost||0)}:undefined);if(usage&&m.model==='GPT Image 2'){usage.kind='image';usage.size='1024 × 1024'}return {id:m.id,role:m.role,content:saved.content,image:saved.image,comparisonGroup:saved.comparisonGroup,modelLabel:saved.modelLabel,globalDocument:saved.globalDocument,provider:m.provider,model:m.model,timestamp:new Date(m.created_at).getTime(),usage}}
+  function cloudMessage(m){const saved=unpackCloudMessage(m),usage=saved.usage||(m.input_tokens!==null||m.output_tokens!==null||m.estimated_cost!==null?{input:m.input_tokens||0,output:m.output_tokens||0,cost:Number(m.estimated_cost||0)}:undefined);if(usage&&m.model==='GPT Image 2'){usage.kind='image';usage.size='1024 × 1024'}return {id:m.id,role:m.role,content:saved.content,image:saved.image,comparisonGroup:saved.comparisonGroup,modelLabel:saved.modelLabel,globalDocument:saved.globalDocument,chapterData:saved.chapterData,provider:m.provider,model:m.model,timestamp:new Date(m.created_at).getTime(),usage}}
   function mergeCloudMessage(cloud,local){if(!cloud)return local;if(local.pending&&!cloud.pending)return cloud;const merged={...cloud,...local};if(!local.image&&cloud.image)merged.image=cloud.image;if(merged.image)delete merged.imageInCloud;return merged}
   function mergeConversationMessages(remoteMessages,localMessages){const remote=remoteMessages||[],local=localMessages||[],remoteById=new Map(remote.filter(message=>message.id).map(message=>[message.id,message]));if(local.some(message=>message.pending)){const localIds=new Set(local.map(message=>message.id).filter(Boolean)),merged=local.map(message=>mergeCloudMessage(message.id&&remoteById.get(message.id),message));for(const message of remote)if(!message.id||!localIds.has(message.id))merged.push(message);return merged}const merged=new Map();for(const message of remote)merged.set(message.id||crypto.randomUUID(),message);for(const message of local){const key=message.id||crypto.randomUUID(),cloud=merged.get(key);merged.set(key,mergeCloudMessage(cloud,message))}return [...merged.values()].sort((a,b)=>(a.timestamp||0)-(b.timestamp||0))}
   function mergeCloudConversation(remote,local){if(!local)return remote;const localIsNewer=Number(local.updated||0)>=Number(remote.updated||0),createdValues=[local.created,remote.created].map(Number).filter(Number.isFinite);local.title=localIsNewer?local.title:remote.title;local.important=localIsNewer?Boolean(local.important):Boolean(remote.important);local.agentId=localIsNewer?(local.agentId||remote.agentId):(remote.agentId||local.agentId);local.created=createdValues.length?Math.min(...createdValues):Date.now();local.updated=Math.max(Number(local.updated)||0,Number(remote.updated)||0);local.messages=mergeConversationMessages(remote.messages,local.messages);return local}
@@ -1522,17 +1524,105 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
   const chapterDialog=$('chapterDialog'), chapterForm=$('chapterForm');
   let chapter=null, chapterController=null;
 
-  function openChapter() {
-    if(requestController){alert('Attends la fin de la réponse en cours.');return}
+  function openChapter(archive=null) {
+    if(requestController||chapterController){alert('Attends la fin de la réponse en cours.');return}
+    chapterForm.reset();
+    chapter=archive;
+    $('chapterStatus').textContent=archive?'Chapitre de l’historique.':'';
+    closeArtifact();
     const models=modelList().filter(model=>!model.id.startsWith('perplexity/'));
     const select=$('chapterWriter'), recommended=models.find(m=>m.id==='openai/gpt-6-astra')?.id||cfg.model;
-    const previous=select.value||recommended;
+    const previous=archive?.writer||recommended;
     select.replaceChildren(...models.map(m=>new Option(m.label+(m.id===recommended?' · suggéré':''),m.id)));
     select.value=models.some(m=>m.id===previous)?previous:models[0]?.id||'';
-    if(!$('chapterTopic').value.trim())$('chapterTopic').value=$('input').value.trim().slice(0,600);
+    if(archive){
+      $('chapterTopic').value=archive.topic;
+      $('chapterLevel').value=archive.level;
+      $('chapterPages').value=archive.pages||10;
+      $('chapterIllustrator').value=archive.engine;
+      $('chapterFigures').value=archive.figures;
+    }
     renderChapter();
-    chapterDialog.showModal();
+    if(!chapterDialog.open)chapterDialog.showModal();
   }
+
+  function archiveChapter(draft) {
+    if(!draft?.sections.some(section=>section.before))return;
+    const now=Date.now();
+    let conversation=chats.find(item=>item.id===draft.archiveId);
+    if(!conversation){
+      draft.archiveId=crypto.randomUUID();
+      conversation={id:draft.archiveId,title:'Chapitre · '+draft.title,created:now,updated:now,lastModel:draft.writer,messages:[]};
+      chats.push(conversation);
+    }
+    const previous=conversation.messages.find(message=>message.chapterData);
+    const messageId=previous?.id||crypto.randomUUID();
+    const sections=draft.sections.map(({image,...section})=>{
+      if(!image)return section;
+      const saved=conversation.messages.find(message=>message.id===section.imageId);
+      if(!saved||saved.image!==image){
+        section.imageId=section.imageId||crypto.randomUUID();
+        const figure={id:section.imageId,role:'assistant',content:'Figure '+section.number,image,model:'Figure de chapitre',timestamp:saved?.timestamp||now};
+        conversation.messages=conversation.messages.filter(message=>message.id!==figure.id);
+        conversation.messages.push(figure);
+        syncedMessageIds.delete(figure.id);
+      }
+      return section;
+    });
+    draft.sections.forEach((section,index)=>{section.imageId=sections[index].imageId});
+    const {archiveId,...settings}=draft;
+    const chapterData={...settings,version:1,sections};
+    const currentImages=new Set(sections.map(section=>section.imageId).filter(Boolean));
+    conversation.messages=conversation.messages.filter(message=>message.id!==messageId&&(message.model!=='Figure de chapitre'||currentImages.has(message.id)));
+    conversation.messages.unshift({id:messageId,role:'assistant',content:'Chapitre illustré — '+draft.title,chapterData,model:draft.writer,timestamp:conversation.created});
+    conversation.updated=now;
+    syncedMessageIds.delete(messageId);
+    save();
+    renderHistory();
+  }
+
+  async function reopenChapter(conversation,message,button) {
+    const data={...message.chapterData,sections:message.chapterData.sections.map(section=>({...section}))};
+    const images=new Map(conversation.messages.filter(item=>item.image).map(item=>[item.id,item.image]));
+    const needed=data.sections.filter(section=>section.imageId&&!images.has(section.imageId));
+    if(needed.length&&activeUser){
+      button.disabled=true;
+      try{
+        const rows=await fetchAllCloudRows('messages','created_at',true,conversation.id);
+        for(const row of rows){const item=cloudMessage(row);if(item.image)images.set(item.id,item.image)}
+      }catch(error){alert('Les figures sont temporairement indisponibles. '+error.message);return}
+      finally{button.disabled=false}
+    }
+    if(current()?.id!==conversation.id)return;
+    data.archiveId=conversation.id;
+    data.sections.forEach(section=>{
+      section.image=images.get(section.imageId)||null;
+      if(section.imageId&&!section.image)section.figureError='L’image archivée est indisponible.';
+    });
+    openChapter(data);
+  }
+
+  const renderBeforeChapterArchive=renderMessages;
+  renderMessages=function(){
+    renderBeforeChapterArchive();
+    const conversation=current();
+    if(!conversation?.messages.some(message=>message.chapterData))return;
+    const rows=[...$('messages').querySelectorAll('.row')];
+    conversation.messages.forEach((message,index)=>{
+      const row=rows[index];
+      if(!row)return;
+      if(message.model==='Figure de chapitre'){row.hidden=true;row.style.display='none'}
+      if(!message.chapterData)return;
+      const actions=row.querySelector('.message-actions');
+      if(!actions)return;
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='copy-msg';
+      button.textContent='Ouvrir le chapitre';
+      button.onclick=()=>reopenChapter(conversation,message,button);
+      actions.replaceChildren(button);
+    });
+  };
 
   async function chapterText(draft,prompt,signal) {
     const direct=isMistralDirectModel(draft.writer);
@@ -1588,12 +1678,12 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     section.figureError='';
   }
 
-  async function runChapter(work) {
+  async function runChapter(work,archive=true) {
     if(chapterController||requestController)return;
     const controller=chapterController=new AbortController();
     try{await work(controller.signal)}
     catch(error){$('chapterStatus').textContent=error.name==='AbortError'?'En pause. Tu peux reprendre.':error.message}
-    finally{chapterController=null;renderChapter()}
+    finally{chapterController=null;if(archive)archiveChapter(chapter);renderChapter()}
   }
 
   function continueChapter() {
@@ -1636,6 +1726,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
 
   function renderChapter() {
     const draft=chapter,busy=Boolean(chapterController),body=$('chapterBody');
+    $('chapterNew').hidden=busy||!draft;
     $('chapterStop').hidden=!busy;
     $('chapterResume').hidden=busy||!draft||Boolean(draft.sections.length&&draft.sections.every(s=>s.before&&(!s.number||s.image)));
     $('chapterWord').disabled=busy||!draft?.sections.some(s=>s.before);
@@ -1705,6 +1796,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
         apply.textContent='Appliquer';
         apply.onclick=()=>{
           fields.forEach(([key],index)=>{section[key]=edit.querySelectorAll('textarea')[index].value.trim()||section[key]});
+          archiveChapter(draft);
           renderChapter();
         };
         edit.append(apply);
@@ -1749,7 +1841,8 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     return '<w:p><w:pPr><w:keepNext/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+width+'" cy="'+height+'"/><wp:docPr id="'+id+'" name="Figure '+id+'" descr="'+caption+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+id+'" name="Figure '+id+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="chapterImage'+id+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+width+'" cy="'+height+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
   }
 
-  $('chapterBtn').onclick=openChapter;
+  $('chapterBtn').onclick=()=>openChapter();
+  $('chapterNew').onclick=()=>openChapter();
   $('chapterStop').onclick=()=>chapterController?.abort();
   $('chapterClose').onclick=()=>chapterDialog.close();
   chapterDialog.oncancel=e=>{if(chapterController)e.preventDefault()};
@@ -1760,7 +1853,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     $('chapterStop').hidden=true;
     await chapterWord(chapter);
     $('chapterStatus').textContent='Document Word exporté.';
-  });
+  },false);
   chapterForm.onsubmit=e=>{
     e.preventDefault();
     if(chapterController||requestController)return;
@@ -1768,8 +1861,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     if(!topic||!writer)return;
     const pages=Number($('chapterPages').value),figures=Number($('chapterFigures').value);
     const count=Math.max(2,Math.ceil(pages/1.6),figures);
-    if(chapter?.sections.some(s=>s.before)&&!confirm('Remplacer le chapitre affiché ? Télécharge-le avant de le remplacer si tu veux en garder une copie.'))return;
-    chapter={topic,writer,engine:$('chapterIllustrator').value,level:$('chapterLevel').value,language:cfg.english?'anglais':'français',figures,count,title:topic,sections:[],words:Math.max(180,Math.round((pages*355-figures*145)/count))};
+    chapter={topic,pages,writer,engine:$('chapterIllustrator').value,level:$('chapterLevel').value,language:cfg.english?'anglais':'français',figures,count,title:topic,sections:[],words:Math.max(180,Math.round((pages*355-figures*145)/count))};
     continueChapter();
   };
 

@@ -1286,7 +1286,9 @@ Réponse finale : ${answerContext}`;
     const terms=ragTerms(lookup);
     const variants=[...new Set(terms.flatMap(t=>[t,ragFold(t)]))];
     const query=variants.length ? variants.join(' OR ') : lookup;
-    const candidates=await retrieveRag(query,signal);
+    const initial=await retrieveRag(query,signal,lookup,book);
+    if(initial.version===2)return initial.passages;
+    const candidates=initial.passages;
     const score=p=>{
       const words=ragFold(p.texte).match(/\p{L}[\p{L}\d-]*/gu)||[];
       if(words.length<10 || (book&&!ragFold(p.fichier).includes(ragFold(book))))return -1;
@@ -1295,7 +1297,7 @@ Réponse finale : ${answerContext}`;
     };
     let ranked=candidates.map(p=>({p,score:score(p)})).filter(x=>x.score>=0);
     if(book&&!ranked.some(x=>x.score>0)){
-      const extra=await retrieveRag(lookup+' '+book,signal);
+      const extra=(await retrieveRag(lookup+' '+book,signal,lookup,book)).passages;
       ranked.push(...extra.map(p=>({p,score:score(p)})).filter(x=>x.score>=0));
     }
     const seen=new Set();
@@ -1304,19 +1306,20 @@ Réponse finale : ${answerContext}`;
       .filter(({p})=>{const key=JSON.stringify([p.fichier,p.numero,p.texte]);if(seen.has(key))return false;seen.add(key);return true;})
       .slice(0,8).map(({p},i)=>({...p,source:i+1}));
   }
-  async function retrieveRag(question, signal) {
+  async function retrieveRag(question, signal, semanticQuestion, book) {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) throw Error('Connecte-toi à SimpleBrain pour consulter ta bibliothèque.');
     const response = await nativeFetch(SUPABASE_URL + '/functions/v1/rag-search', {
       method: 'POST', signal,
       headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token },
-      body: JSON.stringify({ question })
+      body: JSON.stringify({ question, semanticQuestion, book })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw Error('RAG · ' + (data.error?.message || data.message || data.error || response.status));
     if (!Array.isArray(data.passages)) throw Error('Format de réponse RAG inattendu.');
-    return data.passages.filter(p => p && typeof p.texte === 'string' && p.texte.trim() && p.fichier)
+    const passages=data.passages.filter(p => p && typeof p.texte === 'string' && p.texte.trim() && p.fichier)
       .slice(0, 8).map((p, i) => ({ source: i + 1, fichier: p.fichier, unite: p.unite, numero: p.numero, texte: p.texte }));
+    return {passages,version:data.retrievalVersion||1};
   }
   async function chatCompletion(c,onChunk,ragContext=null,selectedModel=cfg.model){
     const isMistralDirect=isMistralDirectModel(selectedModel),isPerplexity=selectedModel.startsWith('perplexity/'),citedResponse=!isMistralDirect&&(isPerplexity||Boolean(cfg.deepResearch)),messages=ragContext ? [

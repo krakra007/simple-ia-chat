@@ -27,23 +27,26 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => null);
     const question = typeof body?.question === "string" ? body.question.trim() : "";
     if (!question || question.length > 4000) return reply(400, { error: "Question attendue (1 à 4 000 caractères)." });
+    const semanticQuestion = typeof body?.semanticQuestion === "string" ? body.semanticQuestion.trim() : question;
+    const book = typeof body?.book === "string" ? body.book.trim() : "";
+    if (!semanticQuestion || semanticQuestion.length > 4000 || book.length > 400) return reply(400, { error: "Recherche trop longue." });
     const embedding = await fetch("https://api.openai.com/v1/embeddings", {
       method: "POST",
       headers: { Authorization: "Bearer " + embeddingKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "text-embedding-3-small", dimensions: 768, input: question }),
+      body: JSON.stringify({ model: "text-embedding-3-small", dimensions: 768, input: semanticQuestion }),
     });
     if (!embedding.ok) return reply(502, { error: "Vectorisation indisponible.", upstream_status: embedding.status });
     const vector = (await embedding.json()).data?.[0]?.embedding;
     if (!Array.isArray(vector) || vector.length !== 768) return reply(502, { error: "Vecteur incomplet." });
-    const result = await fetch("https://ndxmprujcanaqpdxsyyp.supabase.co/rest/v1/rpc/recherche_biologie", {
+    const result = await fetch("https://ndxmprujcanaqpdxsyyp.supabase.co/rest/v1/rpc/recherche_biologie_v2", {
       method: "POST",
       headers: { apikey: ragKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ question_vector: JSON.stringify(vector), mots_cles: question, nombre_resultats: 8 }),
+      body: JSON.stringify({ question_vector: JSON.stringify(vector), mots_cles: question, livre: book || null }),
     });
     if (!result.ok) return reply(502, { error: "Recherche documentaire indisponible.", upstream_status: result.status });
     const passages = await result.json();
     if (!Array.isArray(passages)) return reply(502, { error: "Résultat documentaire inattendu." });
-    return reply(200, { passages });
+    return reply(200, { passages, retrievalVersion: 2 });
   } catch {
     return reply(502, { error: "Connexion au service de recherche interrompue." });
   }

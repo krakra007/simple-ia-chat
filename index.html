@@ -1279,7 +1279,7 @@ Réponse finale : ${answerContext}`;
     return value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
   }
   function ragTopic(message) {
-    const text=message.trim();
+    const text=message.trim().replace(/^([ \t]*)\*+[ \t]*(\S[^\r\n]*?)[ \t]*\*+[ \t]*$/gm,'$1$2');
     const labelled=text.match(/(?:^|\n)\s*(?:question|sujet|topic)\s*:\s*([\s\S]+)$/i);
     if(labelled)return labelled[1].trim();
     const editorial=/^(?:prompt\s*:|pour une question d.explication|rédige comme|consignes?\s*:)/i.test(text);

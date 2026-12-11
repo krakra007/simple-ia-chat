@@ -1250,6 +1250,7 @@ Réponse finale : ${answerContext}`;
     setRagEnabled(!ragEnabled());
     $('input').focus();
   };
+  const RAG_MAX_PASSAGES = 12;
   function recentRagTurns(messages) {
     const turns = [];
     let question = '';
@@ -1258,7 +1259,7 @@ Réponse finale : ${answerContext}`;
       if (!question || message.role !== 'assistant' || !String(message.model || '').endsWith(' · RAG')) continue;
       const parts = String(message.content || '').split(/\n\n(?:Passages retrouvés|Retrieved sources)\r?\n/);
       if (parts.length !== 2 && message.model!=='SimpleBrain · RAG') continue;
-      const sources = (parts[1]||'').split('\n').filter(line => /^\[\d+\] /.test(line)).slice(0, 8);
+      const sources = (parts[1]||'').split('\n').filter(line => /^\[\d+\] /.test(line)).slice(0, RAG_MAX_PASSAGES);
       turns.push({ question: ragTopic(question).slice(0, 700), resume: parts[0].slice(0, 900), sources });
       question = '';
     }
@@ -1274,8 +1275,8 @@ Réponse finale : ${answerContext}`;
   }
   function describeRagSearch(turns, english) {
     const summary = english
-      ? 'For each question, the library ranks passages by semantic similarity and keyword matches and returns up to eight. Several can come from the same book. The saved results do not reveal the rank or score of omitted books.'
-      : 'Pour chaque question, la bibliothèque classe les passages par proximité de sens et par mots-clés. Les huit premiers peuvent provenir du même livre. Les résultats conservés ne donnent ni le rang ni le score des ouvrages absents.';
+      ? 'For each question, the library ranks passages by semantic similarity and keyword matches and returns up to twelve. Several can come from the same book. The saved results do not reveal the rank or score of omitted books.'
+      : 'Pour chaque question, la bibliothèque classe les passages par proximité de sens et par mots-clés. Les douze premiers peuvent provenir du même livre. Les résultats conservés ne donnent ni le rang ni le score des ouvrages absents.';
     return summary + '\n\n' + turns.slice(-3).map(turn => {
       const books = [...new Set(turn.sources.map(line => line.replace(/^\[\d+\] /,'').split(' · ')[0]))];
       return '« ' + turn.question + ' » — ' + books.join(', ');
@@ -1345,7 +1346,7 @@ Réponse finale : ${answerContext}`;
     return ranked.sort((a,b)=>b.score-a.score)
       .filter(x=>!terms.length||x.score>0)
       .filter(({p})=>{const key=JSON.stringify([p.fichier,p.numero,p.texte]);if(seen.has(key))return false;seen.add(key);return true;})
-      .slice(0,8).map(({p},i)=>({...p,source:i+1}));
+      .slice(0, RAG_MAX_PASSAGES).map(({p},i)=>({...p,source:i+1}));
   }
   async function retrieveRag(question, signal, semanticQuestion, book) {
     const { data: { session } } = await sb.auth.getSession();
@@ -1359,7 +1360,7 @@ Réponse finale : ${answerContext}`;
     if (!response.ok) throw Error('RAG · ' + (data.error?.message || data.message || data.error || response.status));
     if (!Array.isArray(data.passages)) throw Error('Format de réponse RAG inattendu.');
     const passages=data.passages.filter(p => p && typeof p.texte === 'string' && p.texte.trim() && p.fichier)
-      .slice(0, 8).map((p, i) => ({ source: i + 1, fichier: p.fichier, unite: p.unite, numero: p.numero, texte: p.texte }));
+      .slice(0, RAG_MAX_PASSAGES).map((p, i) => ({ source: i + 1, fichier: p.fichier, unite: p.unite, numero: p.numero, texte: p.texte }));
     return {passages,version:data.retrievalVersion||1};
   }
   async function chatCompletion(c,onChunk,ragContext=null,selectedModel=cfg.model){

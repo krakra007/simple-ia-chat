@@ -1333,7 +1333,9 @@ Réponse finale : ${answerContext}`;
     const original = ragTerms(lookup);
     const terms = [...new Set([...phrases, ...original.filter(t=>!phrases.some(p=>ragFold(p).split(' ').includes(ragFold(t))))].filter(t=>t&&!generic.has(ragFold(t))))];
     if(!terms.length)terms.push(clean(original.join(' ') || lookup));
-    const variants = [...new Set(terms.filter(Boolean).flatMap(t=>[t,ragFold(t)]))];
+    // Prefer the planner's subject phrases over isolated words from the question.
+    const focused = phrases.filter(t=>t&&!generic.has(ragFold(t)));
+    const variants = [...new Set(focused.length ? focused : terms.filter(Boolean).flatMap(t=>[t,ragFold(t)]))].slice(0,6);
     const english = typeof plan.english === 'string' ? plan.english.trim().slice(0,600) : '';
     return {terms,query:variants.map(t=>'"'+t+'"').join(' OR ') || lookup,semantic:english || lookup};
   }
@@ -1363,7 +1365,15 @@ Réponse finale : ${answerContext}`;
   }
   async function searchRagPassages(lookup, book, signal, model, onUsage) {
     const {terms,query,semantic}=await planRagSearch(lookup,model,signal,onUsage);
-    const initial=await retrieveRag(query,signal,semantic,book);
+    let initial;
+    try {
+      initial=await retrieveRag(query,signal,semantic,book);
+    } catch(error) {
+      // A narrower lexical query may finish within the database time budget.
+      const narrow=query.split(' OR ')[0];
+      if(signal.aborted || ![500,503,504].includes(error.ragDatabaseStatus) || narrow===query)throw error;
+      initial=await retrieveRag(narrow,signal,semantic,book);
+    }
     if(initial.version===2)return initial.passages;
     const candidates=initial.passages;
     const score=p=>{
@@ -1393,7 +1403,13 @@ Réponse finale : ${answerContext}`;
       body: JSON.stringify({ question, semanticQuestion, book })
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw Error('RAG · ' + (data.error?.message || data.message || data.error || response.status));
+    if (!response.ok) {
+      const detail=data.error?.message || data.message || data.error || response.status;
+      const databaseStatus=detail==='Recherche documentaire indisponible.' ? Number(data.upstream_status) : 0;
+      const error=Error('RAG · '+detail+(databaseStatus?' (base documentaire HTTP '+databaseStatus+')':''));
+      error.ragDatabaseStatus=databaseStatus;
+      throw error;
+    }
     if (!Array.isArray(data.passages)) throw Error('Format de réponse RAG inattendu.');
     const passages=data.passages.filter(p => p && typeof p.texte === 'string' && p.texte.trim() && p.fichier)
       .slice(0, RAG_MAX_PASSAGES).map((p, i) => ({ source: i + 1, fichier: p.fichier, unite: p.unite, numero: p.numero, texte: p.texte }));

@@ -1191,9 +1191,9 @@ Réponse finale : ${answerContext}`;
       }
       const previous=history.slice(-3);
       const topic=useRag?ragTopic(text):text;
-      const namedBook=topic.match(/(?:dans|selon|d’après|d'après|in)\s+(?:(?:le|l['’]|the)\s*)?(?:(?:livre|manuel|ouvrage|book)\s+)?[«“"]?([\p{Lu}][\p{L}\d'’-]*(?:\s+[\p{Lu}][\p{L}\d'’-]*)*)/u);
-      const book=useRag&&namedBook?namedBook[1]:'';
-      let lookup=book?topic.replace(namedBook[0],''):topic;
+      const target=useRag?ragBookTarget(topic):{book:'',lookup:topic};
+      const book=target.book;
+      let lookup=target.lookup;
       if(useRag&&previous.length&&(ragFollowUp(topic)||book)){
         const subject=[...history].reverse().find(turn=>!ragFollowUp(turn.question))||previous[previous.length-1];
         lookup=(ragTopic(subject.question)+'\n'+lookup).trim().slice(0,4000);
@@ -1266,6 +1266,18 @@ Réponse finale : ${answerContext}`;
       question = '';
     }
     return turns;
+  }
+  function ragBookTarget(topic) {
+    // Capture a bibliographic attribution while leaving the table/figure in the search topic.
+    const attribution = topic.normalize('NFC').match(/\b(?:[Tt]ableau|[Ff]igure|[Ll]ivre|[Mm]anuel|[Oo]uvrage|[Cc]hapitre)(?:\s+\d+(?:\.\d+)*)?\s+(?:de\s+|d['’])([\p{Lu}][\p{L}’'-]*)/u);
+    const normalized = topic.normalize('NFC');
+    const named = attribution || normalized.match(/(?:dans|selon|d’après|d'après|in)\s+(?:(?:le|l['’]|the)\s*)?(?:(?:livre|manuel|ouvrage|book)\s+)?[«“"]?([\p{Lu}][\p{L}\d'’-]*(?:\s+[\p{Lu}][\p{L}\d'’-]*)*)/u);
+    if(!named)return {book:'',lookup:topic};
+    const author = ragFold(named[1]);
+    // Use the stable title substring for this edition, including decomposed-accent filenames.
+    const book = ['muller','mueller'].includes(author) ? 'Cancer Signaling from molecular biology to targeted therapy' : named[1];
+    const lookup = attribution ? normalized.replace(named[0],named[0].replace(/\s+d(?:e\s+|['’]).*$/u,'')) : normalized.replace(named[0],'');
+    return {book,lookup:lookup.trim() || normalized};
   }
   function ragFollowUp(text) {
     return /^(?:et\b|mais\b|pourtant\b|approfondis\b|continue\b|précise\b|refais\b|développe\b|idem\b|and\b|what about\b|continue\b)|\b(?:ce sujet|ce livre|cet ouvrage|tu as|tu avais|cela|ça|l[’']autre|dans le livre|première question|same topic|that book)\b/i.test(text);

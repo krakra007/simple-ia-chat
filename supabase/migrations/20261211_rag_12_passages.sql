@@ -70,7 +70,7 @@ ORDER BY
        ELSE 1 END,
   score DESC,id
 LIMIT 12
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.recherche_biologie_v2(extensions.vector,text,text)
   FROM PUBLIC, anon, authenticated;

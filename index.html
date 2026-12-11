@@ -1203,6 +1203,10 @@ Réponse finale : ${answerContext}`;
         c.updated=Date.now();return;
       }
       const result=await chatCompletion(c,onChunk,useRag?{question:text,contexte:ragFollowUp(topic)?previous.map(t=>({question:t.question})):[],extraits:passages}:null,selectedModel);
+      if(useRag){
+        const mismatch=mismatchedRagCitation(result.answer,passages);
+        if(mismatch)result.answer=cfg.english?'Answer withheld because the citation '+mismatch+' conflicts with the retrieved pages.':'Réponse écartée : la référence '+mismatch+' ne correspond pas aux pages retrouvées.';
+      }
       if(useRag)result.answer+='\n\n'+(cfg.english?'Retrieved sources':'Passages retrouvés')+'\n'+passages.map(p=>'['+p.source+'] '+p.fichier+(p.numero!=null?' · '+(p.unite||'page')+' '+p.numero:'')).join('\n');
       if(firstQuestion&&!useRag){try{const titleResult=await generateTitle(text,result.answer);if(titleResult.title)c.title=titleResult.title;result.usage=mergePricedUsage(pricedUsage(result.usage),pricedUsage(titleResult.usage))}catch{c.title=fallbackTitle(text)}}const timestamp=Date.now(),usage=pricedUsage(result.usage),messageId=c.messages[pendingIndex]?.id||crypto.randomUUID(),directMistral=isMistralDirectModel(cfg.model),responseModel=result.usage.model||cfg.model;c.updated=timestamp;c.messages[pendingIndex]={id:messageId,role:'assistant',content:limitSelectionAnswer(text,result.answer)||'Réponse vide.',usage,provider:directMistral?'mistral':DEFAULT_CHAT_PROVIDER,model:(directMistral?modelLabel(responseModel):responseModel)+(useRag?' · RAG':researchUsed?' · recherche web':''),timestamp};recordDailyCost(c.id,timestamp,usage.cost)}catch(e){const stopped=e.name==='AbortError',messageId=c.messages[pendingIndex]?.id||crypto.randomUUID(),directMistral=isMistralDirectModel(cfg.model);c.messages[pendingIndex]={id:messageId,role:'assistant',content:stopped?'Réponse interrompue.':'Erreur : '+e.message,provider:directMistral?'mistral':DEFAULT_CHAT_PROVIDER,model:directMistral?modelLabel(cfg.model):cfg.model,timestamp:Date.now()}}finally{delete c.retryMessages;requestController=null;$('stop').classList.remove('active');$('send').disabled=false;save();render()}}
   function redoResponse(index){
@@ -1278,8 +1282,22 @@ Réponse finale : ${answerContext}`;
   function ragFold(value) {
     return value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
   }
+  function mismatchedRagCitation(answer, passages) {
+    for(const match of answer.matchAll(/\[(\d+)\s*[,;]\s*(?:p\.?|page(?:\s+PDF)?)\s*(\d+)\s*\]/gi)){
+      const source=passages.find(p=>p.source===Number(match[1]));
+      if(!source || Number(source.numero)!==Number(match[2]))return match[0];
+    }
+    return '';
+  }
   function ragTopic(message) {
-    const text=message.trim().replace(/^([ \t]*)\*+[ \t]*(\S[^\r\n]*?)[ \t]*\*+[ \t]*$/gm,'$1$2');
+    let subject=message.trim();
+    for(const entry of savedPrompts){
+      const instructions=String(entry.content||'').trim();
+      if(!instructions || subject===instructions)continue;
+      if(subject.startsWith(instructions))subject=subject.slice(instructions.length).trim();
+      else if(subject.endsWith(instructions))subject=subject.slice(0,-instructions.length).trim();
+    }
+    const text=subject.replace(/^([ \t]*)\*+[ \t]*(\S[^\r\n]*?)[ \t]*\*+[ \t]*$/gm,'$1$2');
     const labelled=text.match(/(?:^|\n)\s*(?:question|sujet|topic)\s*:\s*([\s\S]+)$/i);
     if(labelled)return labelled[1].trim();
     const editorial=/^(?:prompt\s*:|pour une question d.explication|rédige comme|consignes?\s*:)/i.test(text);
@@ -1350,7 +1368,7 @@ Réponse finale : ${answerContext}`;
     await readSSE(r,d=>{
       const choice=d.choices?.[0]||{},delta=choice.delta||{},message=choice.message||{},content=delta.content??message.content,text=Array.isArray(content)?content.map(x=>x.text||x.content||'').join(''):content||'';
       answer+=text;
-      if(ragContext||!citedResponse)onChunk(text);
+      if(!ragContext&&!citedResponse)onChunk(text);
       for(const list of [delta.annotations,message.annotations,d.annotations])if(Array.isArray(list))annotations.push(...list);
       for(const list of [d.citations,d.search_results])if(Array.isArray(list))citations.push(...list);
       if(d.id)generationId=d.id;

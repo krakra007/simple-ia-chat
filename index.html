@@ -663,7 +663,7 @@ Sciences et médecine :
     }await cloudLoadPromise;await loadPromptLibraryFromCloud();await loadNotesFromCloud();if(!openRouterCataloguePromise)openRouterCataloguePromise=fetchOpenRouterPrices().finally(()=>{openRouterCataloguePromise=null});Promise.allSettled([openRouterCataloguePromise,fetchMistralModels()]).then(()=>{saveConfig();render()})}catch(e){setSyncStatus('Erreur de synchronisation : '+e.message,true)}}
   async function signIn(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password)return setSyncStatus('Saisissez votre e-mail et votre mot de passe.',true);setSyncStatus('Connexion…');const {error}=await sb.auth.signInWithPassword({email,password});if(error)return setSyncStatus(error.message,true);await updateAuthUI()}
   async function signUp(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<12)return setSyncStatus('Utilisez un e-mail et un mot de passe d’au moins 12 caractères.',true);setSyncStatus('Création du compte…');const {data,error}=await sb.auth.signUp({email,password});if(error)return setSyncStatus(error.message,true);if(!data.session)return setSyncStatus('Compte créé. Vérifiez votre e-mail puis revenez vous connecter.');await updateAuthUI()}
-  function newChat(){openingChat=null;if(dictationRequested)stopDictation(true);resetDefaultChatModel();chats=chats.filter(c=>(c.messages||[]).length);const now=Date.now(),c={id:crypto.randomUUID(),title:'Nouvelle conversation',messages:[],lastModel:DEFAULT_CHAT_MODEL,agentId:cfg.agentMode?BIOLOGY_AGENT_ID:undefined,created:now,updated:now};chats.unshift(c);activeId=c.id;$('input').value='';autoGrow();if(typeof closePromptLibrary==='function')closePromptLibrary();setMobileHistoryOpen(false);save();render()}
+  function newChat(){setRagEnabled(false);openingChat=null;if(dictationRequested)stopDictation(true);resetDefaultChatModel();chats=chats.filter(c=>(c.messages||[]).length);const now=Date.now(),c={id:crypto.randomUUID(),title:'Nouvelle conversation',messages:[],lastModel:DEFAULT_CHAT_MODEL,agentId:cfg.agentMode?BIOLOGY_AGENT_ID:undefined,created:now,updated:now};chats.unshift(c);activeId=c.id;$('input').value='';autoGrow();if(typeof closePromptLibrary==='function')closePromptLibrary();setMobileHistoryOpen(false);save();render()}
   function historyPeriod(timestamp){const now=new Date(),date=new Date(timestamp||0),startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate()),startYesterday=new Date(startToday);startYesterday.setDate(startYesterday.getDate()-1);const startWeek=new Date(startToday);startWeek.setDate(startWeek.getDate()-(startWeek.getDay()+6)%7);const startMonth=new Date(now.getFullYear(),now.getMonth(),1);if(date>=startToday)return 'Aujourd’hui';if(date>=startYesterday)return 'Hier';if(date>=startWeek)return 'Cette semaine';if(date>=startMonth)return 'Ce mois';return 'Avant'}
   let historyQuery='';
   function normalizedSearchText(text){return String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr')}
@@ -1241,11 +1241,13 @@ Réponse finale : ${answerContext}`;
   }
   const ragButton = $('ragBtn');
   const ragEnabled = () => ragButton.getAttribute('aria-pressed') === 'true';
-  ragButton.onclick = () => {
-    const active = !ragEnabled();
+  function setRagEnabled(active) {
     ragButton.setAttribute('aria-pressed', String(active));
     ragButton.style.outline = active ? '2px solid currentColor' : '';
     ragButton.textContent = active ? '✓ R' : 'R';
+  }
+  ragButton.onclick = () => {
+    setRagEnabled(!ragEnabled());
     $('input').focus();
   };
   function recentRagTurns(messages) {

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v226 — recherche documentaire Alberts -->
+<!-- SimpleBrain v227 — recherche documentaire Alberts -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -282,7 +282,7 @@
 <div class="prompt-library" id="promptLibrary" role="dialog" aria-modal="true" aria-labelledby="promptLibraryTitle" hidden><section class="prompt-library-panel"><div class="prompt-library-head"><h2 id="promptLibraryTitle">Bibliothèque de prompts</h2><button class="prompt-library-close" id="closePromptLibrary" type="button" aria-label="Fermer">×</button></div><div class="prompt-library-tools"><select id="promptCategoryFilter" aria-label="Catégorie de prompts"></select><input id="promptSearch" type="search" placeholder="Rechercher un prompt…" autocomplete="off"><button class="primary" id="newPrompt" type="button">＋ Prompt</button></div><div class="prompt-library-actions"><button id="newPromptCategory" type="button">＋ Catégorie</button><button id="renamePromptCategory" type="button">Renommer la catégorie</button><button id="deletePromptCategory" type="button">Supprimer la catégorie</button></div><div class="prompt-library-list" id="promptLibraryList"></div><form class="prompt-editor" id="promptEditor" hidden><input id="promptId" type="hidden"><label><span>Titre du prompt</span><input id="promptTitle" required maxlength="140" autocomplete="off"></label><label><span>Catégorie</span><select id="promptCategory" required></select></label><label><span>Contenu</span><textarea id="promptContent" required spellcheck="true"></textarea></label><div class="prompt-editor-buttons"><button id="cancelPromptEdit" type="button">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form><div class="prompt-library-status" id="promptLibraryStatus" role="status"></div></section></div>
 <dialog id="imageZoomDialog" aria-labelledby="imageZoomTitle"><div class="image-zoom-toolbar"><h2 id="imageZoomTitle">Image agrandie</h2><button id="imageZoomOut" type="button" aria-label="Réduire le zoom">−</button><output id="imageZoomLevel" aria-live="polite">100 %</output><button id="imageZoomIn" type="button" aria-label="Augmenter le zoom">＋</button><button id="imageZoomFit" type="button">Ajuster</button><a id="imageZoomDownload" download="simplebrain-image.png">Télécharger</a><button id="imageZoomClose" type="button" aria-label="Fermer l’image agrandie">Fermer ×</button></div><p id="imageZoomHelp">Boutons ＋ / − ou molette pour zoomer · Glisser ou faire défiler pour explorer · Échap pour fermer</p><p id="imageZoomPictureError" role="alert" hidden></p><div id="imageZoomViewport" tabindex="0" aria-label="Image agrandie, défilement horizontal et vertical"><img id="imageZoomPicture" alt="Image scientifique agrandie" draggable="false"></div></dialog>
 <dialog id="drawingDialog" aria-labelledby="drawingTitle"><form id="drawingForm">
-<div class="drawing-head"><h2 id="drawingTitle">Dessiner · v226</h2><button type="button" id="closeDrawingDialog" aria-label="Fermer">×</button></div>
+<div class="drawing-head"><h2 id="drawingTitle">Dessiner · v227</h2><button type="button" id="closeDrawingDialog" aria-label="Fermer">×</button></div>
 <label>Type de dessin<select id="drawingKind"><option value="free">Dessin libre</option><option value="scientific">Infographie scientifique</option></select></label>
 <label>Sujet<textarea id="drawingSubject" required placeholder="Ex. : Dessine l’apoptose, compare un nucléoside et un nucléotide…"></textarea></label>
 <div id="drawingScientificOptions" hidden><p class="drawing-help">Biologie cellulaire et moléculaire, biochimie structurale et métabolique. Fiches numérotées à gauche, schéma annoté à droite, légende et synthèse.</p><div class="drawing-grid">
@@ -877,7 +877,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function openDrawingDialog(engine='auto'){
     if(requestController)return;
     drawingEngine=engine;
-    $('drawingTitle').textContent=engine==='gemini'?'Dessiner avec Gemini · Nano Banana 2.1':'Dessiner · v226';
+    $('drawingTitle').textContent=engine==='gemini'?'Dessiner avec Gemini · Nano Banana 2.1':'Dessiner · v227';
     const settings=drawingSettings();
     $('drawingSubject').value=$('input').value.trim();$('drawingKind').value=settings.kind||'scientific';$('drawingDomain').value=settings.domain||'auto';$('drawingLevel').value=settings.level||'Universitaire';$('drawingFormat').value=settings.format||'landscape';$('drawingInstructions').value=settings.instructions||DEFAULT_INFOGRAPHIC_INSTRUCTIONS;
     $('drawingReferenceInfo').textContent=pendingFiles.length?'Référence jointe : '+pendingFiles.map(f=>f.name).join(', '):'Image de référence facultative : joignez-la avec ＋ avant d’ouvrir ce panneau.';
@@ -1339,6 +1339,17 @@ Réponse finale : ${answerContext}`;
     return {question,semanticQuestion:query};
   }
 
+  // Développer les formulations courantes avant la limite de dix termes du serveur.
+  function albertsLexicalQuery(question){
+    const text=question.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+    const division=/\b(cellules? filles?|divisions? cellulaires?|mitoses?|mitotiques?)\b/.test(text);
+    const inheritance=/\b(chromosomes?|chromatides?|materiel genetique|genome|adn|copies?|repartition|segregation)\b/.test(text);
+    const otherDivision=/\b(meioses?|meiotiques?|bacteri\w*|procaryotes?|gametes?)\b/.test(text);
+    if(!division || !inheritance || otherDivision)return question;
+    const terms='mitotic spindle kinetochores chromatids segregation anaphase metaphase checkpoint';
+    return (terms+'\n'+question).slice(0,4000);
+  }
+
   async function prepareAlberts(chat,messages,signal){
     const {question,semanticQuestion}=albertsQuery(messagesForAPI(chat));
     if(!question||question.length>4000)throw Error('Alberts · Saisissez une question de 1 à 4 000 caractères.');
@@ -1356,6 +1367,7 @@ Réponse finale : ${answerContext}`;
     const payload={question,semanticQuestion};
     if(lexical){
       payload.mode='lexical';
+      payload.semanticQuestion=albertsLexicalQuery(semanticQuestion);
     }else{
       status(albertsEncoder?'Alberts · Analyse de la question…':'Alberts · Premier chargement ≈ 200 Mo…');
       try{

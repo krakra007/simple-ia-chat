@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v224 — recherche documentaire Alberts -->
+<!-- SimpleBrain v225 — recherche documentaire Alberts -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -242,7 +242,11 @@
   #ragBtn{display:grid;place-items:center;min-width:32px;height:32px;font:bold 16px system-ui;color:inherit;background:transparent;border-radius:9px;cursor:pointer}
   #ragBtn[aria-pressed="true"]{color:#fff;background:#08745c;border-color:#43b697}
   #ragBtn:focus-visible{outline:2px solid #43b697}
-  </style></head>
+  </style><style>
+#ragLexLabel{font-size:13px;cursor:pointer;line-height:1.5;color:inherit;margin:0 6px}
+#ragLexLabel input{vertical-align:middle;accent-color:#08745c}
+#ragLexLabel[hidden]{display:none}
+</style></head>
 <body>
 <div class="app" id="app">
   <aside id="historyPanel"><div class="aside-head"><div class="brand">Simple IA</div><div class="aside-actions"><button class="history-search-toggle" id="historySearchBtn" title="Rechercher dans les conversations" aria-label="Rechercher dans les conversations" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.8"></circle><path d="m15 15 5 5"></path></svg></button><button class="history-close" id="closeHistory" title="Fermer l’historique" aria-label="Fermer l’historique">×</button></div></div><div class="history-search-wrap" id="historySearchWrap"><input class="history-search-input" id="historySearch" type="search" disabled placeholder="Rechercher dans les conversations…" autocomplete="off"><button type="button" class="new-chat" id="applyHistorySearch" style="margin:5px 0 0;text-align:center">Rechercher</button></div><button class="new-chat" id="newChat">＋ Nouvelle conversation</button><div class="history-label">HISTORIQUE</div><div class="history" id="history"></div><div class="sidebar-resizer" id="sidebarResizer" role="separator" aria-label="Redimensionner le volet des conversations" aria-orientation="vertical" tabindex="0"></div></aside>
@@ -269,7 +273,7 @@
     </section>
     <div class="chat-workspace" id="chatWorkspace"><div class="conversation-surface">
     <section class="messages" id="messages"></section>
-    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button type="button" id="ragBtn" aria-pressed="false" title="Rechercher dans Alberts" aria-label="Rechercher dans Alberts">R</button><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button class="prompt-library-button" id="chapterBtn" type="button" title="Créer un chapitre illustré" aria-label="Créer un chapitre illustré">📖</button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false">📚</button><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false">📓</button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation">📘</button></div></div></section>
+    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button type="button" id="ragBtn" aria-pressed="false" title="Rechercher dans Alberts" aria-label="Rechercher dans Alberts">R</button><label id="ragLexLabel" hidden title="Recherche dans Alberts sans télécharger le modèle sur cet appareil"><input type="checkbox" id="ragLex"> Mots-clés</label><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button class="prompt-library-button" id="chapterBtn" type="button" title="Créer un chapitre illustré" aria-label="Créer un chapitre illustré">📖</button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false">📚</button><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false">📓</button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation">📘</button></div></div></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -278,7 +282,7 @@
 <div class="prompt-library" id="promptLibrary" role="dialog" aria-modal="true" aria-labelledby="promptLibraryTitle" hidden><section class="prompt-library-panel"><div class="prompt-library-head"><h2 id="promptLibraryTitle">Bibliothèque de prompts</h2><button class="prompt-library-close" id="closePromptLibrary" type="button" aria-label="Fermer">×</button></div><div class="prompt-library-tools"><select id="promptCategoryFilter" aria-label="Catégorie de prompts"></select><input id="promptSearch" type="search" placeholder="Rechercher un prompt…" autocomplete="off"><button class="primary" id="newPrompt" type="button">＋ Prompt</button></div><div class="prompt-library-actions"><button id="newPromptCategory" type="button">＋ Catégorie</button><button id="renamePromptCategory" type="button">Renommer la catégorie</button><button id="deletePromptCategory" type="button">Supprimer la catégorie</button></div><div class="prompt-library-list" id="promptLibraryList"></div><form class="prompt-editor" id="promptEditor" hidden><input id="promptId" type="hidden"><label><span>Titre du prompt</span><input id="promptTitle" required maxlength="140" autocomplete="off"></label><label><span>Catégorie</span><select id="promptCategory" required></select></label><label><span>Contenu</span><textarea id="promptContent" required spellcheck="true"></textarea></label><div class="prompt-editor-buttons"><button id="cancelPromptEdit" type="button">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form><div class="prompt-library-status" id="promptLibraryStatus" role="status"></div></section></div>
 <dialog id="imageZoomDialog" aria-labelledby="imageZoomTitle"><div class="image-zoom-toolbar"><h2 id="imageZoomTitle">Image agrandie</h2><button id="imageZoomOut" type="button" aria-label="Réduire le zoom">−</button><output id="imageZoomLevel" aria-live="polite">100 %</output><button id="imageZoomIn" type="button" aria-label="Augmenter le zoom">＋</button><button id="imageZoomFit" type="button">Ajuster</button><a id="imageZoomDownload" download="simplebrain-image.png">Télécharger</a><button id="imageZoomClose" type="button" aria-label="Fermer l’image agrandie">Fermer ×</button></div><p id="imageZoomHelp">Boutons ＋ / − ou molette pour zoomer · Glisser ou faire défiler pour explorer · Échap pour fermer</p><p id="imageZoomPictureError" role="alert" hidden></p><div id="imageZoomViewport" tabindex="0" aria-label="Image agrandie, défilement horizontal et vertical"><img id="imageZoomPicture" alt="Image scientifique agrandie" draggable="false"></div></dialog>
 <dialog id="drawingDialog" aria-labelledby="drawingTitle"><form id="drawingForm">
-<div class="drawing-head"><h2 id="drawingTitle">Dessiner · v224</h2><button type="button" id="closeDrawingDialog" aria-label="Fermer">×</button></div>
+<div class="drawing-head"><h2 id="drawingTitle">Dessiner · v225</h2><button type="button" id="closeDrawingDialog" aria-label="Fermer">×</button></div>
 <label>Type de dessin<select id="drawingKind"><option value="free">Dessin libre</option><option value="scientific">Infographie scientifique</option></select></label>
 <label>Sujet<textarea id="drawingSubject" required placeholder="Ex. : Dessine l’apoptose, compare un nucléoside et un nucléotide…"></textarea></label>
 <div id="drawingScientificOptions" hidden><p class="drawing-help">Biologie cellulaire et moléculaire, biochimie structurale et métabolique. Fiches numérotées à gauche, schéma annoté à droite, légende et synthèse.</p><div class="drawing-grid">
@@ -873,7 +877,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function openDrawingDialog(engine='auto'){
     if(requestController)return;
     drawingEngine=engine;
-    $('drawingTitle').textContent=engine==='gemini'?'Dessiner avec Gemini · Nano Banana 2.1':'Dessiner · v224';
+    $('drawingTitle').textContent=engine==='gemini'?'Dessiner avec Gemini · Nano Banana 2.1':'Dessiner · v225';
     const settings=drawingSettings();
     $('drawingSubject').value=$('input').value.trim();$('drawingKind').value=settings.kind||'scientific';$('drawingDomain').value=settings.domain||'auto';$('drawingLevel').value=settings.level||'Universitaire';$('drawingFormat').value=settings.format||'landscape';$('drawingInstructions').value=settings.instructions||DEFAULT_INFOGRAPHIC_INSTRUCTIONS;
     $('drawingReferenceInfo').textContent=pendingFiles.length?'Référence jointe : '+pendingFiles.map(f=>f.name).join(', '):'Image de référence facultative : joignez-la avec ＋ avant d’ouvrir ce panneau.';
@@ -1284,9 +1288,13 @@ Réponse finale : ${answerContext}`;
     }
   }
 
+  $('ragLex').checked=Boolean(store.get('simpleIA.albertsLexical',false));
+  $('ragLex').onchange=()=>store.set('simpleIA.albertsLexical',$('ragLex').checked);
+
   function updateAlbertsButton(){
     const button=$('ragBtn');
     const on=!!current()?.alberts;
+    $('ragLexLabel').hidden=!on;
     button.setAttribute('aria-pressed',String(on));
     button.title=on?'Désactiver la recherche dans Alberts':'Rechercher dans Alberts, 7ᵉ édition';
     button.setAttribute('aria-label',button.title);
@@ -1338,19 +1346,33 @@ Réponse finale : ${answerContext}`;
         if(label)label.textContent=text;
       }
     }
-    status(albertsEncoder?'Alberts · Analyse de la question…':'Alberts · Premier chargement ≈ 200 Mo…');
-    const vector=await embedAlberts(semanticQuestion,signal,status);
+    const lexical=$('ragLex').checked;
+    const payload={question,semanticQuestion};
+    if(lexical){
+      payload.mode='lexical';
+    }else{
+      status(albertsEncoder?'Alberts · Analyse de la question…':'Alberts · Premier chargement ≈ 200 Mo…');
+      try{
+        payload.vector=await embedAlberts(semanticQuestion,signal,status);
+      }catch(error){
+        if(signal.aborted)throw error;
+        throw Error(error.message+' Cochez « Mots-clés » puis utilisez Refaire pour chercher sans téléchargement.');
+      }
+    }
     signal.throwIfAborted();
-    status('Alberts · Recherche des passages…');
+    status(lexical?'Alberts · Recherche par mots-clés…':'Alberts · Recherche des passages…');
     const response=await nativeFetch(SUPABASE_URL+'/functions/v1/rag-search',{
       method:'POST',signal,
       headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SUPABASE_KEY},
-      body:JSON.stringify({question,semanticQuestion,vector})
+      body:JSON.stringify(payload)
     });
     const data=await response.json().catch(()=>null);
+    if(lexical&&response.status===400&&data?.error?.includes('Vecteur')){
+      throw Error('Alberts · Mettez à jour la fonction rag-search dans Supabase pour activer la recherche par mots-clés.');
+    }
     if(!response.ok)throw Error('Alberts · '+(data?.error||'Recherche indisponible')+' ('+response.status+')');
     if(data?.corpus!=='alberts7'||!Array.isArray(data.passages)||!data.passages.length){
-      throw Error('Alberts · Aucun passage disponible.');
+      throw Error(lexical?'Alberts · Aucun résultat. Ajoutez un terme scientifique anglais ou un sigle.':'Alberts · Aucun passage disponible.');
     }
     const passages=data.passages.slice(0,12);
     const documents=passages.map((p,i)=>({source:'S'+(i+1),texte:p.texte}));

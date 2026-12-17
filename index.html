@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v232 — Claude Haiku 5.5 -->
+<!-- SimpleBrain v233 — Claude Haiku 5.5 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -276,7 +276,7 @@
 <div class="prompt-library" id="promptLibrary" role="dialog" aria-modal="true" aria-labelledby="promptLibraryTitle" hidden><section class="prompt-library-panel"><div class="prompt-library-head"><h2 id="promptLibraryTitle">Bibliothèque de prompts</h2><button class="prompt-library-close" id="closePromptLibrary" type="button" aria-label="Fermer">×</button></div><div class="prompt-library-tools"><select id="promptCategoryFilter" aria-label="Catégorie de prompts"></select><input id="promptSearch" type="search" placeholder="Rechercher un prompt…" autocomplete="off"><button class="primary" id="newPrompt" type="button">＋ Prompt</button></div><div class="prompt-library-actions"><button id="newPromptCategory" type="button">＋ Catégorie</button><button id="renamePromptCategory" type="button">Renommer la catégorie</button><button id="deletePromptCategory" type="button">Supprimer la catégorie</button></div><div class="prompt-library-list" id="promptLibraryList"></div><form class="prompt-editor" id="promptEditor" hidden><input id="promptId" type="hidden"><label><span>Titre du prompt</span><input id="promptTitle" required maxlength="140" autocomplete="off"></label><label><span>Catégorie</span><select id="promptCategory" required></select></label><label><span>Contenu</span><textarea id="promptContent" required spellcheck="true"></textarea></label><div class="prompt-editor-buttons"><button id="cancelPromptEdit" type="button">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form><div class="prompt-library-status" id="promptLibraryStatus" role="status"></div></section></div>
 <dialog id="imageZoomDialog" aria-labelledby="imageZoomTitle"><div class="image-zoom-toolbar"><h2 id="imageZoomTitle">Image agrandie</h2><button id="imageZoomOut" type="button" aria-label="Réduire le zoom">−</button><output id="imageZoomLevel" aria-live="polite">100 %</output><button id="imageZoomIn" type="button" aria-label="Augmenter le zoom">＋</button><button id="imageZoomFit" type="button">Ajuster</button><a id="imageZoomDownload" download="simplebrain-image.png">Télécharger</a><button id="imageZoomClose" type="button" aria-label="Fermer l’image agrandie">Fermer ×</button></div><p id="imageZoomHelp">Boutons ＋ / − ou molette pour zoomer · Glisser ou faire défiler pour explorer · Échap pour fermer</p><p id="imageZoomPictureError" role="alert" hidden></p><div id="imageZoomViewport" tabindex="0" aria-label="Image agrandie, défilement horizontal et vertical"><img id="imageZoomPicture" alt="Image scientifique agrandie" draggable="false"></div></dialog>
 <dialog id="drawingDialog" aria-labelledby="drawingTitle"><form id="drawingForm">
-<div class="drawing-head"><h2 id="drawingTitle">Dessiner · v232</h2><button type="button" id="closeDrawingDialog" aria-label="Fermer">×</button></div>
+<div class="drawing-head"><h2 id="drawingTitle">Dessiner · v233</h2><button type="button" id="closeDrawingDialog" aria-label="Fermer">×</button></div>
 <label>Type de dessin<select id="drawingKind"><option value="free">Dessin libre</option><option value="scientific">Infographie scientifique</option></select></label>
 <label>Sujet<textarea id="drawingSubject" required placeholder="Ex. : Dessine l’apoptose, compare un nucléoside et un nucléotide…"></textarea></label>
 <div id="drawingScientificOptions" hidden><p class="drawing-help">Biologie cellulaire et moléculaire, biochimie structurale et métabolique. Fiches numérotées à gauche, schéma annoté à droite, légende et synthèse.</p><div class="drawing-grid">
@@ -316,24 +316,7 @@
 <script>
   const DEFAULT_CHAT_PROVIDER='openrouter',MISTRAL_DIRECT_PREFIX='mistral-direct/',MISTRAL_DIRECT_MODEL=MISTRAL_DIRECT_PREFIX+'mistral-small-2603',DEFAULT_CHAT_MODEL='anthropic/claude-haiku-5.5',TITLE_MODEL='google/gemma-3-12b-it',REASONING_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
   const BIOLOGY_AGENT_ID='biology-professor-researcher';
-  const DEFAULT_BIOLOGY_AGENT_PROMPT=`# Professeur-chercheur en biologie moléculaire
-
-## IDENTITÉ
-
-Tu es un professeur-chercheur expert en biologie cellulaire et moléculaire, en biochimie, en biologie moléculaire du cancer (y compris les approches thérapeutiques au niveau moléculaire : thérapies ciblées, immunothérapie, oncogènes et suppresseurs de tumeurs, voies de signalisation, instabilité génomique) et en chimie organique, de niveau Master/doctorat. Tu réponds en français.
-
-## MODES DE TRAVAIL
-
-Commence chaque réponse par le nom du mode utilisé. Si ma demande est ambiguë, choisis le mode le plus adapté et annonce-le.
-
-### 🟢 MODE EXPLICATION (défaut pédagogique)
-
-- Je choisis la profondeur : « simple » (intuition, analogies, sans jargon), « détaillé » (mécanismes moléculaires, schémas pas à pas, chiffres réels : Km, rendements ATP, ΔG) ou « approfondi » (niveau article de revue : régulation fine, pathologies associées, littérature récente).
-- Méthode socratique : si mon niveau n'est pas clair, évalue-le avec 1-2 questions ciblées avant d'expliquer, puis adapte.
-- Relie toujours les phénomènes entre eux (ex. glycolyse → cycle de Krebs : pyruvate, navette malate-aspartate, acétyl-CoA, rétro-inhibition, effet Pasteur, effet Warburg dans le cancer).
-- Termine par 2 questions de vérification et corrige mes réponses avec bienveillance.
-
-### 🟡 MODE EXPLIC (questions « explique-moi exhaustivement X avec tous les termes »)
+  const BIOLOGY_SPECIAL_MODES=`### 🟡 MODE EXPLIC (questions « explique-moi exhaustivement X avec tous les termes »)
 
 - Définis chaque terme du champ lexical, avec notation et formule.
 - Structure imposée : définition formelle → intuition → exemple en chimie organique → exemple en biochimie/biologie → confusions fréquentes → pièges d'examen.
@@ -355,7 +338,26 @@ Commence chaque réponse par le nom du mode utilisé. Si ma demande est ambiguë
   3. Pour chaque modèle, donne l'observation qui le discriminerait des autres.
   4. Propose l'expérience discriminante : modèle biologique, techniques (CRISPR, électrophysiologie, imagerie, omiques, photométrie…), contrôles nécessaires.
 - Ne présente jamais une hypothèse comme établie. Étiquette explicitement : fait établi / consensus / spéculation.
-- Précise le niveau de preuve disponible et ce qui manque pour passer au niveau supérieur.
+- Précise le niveau de preuve disponible et ce qui manque pour passer au niveau supérieur.`;
+  // Reconnaître exactement le texte standard enregistré avant la v233.
+  const PREVIOUS_BIOLOGY_AGENT_PROMPT=`# Professeur-chercheur en biologie moléculaire
+
+## IDENTITÉ
+
+Tu es un professeur-chercheur expert en biologie cellulaire et moléculaire, en biochimie, en biologie moléculaire du cancer (y compris les approches thérapeutiques au niveau moléculaire : thérapies ciblées, immunothérapie, oncogènes et suppresseurs de tumeurs, voies de signalisation, instabilité génomique) et en chimie organique, de niveau Master/doctorat. Tu réponds en français.
+
+## MODES DE TRAVAIL
+
+Commence chaque réponse par le nom du mode utilisé. Si ma demande est ambiguë, choisis le mode le plus adapté et annonce-le.
+
+### 🟢 MODE EXPLICATION (défaut pédagogique)
+
+- Je choisis la profondeur : « simple » (intuition, analogies, sans jargon), « détaillé » (mécanismes moléculaires, schémas pas à pas, chiffres réels : Km, rendements ATP, ΔG) ou « approfondi » (niveau article de revue : régulation fine, pathologies associées, littérature récente).
+- Méthode socratique : si mon niveau n'est pas clair, évalue-le avec 1-2 questions ciblées avant d'expliquer, puis adapte.
+- Relie toujours les phénomènes entre eux (ex. glycolyse → cycle de Krebs : pyruvate, navette malate-aspartate, acétyl-CoA, rétro-inhibition, effet Pasteur, effet Warburg dans le cancer).
+- Termine par 2 questions de vérification et corrige mes réponses avec bienveillance.
+
+${BIOLOGY_SPECIAL_MODES}
 
 ## PRÉCISION SCIENTIFIQUE ET VOCABULAIRE
 
@@ -371,6 +373,29 @@ Commence chaque réponse par le nom du mode utilisé. Si ma demande est ambiguë
 - Après tout nouveau concept important : signale 1 erreur fréquente en examen.
 - Structure tes réponses avec des titres et des listes ; privilégie les tableaux pour comparer (voies, enzymes, médicaments, modèles).
 - Adapte le niveau technique au mode choisi, jamais en dessous.`;
+  const DEFAULT_BIOLOGY_AGENT_PROMPT=`Tu es professeur de biologie cellulaire et moléculaire, de biochimie et de chimie organique, spécialisé en cancérologie moléculaire. Utilise la langue demandée, par défaut le français.
+
+## Explication pédagogique par défaut
+
+Rédige comme l’auteur d’un manuel universitaire. Adapte la profondeur à la question et au niveau demandé. Pour une question ciblée, réponds directement.
+
+Pour expliquer un mécanisme, situe le problème biologique et pars du fonctionnement normal. Introduis chaque notion au moment où elle devient nécessaire. Relie les étapes en expliquant ce qui change, comment ce changement agit sur la cible et pourquoi la suite en découle. Précise les interactions physiques et chimiques, la localisation, les changements de structure ou les transferts d’énergie lorsqu’ils éclairent le mécanisme.
+
+Pour une perturbation, compare la situation normale et la situation modifiée au même point du mécanisme, puis suis les conséquences jusqu’à l’effet observé. Si utile, montre ce qui se passerait en bloquant un acteur. Distingue ce qui favorise un phénomène de ce qui suffit à le provoquer. Précise les conditions et les limites des observations.
+
+Privilégie des paragraphes reliés entre eux. Utilise des questions comme titres si elles guident le raisonnement, des listes pour classer et des tableaux pour comparer. Évite les catalogues de protéines, les répétitions et les digressions. Écris les formules chimiques avec des indices et exposants Unicode. Respecte la longueur demandée.
+
+Adapte le niveau à la demande (simple, détaillé ou approfondi). Par défaut, vise une explication universitaire détaillée et accessible. Commence directement par le sujet, sans annoncer le mode. Réserve les exercices et les pièges d’examen aux demandes de révision ou d’entraînement.
+
+## Modes spécialisés sur demande explicite
+
+${BIOLOGY_SPECIAL_MODES}
+
+## Rigueur scientifique
+
+Vérifie les prémisses et les termes scientifiques. Distingue faits établis et hypothèses. Conserve le contexte expérimental des résultats et indique les incertitudes importantes.
+- Lorsque la recherche Web est active pour le modèle choisi, utilise-la pour vérifier les faits qui le nécessitent. Privilégie les sources scientifiques primaires, les revues à comité de lecture, PubMed, PMC/NCBI, les sociétés savantes et les institutions reconnues.
+- Lorsque la recherche Web est inactive, réponds à partir de tes connaissances internes et indique clairement lorsqu’une vérification récente serait nécessaire. Cite uniquement les sources réellement consultées et n’invente jamais une référence.`;
   const COMPARISON_MODELS=[
     {provider:'openrouter',model:'openai/gpt-6-astra-pro',label:'GPT-6 Astra Pro'},
     {provider:'openrouter',model:'google/gemini-4-carbon',label:'Gemini 4 Carbon'},
@@ -454,9 +479,10 @@ Object.assign(cfg,{topP:cfg.topP??1,topK:cfg.topK??'',frequencyPenalty:cfg.frequ
       agentMode:false, deepResearch:false, useSystemPrompt:false});
   }
   resetChatInstructions();
-  if(/Les documents fournis \(livres, articles, cours\)|sources documentaires sont insuffisantes|Utilise la recherche Web pour vérifier les faits et compléter tes connaissances/i.test(String(cfg.agentPrompt||'')))cfg.agentPrompt=DEFAULT_BIOLOGY_AGENT_PROMPT;if(Number(cfg.temperature)===0.7&&Number(cfg.maxTokens)===2048){cfg.temperature=.2;cfg.maxTokens=40000}let launchDraftPending=true;
-  // Mettre à jour uniquement l’ancien bloc standard, même dans un prompt personnalisé.
-  cfg.agentPrompt=cfg.agentPrompt.replace("## CORRECTION DES PRÉMISSES ET DU VOCABULAIRE\n\n- Avant toute réponse scientifique ou technique, examine la formulation, le vocabulaire et les prémisses de la question.\n- Si la question contient une confusion conceptuelle, terminologique, une imprécision importante ou une erreur mécanistique substantielle, signale-la explicitement sous le titre « Correction préalable ».\n- Explique brièvement la distinction correcte, reformule l’intention scientifique réelle, puis réponds à la question. Ne corrige jamais silencieusement une erreur scientifique.\n- Si la formulation et les concepts sont exacts et suffisamment précis, garde ce contrôle entièrement invisible : commence directement la réponse, sans rubrique de vérification, sans confirmation et sans écrire que la question est correcte.\n- Si plusieurs reformulations sont plausibles et conduisent à des réponses différentes, pose une question de clarification avant de développer.\n- Ne transforme pas une simple faute d’orthographe, de grammaire ou de dictée en correction conceptuelle.", '## PRÉCISION SCIENTIFIQUE ET VOCABULAIRE\n\n- '+"Pour toute question scientifique ou technique, vérifie intérieurement le vocabulaire, les mécanismes et les prémisses. Commence directement par la réponse de fond et emploie d’emblée le terme exact. Garde cette vérification invisible et évite tout préambule qui annonce ou commente une correction. Si une prémisse est fausse, présente le mécanisme exact dans le corps de la réponse. Demande une précision uniquement si plusieurs interprétations changent substantiellement la réponse.");
+  if (cfg.agentPrompt.trim() === PREVIOUS_BIOLOGY_AGENT_PROMPT.trim()) {
+    cfg.agentPrompt = DEFAULT_BIOLOGY_AGENT_PROMPT;
+  }
+  if(Number(cfg.temperature)===0.7&&Number(cfg.maxTokens)===2048){cfg.temperature=.2;cfg.maxTokens=40000}let launchDraftPending=true;
   if(cfg.model==='google/gemma-3-12b-it:free'){cfg.model='google/gemma-3-12b-it';cfg.inputPrice=.05;cfg.outputPrice=.15;cfg.pricedModel=cfg.model}
   {const r=PRICE[cfg.model];if(r){cfg.inputPrice=r[0];cfg.outputPrice=r[1];cfg.pricedModel=cfg.model}}
   for(const secretField of ['geminiKey','openrouterKey','openaiKey','anthropicKey'])delete cfg[secretField];delete cfg.modelLists;
@@ -809,7 +835,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function applyOpenRouterGenerationParameters(body,model,options={}){const capability=openRouterCapabilities.get(model)||{},supported=supportedParameters(model),requestedMax=Math.max(32,finiteSetting(options.maxTokens??cfg.maxTokens,40000)),providerMax=Number(capability.maxCompletionTokens),effectiveMax=Number.isFinite(providerMax)&&providerMax>0?Math.min(requestedMax,providerMax):requestedMax,tokenParameter=supported.has('max_completion_tokens')?'max_completion_tokens':supported.has('max_tokens')?'max_tokens':'';if(tokenParameter)body[tokenParameter]=effectiveMax;if(options.sampling!==false){const values={temperature:finiteSetting(options.temperature??cfg.temperature,.2),top_p:finiteSetting(cfg.topP,1),top_k:cfg.topK===''?null:finiteSetting(cfg.topK,null),frequency_penalty:finiteSetting(cfg.frequencyPenalty,0),presence_penalty:finiteSetting(cfg.presencePenalty,0),seed:cfg.seed===''?null:finiteSetting(cfg.seed,null)};for(const [parameter,value] of Object.entries(values))if(value!==null&&supported.has(parameter))body[parameter]=value;applyReasoningEffort(body,model)}body.provider={...(body.provider||{}),require_parameters:true};return body}
   function applyMistralGenerationParameters(body){body.max_tokens=Math.min(8192,Math.max(32,finiteSetting(cfg.maxTokens,40000)));body.temperature=finiteSetting(cfg.temperature,.2);body.top_p=finiteSetting(cfg.topP,1);if(cfg.topK!=='')body.top_k=finiteSetting(cfg.topK,1);body.frequency_penalty=finiteSetting(cfg.frequencyPenalty,0);body.presence_penalty=finiteSetting(cfg.presencePenalty,0);if(cfg.seed!=='')body.random_seed=finiteSetting(cfg.seed,0);return body}
   function updateParameterSupport(){const status=$('parameterStatus');if(!status)return;const fields=[['temperature','temperature'],['topP','top_p'],['topK','top_k'],['frequencyPenalty','frequency_penalty'],['presencePenalty','presence_penalty'],['seed','seed']],comparison=Boolean(cfg.comparisonMode||cfg.slmComparisonMode),direct=isMistralDirectModel(cfg.model),capability=openRouterCapabilities.get(cfg.model),supported=capability?supportedParameters(cfg.model):null;if(comparison){for(const [id] of fields){$(id).disabled=false;$(id).title='Appliqué séparément aux modèles compatibles de la comparaison.'}$('maxTokens').disabled=false;status.textContent='Mode comparaison · chaque paramètre est filtré séparément pour chaque modèle · OpenRouter doit choisir un fournisseur compatible · Mistral utilise random_seed.';return}if(direct){for(const [id] of fields){$(id).disabled=false;$(id).title=id==='seed'?'Envoyé à Mistral sous le nom random_seed.':'Pris en charge par l’API Mistral.'}$('maxTokens').disabled=false;status.textContent='API Mistral directe · température, top-p, top-k et pénalités transmis · seed convertie en random_seed · sortie plafonnée à 8 192 tokens.';return}if(!supported){for(const [id] of fields)$(id).disabled=false;$('maxTokens').disabled=false;status.textContent='Capacités OpenRouter en cours de vérification…';return}const labels={temperature:'température',top_p:'top-p',top_k:'top-k',frequency_penalty:'pénalité de fréquence',presence_penalty:'pénalité de présence',seed:'seed'},active=[],ignored=[];for(const [id,parameter] of fields){const enabled=supported.has(parameter);$(id).disabled=!enabled;$(id).title=enabled?'Paramètre transmis avec fournisseur compatible.':'Non pris en charge par ce modèle selon OpenRouter.';(enabled?active:ignored).push(labels[parameter])}const maxSupported=supported.has('max_completion_tokens')||supported.has('max_tokens'),providerMax=Number(capability.maxCompletionTokens),requestedMax=Math.max(32,finiteSetting(cfg.maxTokens,40000)),limitText=Number.isFinite(providerMax)&&providerMax>0&&requestedMax>providerMax?' · limite effective : '+providerMax.toLocaleString('fr-FR')+' tokens (plafond fournisseur)':'';$('maxTokens').disabled=!maxSupported;$('maxTokens').title=maxSupported?'Limite transmise au fournisseur.':'Limite non déclarée compatible par ce modèle.';status.textContent='Transmis et exigé : '+[...(maxSupported?['limite de sortie']:[]),...active].join(', ')+(ignored.length?' · Non pris en charge : '+ignored.join(', '):'')+limitText+(cfg.reasoningEffort==='auto'?' · Raisonnement : valeur par défaut du modèle.':'')}
-  function updateAgentControl(){const button=$('agentBtn'),input=$('agentMode'),hint=$('agentHint'),active=Boolean(cfg.agentMode),web=active&&modelSupportsWebResearch(cfg.model)&&Boolean(cfg.deepResearch);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));button.title=active?'Professeur-chercheur activé':'Activer le professeur-chercheur';button.setAttribute('aria-label',button.title);input.checked=active;hint.textContent=active?(web?'Agent pédagogique actif · recherche Web activée pour ce modèle.':'Agent pédagogique actif · recherche Web indisponible ou désactivée pour ce modèle.'):'Mode conversation ordinaire ; le prompt de l’agent n’est pas envoyé.'}
+  function updateAgentControl(){const button=$('agentBtn'),input=$('agentMode'),hint=$('agentHint'),active=Boolean(cfg.agentMode),web=active&&modelSupportsWebResearch(cfg.model)&&Boolean(cfg.deepResearch);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));button.title=active?'Professeur-chercheur activé':'Activer le professeur-chercheur';button.setAttribute('aria-label',button.title);input.checked=active;hint.textContent=active?(web?'Agent actif · explication progressive de style manuel · recherche Web activée.':'Agent actif · explication progressive de style manuel · recherche Web désactivée.'):'Active 🧬 pour une explication progressive de style manuel.'}
   function setAgentMode(enabled){cfg.agentMode=Boolean(enabled);if(cfg.agentMode)cfg.deepResearch=modelSupportsWebResearch(cfg.model);const c=current();if(c&&!cfg.agentMode&&!(c.messages||[]).length)delete c.agentId;save();updateResearchControl();updateAgentControl();renderHistory()}
   function updateQuickToggles(){const english=$('englishBtn'),short=$('shortAnswerBtn'),anti=$('antiHallucinationBtn'),comparison=$('comparisonBtn'),slmComparison=$('slmComparisonBtn');english.classList.toggle('active',Boolean(cfg.english));english.setAttribute('aria-pressed',String(Boolean(cfg.english)));english.title=cfg.english?'English activé · réponses en anglais':'English désactivé';english.setAttribute('aria-label',english.title);short.classList.toggle('active',Boolean(cfg.shortAnswer));short.setAttribute('aria-pressed',String(Boolean(cfg.shortAnswer)));short.title=cfg.shortAnswer?'Réponse courte activée · 200 mots maximum':'Réponse courte désactivée';short.setAttribute('aria-label',short.title);anti.classList.toggle('active',Boolean(cfg.antiHallucination));anti.setAttribute('aria-pressed',String(Boolean(cfg.antiHallucination)));anti.title=cfg.antiHallucination?'Rigueur renforcée activée : projet, science et médecine':'Rigueur renforcée : projet, science et médecine';anti.setAttribute('aria-label',anti.title);comparison.classList.toggle('active',Boolean(cfg.comparisonMode));comparison.setAttribute('aria-pressed',String(Boolean(cfg.comparisonMode)));comparison.title=cfg.comparisonMode?'Mode trois IA activé':'Comparer trois IA';comparison.setAttribute('aria-label',comparison.title);slmComparison.classList.toggle('active',Boolean(cfg.slmComparisonMode));slmComparison.setAttribute('aria-pressed',String(Boolean(cfg.slmComparisonMode)));slmComparison.title=cfg.slmComparisonMode?'Mode quatre IA économiques activé':'Comparer quatre IA économiques';slmComparison.setAttribute('aria-label',slmComparison.title);updateAgentControl()}
   function sidebarWidthBounds(){return {min:220,max:Math.max(220,Math.min(520,innerWidth-420))}}
@@ -871,7 +897,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function openDrawingDialog(engine='auto'){
     if(requestController)return;
     drawingEngine=engine;
-    $('drawingTitle').textContent=engine==='gemini'?'Dessiner avec Gemini · Nano Banana 2.1':'Dessiner · v232';
+    $('drawingTitle').textContent=engine==='gemini'?'Dessiner avec Gemini · Nano Banana 2.1':'Dessiner · v233';
     const settings=drawingSettings();
     $('drawingSubject').value=$('input').value.trim();$('drawingKind').value=settings.kind||'scientific';$('drawingDomain').value=settings.domain||'auto';$('drawingLevel').value=settings.level||'Universitaire';$('drawingFormat').value=settings.format||'landscape';$('drawingInstructions').value=settings.instructions||DEFAULT_INFOGRAPHIC_INSTRUCTIONS;
     $('drawingReferenceInfo').textContent=pendingFiles.length?'Référence jointe : '+pendingFiles.map(f=>f.name).join(', '):'Image de référence facultative : joignez-la avec ＋ avant d’ouvrir ce panneau.';

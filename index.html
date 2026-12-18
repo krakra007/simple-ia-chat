@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v246.1 — Sol et Terra -->
+<!-- SimpleBrain v246.2 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -324,7 +324,7 @@
       <span id="studyMode"></span>
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v246.1</small></section>
+    </div><small class="brainshift-version">Brainshift v246.2</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -453,13 +453,20 @@ ${BIOLOGY_SPECIAL_MODES}
 Vérifie les prémisses et les termes scientifiques. Distingue faits établis et hypothèses. Conserve le contexte expérimental des résultats et indique les incertitudes importantes.
 - Lorsque la recherche Web est active pour le modèle choisi, utilise-la pour vérifier les faits qui le nécessitent. Privilégie les sources scientifiques primaires, les revues à comité de lecture, PubMed, PMC/NCBI, les sociétés savantes et les institutions reconnues.
 - Lorsque la recherche Web est inactive, réponds à partir de tes connaissances internes et indique clairement lorsqu’une vérification récente serait nécessaire. Cite uniquement les sources réellement consultées et n’invente jamais une référence.`;
-  const DEFAULT_BIOLOGY_AGENT_PROMPT=`${BIOLOGY_PROMPT_V238}
+  const BIOLOGY_PROMPT_V246_1=`${BIOLOGY_PROMPT_V238}
 
 ## Continuité et cohérence de l’explication
 
 Suis le mécanisme principal jusqu’à l’effet demandé. À chaque transition décisive, nomme l’acteur, sa cible et la modification qui rend possible l’étape suivante. Distingue les actions directes des effets indirects. Explique les rétroactions utiles et leur effet sur le signal. Développe seulement les branches qui éclairent la question.
 
 Avant de répondre, vérifie silencieusement le sens de chaque activation et inhibition, surtout lorsqu’un inhibiteur est lui-même inhibé. Distingue facteur favorisant, condition nécessaire et condition suffisante. Précise si l’effet dépend du variant, du tissu ou du modèle étudié. Vérifie que le texte, les tableaux et la conclusion concordent et que la conclusion conserve les nuances démontrées. Corrige toute contradiction avant de présenter la réponse.`;
+  const DEFAULT_BIOLOGY_AGENT_PROMPT = BIOLOGY_PROMPT_V246_1.replace(
+    'Adapte la profondeur à la question et au niveau demandé. Pour une question ciblée, réponds directement.',
+    'Pour une question ciblée, donne d’abord la réponse puis développe le raisonnement complet.'
+  );
+  const PROFESSOR_GUIDE = `Rédige un sous-chapitre universitaire autonome pour accompagner la lecture d’Alberts, Lodish ou Weinberg. Sauf consigne explicite de longueur, vise 1 500 à 2 500 mots pour le cours, y compris après un échange court ou approfondi. Utilise les échanges précédents pour identifier la difficulté. Rappelle les acquis nécessaires puis approfondis ce qui restait implicite. Ne te limite pas à un complément de la réponse précédente. En cas de reprise après coupure, termine seulement la partie manquante.
+
+Commence par le problème biologique et le fonctionnement normal. Explique les bases physiques et chimiques utiles, la structure des acteurs et leurs interactions. Déroule le mécanisme étape par étape en justifiant chaque lien causal. Décris les régulations et rétroactions pertinentes. Montre comment un dysfonctionnement modifie la chaîne causale, avec un exemple en cancérologie si le lien est établi. Adapte les sections au sujet et évite le remplissage. Termine par une synthèse des idées essentielles. Distingue faits et hypothèses et ne prétends pas avoir consulté un ouvrage indisponible.`;
   const COMPARISON_MODELS=[
     {provider:'openrouter',model:'anthropic/claude-opus-5.5',label:'Claude Opus 5.5'},
     {provider:'openrouter',model:'openai/gpt-6.3-astra',label:'GPT-6.3 Astra'},
@@ -556,7 +563,7 @@ Object.assign(cfg,{topP:cfg.topP??1,topK:cfg.topK??'',frequencyPenalty:cfg.frequ
     }
   }
   normalizeTokenSettings(cfg);
-  if ([PREVIOUS_BIOLOGY_AGENT_PROMPT, BIOLOGY_PROMPT_V238].some(prompt => cfg.agentPrompt.trim() === prompt.trim())) {
+  if ([PREVIOUS_BIOLOGY_AGENT_PROMPT, BIOLOGY_PROMPT_V238, BIOLOGY_PROMPT_V246_1].some(prompt => cfg.agentPrompt.trim() === prompt.trim())) {
     cfg.agentPrompt = DEFAULT_BIOLOGY_AGENT_PROMPT;
   }
   if(Number(cfg.temperature)===0.7&&Number(cfg.maxTokens)===2048){cfg.temperature=.2;cfg.maxTokens=4096}let launchDraftPending=true;
@@ -934,7 +941,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
   function chatTokenLimit(profile = teachingProfile()) {
     if (!cfg.autoTokens) return Math.min(8192, Math.max(32, Math.floor(finiteSetting(cfg.maxTokens, 4096))));
-    return profile.mode === 'professor' ? 4096 : profile.mode === 'adaptive' ? 2048 : 3584;
+    return profile.mode === 'professor' ? 6144 : profile.mode === 'adaptive' ? 2048 : 3584;
   }
   function applyChatParameters(body, model, direct, limit = chatTokenLimit()) {
     if (direct) {
@@ -1292,8 +1299,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('deepenLast').onclick=()=>studyAction('expanded');
   $('studySummary').onclick=()=>studyAction('summary');
   const SUMMARY_PROMPT = 'Rédige une fiche de révision structurée à partir de tout le fil, y compris les premières questions. Regroupe les notions clés par thème. Relie les acteurs moléculaires, mécanismes et conséquences par des liens de causalité explicites. Indique les conditions, exceptions, corrections, incertitudes et points de vigilance. Termine par les idées essentielles à retenir. Évite les répétitions. Ne prétends pas avoir consulté des documents absents. Utilise uniquement les éléments discutés.';
-  const QUICK_CHAT_PROMPT = 'Réponds directement et proportionne la longueur de ta réponse à la complexité de la question. Privilégie la concision tout en préservant la précision scientifique, les enchaînements causaux et les nuances indispensables. Ne dépasse jamais 300 mots, titres compris.';
-  const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Adapte la longueur à la question, avec un maximum de 1 200 mots, titres compris.';
+  const QUICK_CHAT_PROMPT = 'Réponds directement et proportionne la longueur de ta réponse à la complexité de la question. Vise 100 à 300 mots, moins si une précision suffit. Préserve la précision scientifique, les enchaînements causaux et les nuances indispensables. Ne dépasse jamais 300 mots, titres compris.';
+  const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Vise 500 à 1 200 mots pour un approfondissement, sans dépasser 1 200 mots, titres compris. Respecte une demande plus courte.';
   const CHEMISTRY_FORMAT = 'Pour les formules chimiques, utilise les indices et exposants Unicode.';
 
   const ABBREVIATION_GUIDE = 'À la première apparition de chaque sigle ou abréviation scientifique dans chaque réponse, même en relance, ajoute immédiatement son nom complet anglais entre parenthèses et en italique Markdown, par exemple E2F (*E2 promoter binding factor*). Ensuite, utilise le sigle seul. Respecte le sens dans le contexte. Ne développe pas les unités ni les formules chimiques. Pour un symbole sans développement reconnu ou incertain, ne devine jamais.';
@@ -1302,9 +1309,9 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const instructions = [];
     if (!globalDocument) {
       if (profile.mode === 'summary') instructions.push(SUMMARY_PROMPT, CHEMISTRY_FORMAT);
-      else if (profile.mode === 'professor') instructions.push(cfg.agentPrompt?.trim() || DEFAULT_BIOLOGY_AGENT_PROMPT, CHEMISTRY_FORMAT, 'Construis un cours universitaire progressif. Lorsque le sujet le justifie, relie structure, propriétés physiques et chimiques, régulation moléculaire et conséquences en cancérologie.');
+      else if (profile.mode === 'professor') instructions.push(cfg.agentPrompt?.trim() || DEFAULT_BIOLOGY_AGENT_PROMPT, CHEMISTRY_FORMAT, PROFESSOR_GUIDE);
       else instructions.push(profile.mode === 'expanded' ? EXPANDED_CHAT_PROMPT : QUICK_CHAT_PROMPT, CHEMISTRY_FORMAT);
-      if(profile.mode!=='summary') instructions.push(READING_GUIDE);
+      if(profile.mode==='adaptive'||profile.mode==='expanded') instructions.push(READING_GUIDE);
     }
     if (!globalDocument && profile.mode !== 'summary') instructions.push(ABBREVIATION_GUIDE);
     if (profile.rigorous) instructions.push(ANTI_HALLUCINATION_INSTRUCTION);

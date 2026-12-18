@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v245.2 — GPT-6.3 Astra -->
+<!-- SimpleBrain v246 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -244,6 +244,10 @@
   .composer-external-tools{flex-wrap:wrap;min-width:0}
 </style><style>
   .composer-below { container-type:inline-size; flex-wrap:wrap }
+  .study-tools {display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font:12px system-ui;color:#bbb}
+  .study-tools button {border:1px solid #536762;border-radius:12px;background:#23322f;color:#b5eee0;cursor:pointer;font:inherit;padding:5px 10px;min-height:32px}
+  .study-tools button:hover {background:#324a45}
+  .study-tools button:disabled {opacity:.55;cursor:default}
   .brainshift-version {
     display:block; width:100%; margin:5px 0 0; text-align:center;
     font:italic 400 12px/1.35 system-ui,sans-serif; color:#aaa;
@@ -316,7 +320,11 @@
     </section>
     <div class="chat-workspace" id="chatWorkspace"><div class="conversation-surface">
     <section class="messages" id="messages"></section>
-    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button class="prompt-library-button" id="chapterBtn" type="button" title="Créer un chapitre illustré" aria-label="Créer un chapitre illustré"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6q3 0 3 3 0-3 3-3h6v15h-6q-3 0-3 2 0-2-3-2H3z M12 8v14 M6 10h3 M6 14h3 M15 10h3 M15 14h3"/></svg><span class="tool-label">Chapitre</span></button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false"><span aria-hidden="true">📚</span><span class="tool-label">Prompts</span></button><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6 M9 15l1-4 9-9 3 3-9 9z M17 4l3 3"/></svg><span class="tool-label">Notes</span></button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l4 4v16H5z M14 2v5h5 M9 11h6 M9 15h6 M9 18h4"/></svg><span class="tool-label">Document<span class="long-label"> complet</span></span></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div id="comparisonLineup" aria-live="polite" hidden></div><small class="brainshift-version">Brainshift v245.2</small></section>
+    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button class="prompt-library-button" id="chapterBtn" type="button" title="Créer un chapitre illustré" aria-label="Créer un chapitre illustré"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6q3 0 3 3 0-3 3-3h6v15h-6q-3 0-3 2 0-2-3-2H3z M12 8v14 M6 10h3 M6 14h3 M15 10h3 M15 14h3"/></svg><span class="tool-label">Chapitre</span></button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false"><span aria-hidden="true">📚</span><span class="tool-label">Prompts</span></button><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6 M9 15l1-4 9-9 3 3-9 9z M17 4l3 3"/></svg><span class="tool-label">Notes</span></button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l4 4v16H5z M14 2v5h5 M9 11h6 M9 15h6 M9 18h4"/></svg><span class="tool-label">Document<span class="long-label"> complet</span></span></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div id="comparisonLineup" aria-live="polite" hidden></div><div class="study-tools">
+      <span id="studyMode"></span>
+      <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
+      <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
+    </div><small class="brainshift-version">Brainshift v246</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -363,7 +371,7 @@
   <article id="chapterBody" hidden></article>
 </dialog>
 <script>
-  const DEFAULT_CHAT_PROVIDER='openrouter',MISTRAL_DIRECT_PREFIX='mistral-direct/',MISTRAL_DIRECT_MODEL=MISTRAL_DIRECT_PREFIX+'mistral-small-2603',DEFAULT_CHAT_MODEL='openai/gpt-6.3-astra',REASONING_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
+  const DEFAULT_CHAT_PROVIDER='openrouter',MISTRAL_DIRECT_PREFIX='mistral-direct/',MISTRAL_DIRECT_MODEL=MISTRAL_DIRECT_PREFIX+'mistral-small-2603',DEFAULT_CHAT_MODEL='openai/gpt-6.2-sol',STUDY_MODEL='openai/gpt-6.1-terra',REASONING_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
   const BIOLOGY_AGENT_ID='biology-professor-researcher';
   const BIOLOGY_SPECIAL_MODES=`### 🟡 MODE EXPLIC (questions « explique-moi exhaustivement X avec tous les termes »)
 
@@ -794,7 +802,7 @@ Sciences et médecine :
   function modelEntryFor(map,model){return map[model]||Object.entries(map).sort(([a],[b])=>b.length-a.length).find(([key])=>model.startsWith(key))?.[1]}
   function ratesFor(model,inputTokens=0){const tier=modelEntryFor(LONG_CONTEXT_PRICE,model);if(tier&&Number(inputTokens)>tier.above)return tier.rates;return modelEntryFor(PRICE,model)}
   function applyModelPrice(){const r=ratesFor(cfg.model);if(r){cfg.inputPrice=r[0];cfg.outputPrice=r[1];cfg.pricedModel=cfg.model}else if(isMistralDirectModel(cfg.model)){cfg.inputPrice=0;cfg.outputPrice=0;cfg.pricedModel=cfg.model}}
-  function resetDefaultChatModel(){cfg.model=DEFAULT_CHAT_MODEL;cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;applyModelPrice()}
+  function resetDefaultChatModel(){cfg.model=(cfg.agentMode||cfg.expandedAnswer)?STUDY_MODEL:DEFAULT_CHAT_MODEL;cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;applyModelPrice()}
   function normalizeConversationModel(model){let value=String(model||'').replace(/\s+·\s+recherche web\s*$/i,'').trim();if(!value||value==='GPT Image 2')return '';if(/^deepseek[ /]/i.test(value))return DEFAULT_CHAT_MODEL;if(DIRECT_MODEL_MIGRATIONS[value])value=DIRECT_MODEL_MIGRATIONS[value];if(value==='mistralai/mistral-small-2603')value=MISTRAL_DIRECT_MODEL;const list=modelList(),byId=list.find(item=>item.id===value);if(byId)return byId.id;const byLabel=list.find(item=>item.label===value||item.label.replace(/\s+·\s+API directe\s*$/i,'')===value);return byLabel?.id||''}
   function conversationModel(c){const remembered=normalizeConversationModel(c?.lastModel);if(remembered)return remembered;const messages=c?.messages||[];for(let i=messages.length-1;i>=0;i--){const message=messages[i];if(message.role!=='assistant'||message.pending||message.image||message.comparisonGroup)continue;const model=normalizeConversationModel(message.model);if(model)return model}return ''}
   function restoreConversationModel(c){const model=conversationModel(c)||DEFAULT_CHAT_MODEL;cfg.model=model;cfg.provider=isMistralDirectModel(model)?'mistral':DEFAULT_CHAT_PROVIDER;resetChatInstructions();applyModelPrice();if(c)c.lastModel=model}
@@ -859,7 +867,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function scheduleDailyCostReset(){clearTimeout(dailyCostResetTimer);const now=new Date(),nextMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);dailyCostResetTimer=setTimeout(()=>{updateDailyCost();scheduleDailyCostReset()},Math.max(1000,nextMidnight.getTime()-Date.now()+1000))}
   function refreshDailyCostClock(){updateDailyCost();scheduleDailyCostReset()}
   async function copyRich(i,button){const m=current().messages[i],formatted=clipboardText(m),html='<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.5;color:#111">'+markdown(formatted)+'</div>';try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([formatted],{type:'text/plain'})})])}else await navigator.clipboard.writeText(formatted);button.textContent='✓';setTimeout(()=>button.textContent='📄',1000)}catch{button.textContent='!';setTimeout(()=>button.textContent='📄',1000)}}
-  function renderMessages(){const box=$('messages'),c=current();updateDailyCost();if(!c||!c.messages.length){box.innerHTML='<div class="empty welcome"><div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 14v36"/><path d="M31 16c-8-7-20-2-20 10 0 2 .5 4 1.6 5.8-4 7 1.5 15 9.2 14.1 3.7 6.6 12.2 5.6 14.1 0"/><path d="M33 16c8-7 20-2 20 10 0 2-.5 4-1.6 5.8 4 7-1.5 15-9.2 14.1-3.7 6.6-12.2 5.6-14.1 0"/><path d="M16 26c5-2 8 1 9 5M15 37c5-2 9 1 10 5M48 26c-5-2-8 1-9 5M49 37c-5-2-9 1-10 5"/></svg></div><h1>SImpleBr<span class="accent">AI</span>n</h1></div>';return}const resumed=new Set(c.messages.map(m=>m.usage?.continuedFrom).filter(Boolean));box.innerHTML=c.messages.map((m,i)=>{if(m.pending){const partial=m.content||'';return `<div class="row assistant" data-message-index="${i}"><div><div class="thinking"><span class="thinking-brain" aria-hidden="true">🧠</span><span>${partial?'Réponse en cours…':'Réflexion en cours…'}</span></div>${partial?`<div class="bubble">${markdown(scientificText(partial))}</div>`:''}</div></div>`}const copy=`<button class="copy-msg" data-copy="${i}" title="Copier le texte">⧉</button>`,rich=`<button class="copy-msg" data-rich="${i}" title="Copier avec mise en forme pour Word">📄</button>`,redo=i===c.messages.length-1?`<button class="copy-msg" data-redo="${i}" title="Refaire cette réponse">↻</button>`:'',model=m.role==='assistant'?`<div class="model-tag">${esc(m.model||'Modèle IA')}</div>`:'',body=`${model}<div class="bubble">${m.role==='assistant'?markdown(scientificText(m.content)):esc(displayUserMessage(m.content))}</div>${m.usage?`<div class="usage">${usageText(m.usage)}</div>`:''}`,actions=m.role==='assistant'?`<div class="message-actions">${copy}${rich}${redo}</div>`:`<div class="message-actions">${copy}</div>`;return `<div class="row ${m.role}" data-message-index="${i}"><div>${body}${continuationControl(m,i,resumed)}${actions}</div></div>`}).join('');box.querySelectorAll('[data-continue]').forEach(button => {
+  function renderMessages(){updateStudyTools();const box=$('messages'),c=current();updateDailyCost();if(!c||!c.messages.length){box.innerHTML='<div class="empty welcome"><div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 14v36"/><path d="M31 16c-8-7-20-2-20 10 0 2 .5 4 1.6 5.8-4 7 1.5 15 9.2 14.1 3.7 6.6 12.2 5.6 14.1 0"/><path d="M33 16c8-7 20-2 20 10 0 2-.5 4-1.6 5.8 4 7-1.5 15-9.2 14.1-3.7 6.6-12.2 5.6-14.1 0"/><path d="M16 26c5-2 8 1 9 5M15 37c5-2 9 1 10 5M48 26c-5-2-8 1-9 5M49 37c-5-2-9 1-10 5"/></svg></div><h1>SImpleBr<span class="accent">AI</span>n</h1></div>';return}const resumed=new Set(c.messages.map(m=>m.usage?.continuedFrom).filter(Boolean));box.innerHTML=c.messages.map((m,i)=>{if(m.pending){const partial=m.content||'';return `<div class="row assistant" data-message-index="${i}"><div><div class="thinking"><span class="thinking-brain" aria-hidden="true">🧠</span><span>${partial?'Réponse en cours…':'Réflexion en cours…'}</span></div>${partial?`<div class="bubble">${markdown(scientificText(partial))}</div>`:''}</div></div>`}const copy=`<button class="copy-msg" data-copy="${i}" title="Copier le texte">⧉</button>`,rich=`<button class="copy-msg" data-rich="${i}" title="Copier avec mise en forme pour Word">📄</button>`,redo=i===c.messages.length-1?`<button class="copy-msg" data-redo="${i}" title="Refaire cette réponse">↻</button>`:'',model=m.role==='assistant'?`<div class="model-tag">${esc(m.model||'Modèle IA')}</div>`:'',body=`${model}<div class="bubble">${m.role==='assistant'?markdown(scientificText(m.content)):esc(displayUserMessage(m.content))}</div>${m.usage?`<div class="usage">${usageText(m.usage)}</div>`:''}`,actions=m.role==='assistant'?`<div class="message-actions">${copy}${rich}${redo}</div>`:`<div class="message-actions">${copy}</div>`;return `<div class="row ${m.role}" data-message-index="${i}"><div>${body}${continuationControl(m,i,resumed)}${actions}</div></div>`}).join('');box.querySelectorAll('[data-continue]').forEach(button => {
       button.onclick = () => continueResponse(Number(button.dataset.continue));
     });
     box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(clipboardText(c.messages[Number(b.dataset.copy)]));b.textContent='✓';setTimeout(()=>b.textContent='⧉',1000)});box.querySelectorAll('[data-rich]').forEach(b=>b.onclick=()=>copyRich(Number(b.dataset.rich),b));if(!c.messages.some(m=>m.pending)&&window.MathJax?.typesetPromise){MathJax.typesetClear?.([box]);MathJax.typesetPromise([box]).catch(()=>{})}box.scrollTop=box.scrollHeight}
@@ -926,7 +934,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
   function chatTokenLimit(profile = teachingProfile()) {
     if (!cfg.autoTokens) return Math.min(8192, Math.max(32, Math.floor(finiteSetting(cfg.maxTokens, 4096))));
-    return profile.mode === 'professor' ? 8192 : (profile.mode === 'expanded' || profile.web) ? 4096 : 2048;
+    return profile.mode === 'professor' ? 4096 : profile.mode === 'adaptive' ? 2048 : 3584;
   }
   function applyChatParameters(body, model, direct, limit = chatTokenLimit()) {
     if (direct) {
@@ -944,7 +952,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if (cfg.autoTokens) $('maxTokens').value = chatTokenLimit();
     const status=$('parameterStatus');if(!status)return;const fields=[['temperature','temperature'],['topP','top_p'],['topK','top_k'],['frequencyPenalty','frequency_penalty'],['presencePenalty','presence_penalty'],['seed','seed']],comparison=Boolean(cfg.comparisonMode||cfg.slmComparisonMode),direct=isMistralDirectModel(cfg.model),capability=openRouterCapabilities.get(cfg.model),supported=capability?supportedParameters(cfg.model):null;if(comparison){for(const [id] of fields){$(id).disabled=false;$(id).title='Appliqué séparément aux modèles compatibles de la comparaison.'}$('maxTokens').disabled=false;status.textContent='Mode comparaison · chaque paramètre est filtré séparément pour chaque modèle · OpenRouter doit choisir un fournisseur compatible · Mistral utilise random_seed.';return}if(direct){for(const [id] of fields){$(id).disabled=false;$(id).title=id==='seed'?'Envoyé à Mistral sous le nom random_seed.':'Pris en charge par l’API Mistral.'}$('maxTokens').disabled=false;status.textContent='API Mistral directe · température, top-p, top-k et pénalités transmis · seed convertie en random_seed · sortie plafonnée à 8 192 tokens.';return}if(!supported){for(const [id] of fields)$(id).disabled=false;$('maxTokens').disabled=false;status.textContent='Capacités OpenRouter en cours de vérification…';return}const labels={temperature:'température',top_p:'top-p',top_k:'top-k',frequency_penalty:'pénalité de fréquence',presence_penalty:'pénalité de présence',seed:'seed'},active=[],ignored=[];for(const [id,parameter] of fields){const enabled=supported.has(parameter);$(id).disabled=!enabled;$(id).title=enabled?'Paramètre transmis avec fournisseur compatible.':'Non pris en charge par ce modèle selon OpenRouter.';(enabled?active:ignored).push(labels[parameter])}const maxSupported=supported.has('max_completion_tokens')||supported.has('max_tokens'),providerMax=Number(capability.maxCompletionTokens),requestedMax=chatTokenLimit(),limitText=Number.isFinite(providerMax)&&providerMax>0&&requestedMax>providerMax?' · limite effective : '+providerMax.toLocaleString('fr-FR')+' tokens (plafond fournisseur)':'';$('maxTokens').disabled=!maxSupported;$('maxTokens').title=maxSupported?'Limite transmise au fournisseur.':'Limite non déclarée compatible par ce modèle.';status.textContent='Transmis et exigé : '+[...(maxSupported?['limite de sortie']:[]),...active].join(', ')+(ignored.length?' · Non pris en charge : '+ignored.join(', '):'')+limitText+(cfg.reasoningEffort==='auto'?' · Raisonnement : valeur par défaut du modèle.':'')}
   function updateAgentControl(){const button=$('agentBtn'),input=$('agentMode'),hint=$('agentHint'),active=Boolean(cfg.agentMode),web=active&&modelSupportsWebResearch(cfg.model)&&Boolean(cfg.deepResearch);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));button.title=active?'Professeur-chercheur activé':'Activer le professeur-chercheur';button.setAttribute('aria-label',button.title);input.checked=active;hint.textContent=active?(web?'Agent actif · explication progressive de style manuel · recherche Web activée.':'Agent actif · explication progressive de style manuel · recherche Web désactivée.'):'Active 🧬 pour une explication progressive de style manuel.'}
-  function setAgentMode(enabled){cfg.agentMode=Boolean(enabled);if(enabled)cfg.expandedAnswer=false;const c=current();if(c&&!cfg.agentMode&&!(c.messages||[]).length)delete c.agentId;save();updateResearchControl();updateQuickToggles();renderHistory()}
+  function setAgentMode(enabled){cfg.agentMode=Boolean(enabled);if(enabled)cfg.expandedAnswer=false;resetDefaultChatModel();fillModels();setFields();const c=current();if(c&&!cfg.agentMode&&!(c.messages||[]).length)delete c.agentId;save();updateResearchControl();updateQuickToggles();renderHistory()}
   function comparisonNames(models){
     return models.map(entry=>entry.label).join(' · ');
   }
@@ -954,7 +962,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     button.title=caption+' — '+comparisonNames(models);
     button.setAttribute('aria-label',button.title);
   }
-  function updateQuickToggles(){const english=$('englishBtn'),expand=$('expandAnswerBtn'),anti=$('antiHallucinationBtn'),comparison=$('comparisonBtn'),slmComparison=$('slmComparisonBtn');english.classList.toggle('active',Boolean(cfg.english));english.setAttribute('aria-pressed',String(Boolean(cfg.english)));english.title=cfg.english?'English activé · réponses en anglais':'English désactivé';english.setAttribute('aria-label',english.title);expand.classList.toggle('active',cfg.expandedAnswer);
+  function updateQuickToggles(){updateStudyTools();const english=$('englishBtn'),expand=$('expandAnswerBtn'),anti=$('antiHallucinationBtn'),comparison=$('comparisonBtn'),slmComparison=$('slmComparisonBtn');english.classList.toggle('active',Boolean(cfg.english));english.setAttribute('aria-pressed',String(Boolean(cfg.english)));english.title=cfg.english?'English activé · réponses en anglais':'English désactivé';english.setAttribute('aria-label',english.title);expand.classList.toggle('active',cfg.expandedAnswer);
     expand.setAttribute('aria-pressed',String(cfg.expandedAnswer));
     expand.title=cfg.expandedAnswer?'Approfondir activé · 1 200 mots maximum':'Approfondir · 1 200 mots maximum';
     expand.setAttribute('aria-label',expand.title);
@@ -1265,6 +1273,25 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       render();
     }
   }
+  const STUDY_TASKS = {
+    expanded: 'Approfondis la dernière réponse en détaillant les mécanismes et leurs liens de causalité, sans reprendre les généralités déjà expliquées.',
+    summary: 'Prépare une fiche de révision de toute cette conversation depuis ma première question.'
+  };
+  function updateStudyTools(){
+    const available=current()?.messages?.some(m=>m.role==='assistant'&&!m.pending&&!m.failed&&!m.image&&!m.chapterData&&m.content);
+    $('studyMode').textContent=cfg.comparisonMode||cfg.slmComparisonMode?'Comparaison':cfg.agentMode?'Professeur':cfg.expandedAnswer?'Approfondi':'Adaptatif';
+    for(const id of ['deepenLast','studySummary']){
+      $(id).hidden=!available;
+      $(id).disabled=Boolean(requestController);
+    }
+  }
+  function studyAction(mode){
+    if(requestController||$(mode==='summary'?'studySummary':'deepenLast').hidden)return;
+    return ask(false,STUDY_TASKS[mode],null,null,mode);
+  }
+  $('deepenLast').onclick=()=>studyAction('expanded');
+  $('studySummary').onclick=()=>studyAction('summary');
+  const SUMMARY_PROMPT = 'Rédige une fiche de révision structurée à partir de tout le fil, y compris les premières questions. Regroupe les notions clés par thème. Relie les acteurs moléculaires, mécanismes et conséquences par des liens de causalité explicites. Indique les conditions, exceptions, corrections, incertitudes et points de vigilance. Termine par les idées essentielles à retenir. Évite les répétitions. Ne prétends pas avoir consulté des documents absents. Utilise uniquement les éléments discutés.';
   const QUICK_CHAT_PROMPT = 'Réponds directement et proportionne la longueur de ta réponse à la complexité de la question. Privilégie la concision tout en préservant la précision scientifique, les enchaînements causaux et les nuances indispensables. Ne dépasse jamais 300 mots, titres compris.';
   const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Adapte la longueur à la question, avec un maximum de 1 200 mots, titres compris.';
   const CHEMISTRY_FORMAT = 'Pour les formules chimiques, utilise les indices et exposants Unicode.';
@@ -1273,9 +1300,10 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function chatMessagesWithOptions(history, globalDocument = false, profile = teachingProfile()) {
     const instructions = [];
     if (!globalDocument) {
-      if (profile.mode === 'professor') instructions.push(cfg.agentPrompt?.trim() || DEFAULT_BIOLOGY_AGENT_PROMPT);
+      if (profile.mode === 'summary') instructions.push(SUMMARY_PROMPT, CHEMISTRY_FORMAT);
+      else if (profile.mode === 'professor') instructions.push(cfg.agentPrompt?.trim() || DEFAULT_BIOLOGY_AGENT_PROMPT, CHEMISTRY_FORMAT, 'Construis un cours universitaire progressif. Lorsque le sujet le justifie, relie structure, propriétés physiques et chimiques, régulation moléculaire et conséquences en cancérologie.');
       else instructions.push(profile.mode === 'expanded' ? EXPANDED_CHAT_PROMPT : QUICK_CHAT_PROMPT, CHEMISTRY_FORMAT);
-      instructions.push(READING_GUIDE);
+      if(profile.mode!=='summary') instructions.push(READING_GUIDE);
     }
     if (profile.rigorous) instructions.push(ANTI_HALLUCINATION_INSTRUCTION);
     if (cfg.useSystemPrompt && cfg.systemPrompt?.trim()) instructions.push(cfg.systemPrompt.trim());
@@ -1284,11 +1312,11 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     return [{role:'system',content:instructions.join('\n\n')}, ...history];
   }
   function messagesForAPI(c){return (c.retryMessages||c.messages).filter(x=>!x.failed&&!x.pending&&x.role!=='status')}
-  function apiMessages(c){
+  function apiMessages(c,profile){
     const history=messagesForAPI(c)
       .filter(m=>m.role==='user'||m.role==='assistant')
       .map(({role,content})=>({role,content}));
-    return chatMessagesWithOptions(history, history.at(-1)?.content === GLOBAL_DOCUMENT_PROMPT);
+    return chatMessagesWithOptions(history, history.at(-1)?.content === GLOBAL_DOCUMENT_PROMPT,profile);
   }
   function stripTitleLead(text){let title=String(text||'').trim(),previous='';const prefixes=[/^(?:peux[-\s]*tu|pourrais[-\s]*tu|voudrais[-\s]*tu|merci de)\s*/i,/^(?:je voudrais|j['’]aimerais|je souhaite|je veux)\s+(?:(?:mieux)\s+)?(?:comprendre|savoir|connaître|apprendre|avoir)\s*/i,/^(?:quel(?:le)?s?\s+(?:est|sont|serait|seraient)|qu['’]est[-\s]*ce que|c['’]est quoi|de quoi s['’]agit(?:-il)?|pourquoi|comment|est[-\s]*ce que|y a[-\s]*t[-\s]*il)\s*/i,/^(?:(?:me|m['’])\s*)?(?:décrire|décris|expliquer|explique|présenter|présente|montrer|montre|donner|donne|parler|parle|raconter|raconte|comparer|compare)(?:[-\s]*moi)?\s*/i,/^(?:expliquez|décrivez|présentez|montrez|comparez)(?:[-\s]*moi)?\s*/i,/^(?:(?:la|le|les|l['’])\s*)?(?:différence|comparaison)\s+(?:entre|de)\s*/i];while(title&&title!==previous){previous=title;for(const prefix of prefixes)title=title.replace(prefix,'')}return title.replace(/^[:;,\-–—\s]+/,'')}
   function subjectOnlyTitle(text){let title=stripTitleLead(text);title=title.replace(/^(?:(?:la|le|les|l['’])\s*)?(?:méthodes?|techniques?|approches?)\s+(?:d['’]étude|d['’]analyse|d['’]observation)\s+(?:des|du|de|d['’])\s*(?:la|le|les|l['’])?\s*/i,'').replace(/^(?:(?:la|le|les|l['’])\s*)?(?:activité|rôle|importance|fonctionnement|fonction|définition|description|explication|action)\s+(?:des|du|de|d['’])\s*(?:la|le|les|l['’])?\s*/i,'').replace(/^(?:le|la)\s+(.{3,80}?)\s+(?:ne\s+)?(?:revient|retourne|se remet)(?:-t|-il|-elle)?\s+pas\s+à\s+zéro.*$/i,'Réinitialisation $1').replace(/\s+(?:les?\s+)?plus\s+(?:fréquent(?:e|es|s)?|courant(?:e|es|s)?|important(?:e|es|s)?).*$/i,'').replace(/\s+(?:ne\s+)?(?:fonctionne|marche|se fait)\s+pas.*$/i,'').replace(/^(?:la|le|les)\s+/i,'').replace(/[?!.]+$/,'').trim();return title}
@@ -1302,14 +1330,19 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
   async function readSSE(response,onEvent){if(!response.body)throw Error('Le fournisseur ne prend pas en charge la réponse progressive.');const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';const process=block=>{const data=block.split(/\r?\n/).filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trim()).join('\n');if(!data||data==='[DONE]')return;let payload;try{payload=JSON.parse(data)}catch{return}if(payload?.error)throw Error(providerErrorMessage(payload));onEvent(payload)};while(true){const {value,done}=await reader.read();buffer+=decoder.decode(value||new Uint8Array(),{stream:!done});let boundary;while((boundary=buffer.search(/\r?\n\r?\n/))>=0){process(buffer.slice(0,boundary));buffer=buffer.slice(boundary).replace(/^\r?\n\r?\n/,'')}if(done)break}if(buffer.trim())process(buffer)}
 
-  async function ask(retry=false,retryText='',retryMessages=null,continuation=null){const c=current(),text=retry?(retryText||[...(c?.messages||[])].reverse().find(m=>m.role==='user')?.content||''):$('input').value.trim();if(!text||!c)return;if(cfg.agentMode)c.agentId=BIOLOGY_AGENT_ID;c.lastModel=cfg.model;const now=Date.now();if(!retry){c.messages.push({id:crypto.randomUUID(),role:'user',content:text,timestamp:now});if(c.title==='Nouvelle conversation')c.title=fallbackTitle(text);$('input').value='';autoGrow()}if(retry&&retryMessages)c.retryMessages=retryMessages;c.messages.push({id:crypto.randomUUID(),role:'assistant',content:'',pending:true,timestamp:now});const pendingIndex=c.messages.length-1;c.updated=now;render();save();$('send').disabled=true;$('stop').classList.add('active');requestController=new AbortController();renderMessages();
-    try{const profile=continuation?.usage?.teaching || teachingProfile();
-      const researchUsed=!continuation&&Boolean(cfg.deepResearch)&&!isMistralDirectModel(cfg.model),result=await chatCompletion(c,continuation,profile);
-      if (result.usage.truncated) result.usage.teaching = profile;
+  async function ask(retry=false,retryText='',retryMessages=null,continuation=null,task=null){
+    if(requestController)return;
+    const profile=continuation?.usage?.teaching || teachingProfile();
+    if(task)Object.assign(profile,{mode:task,task,web:task==='summary'?false:profile.web});
+    const model=profile.task?STUDY_MODEL:cfg.model;
+    const c=current(),text=task?retryText:retry?(retryText||[...(c?.messages||[])].reverse().find(m=>m.role==='user')?.content||''):$('input').value.trim();if(!text||!c)return;if(!profile.task){if(cfg.agentMode)c.agentId=BIOLOGY_AGENT_ID;c.lastModel=model;}const now=Date.now();if(!retry){c.messages.push({id:crypto.randomUUID(),role:'user',content:text,timestamp:now});if(c.title==='Nouvelle conversation')c.title=fallbackTitle(text);if(!task){$('input').value='';autoGrow()}}if(retry&&retryMessages)c.retryMessages=retryMessages;c.messages.push({id:crypto.randomUUID(),role:'assistant',content:'',pending:true,timestamp:now});const pendingIndex=c.messages.length-1;c.updated=now;render();save();$('send').disabled=true;$('stop').classList.add('active');requestController=new AbortController();renderMessages();
+    try{
+      const researchUsed=!continuation&&profile.web&&!isMistralDirectModel(model),result=await chatCompletion(c,continuation,profile,model);
+      if (result.usage.truncated || profile.task) result.usage.teaching = profile;
       if (continuation && !result.empty) result.usage.continuedFrom = continuation.id;
-      const timestamp=Date.now(),usage=pricedUsage(result.usage),messageId=c.messages[pendingIndex]?.id||crypto.randomUUID(),directMistral=isMistralDirectModel(cfg.model),responseModel=result.usage.model||cfg.model;c.updated=timestamp;c.messages[pendingIndex]={id:messageId,role:'assistant',failed:Boolean(result.empty),content:result.answer||'Réponse vide.',usage,provider:directMistral?'mistral':DEFAULT_CHAT_PROVIDER,model:(directMistral?modelLabel(responseModel):responseModel)+(researchUsed?' · recherche web':''),timestamp};recordDailyCost(c.id,timestamp,usage.cost)}catch(e){
+      const timestamp=Date.now(),usage=pricedUsage(result.usage),messageId=c.messages[pendingIndex]?.id||crypto.randomUUID(),directMistral=isMistralDirectModel(model),responseModel=result.usage.model||model;c.updated=timestamp;c.messages[pendingIndex]={id:messageId,role:'assistant',failed:Boolean(result.empty),content:result.answer||'Réponse vide.',usage,provider:directMistral?'mistral':DEFAULT_CHAT_PROVIDER,model:(directMistral?modelLabel(responseModel):responseModel)+(researchUsed?' · recherche web':''),timestamp};recordDailyCost(c.id,timestamp,usage.cost)}catch(e){
       const failedAt=Date.now();
-      const stopped=e.name==='AbortError',messageId=c.messages[pendingIndex]?.id||crypto.randomUUID(),directMistral=isMistralDirectModel(cfg.model);c.messages[pendingIndex]={id:messageId,role:'assistant',failed:true,content:stopped?'Réponse interrompue.':'Erreur : '+e.message,provider:directMistral?'mistral':DEFAULT_CHAT_PROVIDER,model:directMistral?modelLabel(cfg.model):cfg.model,timestamp:failedAt}}finally{delete c.retryMessages;requestController=null;$('stop').classList.remove('active');$('send').disabled=false;save();render()}}
+      const stopped=e.name==='AbortError',messageId=c.messages[pendingIndex]?.id||crypto.randomUUID(),directMistral=isMistralDirectModel(model);c.messages[pendingIndex]={id:messageId,role:'assistant',failed:true,...(profile.task?{studyTask:profile.task}:{}),content:stopped?'Réponse interrompue.':'Erreur : '+e.message,provider:directMistral?'mistral':DEFAULT_CHAT_PROVIDER,model:directMistral?modelLabel(model):model,timestamp:failedAt}}finally{delete c.retryMessages;requestController=null;$('stop').classList.remove('active');$('send').disabled=false;save();render()}}
   function hasCutoff(message) {
     if (message.role !== 'assistant' || !message.content || message.image || message.chapterData) return false;
     const usage = message.usage;
@@ -1321,7 +1354,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const status = message.usage.truncated ? 'Limite de génération atteinte.' : 'Réponse possiblement coupée à 4 096 tokens.';
     return `<div class="continue-answer">${status}
       <button type="button" data-continue="${index}" ${requestController ? 'disabled' : ''}>Continuer la réponse</button>
-      <small>Nouvel appel facturé · ${esc(modelLabel(cfg.model))} · ${chatTokenLimit(message.usage.teaching)} tokens demandés</small>
+      <small>Nouvel appel facturé · ${esc(modelLabel(message.usage.teaching?.task?STUDY_MODEL:cfg.model))} · ${chatTokenLimit(message.usage.teaching)} tokens demandés</small>
     </div>`;
   }
 
@@ -1353,7 +1386,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       openDrawingDialog(answer.model===REFERENCE_IMAGE_LABEL?'gemini':'auto');
       return;
     }
-    ask(true,question,history.slice(0,questionIndex+1));
+    ask(true,question,history.slice(0,questionIndex+1),null,answer.usage?.teaching?.task||answer.studyTask);
   }
   function checkedReply(text,usage,reason,web,annotations=[],citations=[],inlineOnly=false){
     const answer=String(text||'').trim();
@@ -1386,22 +1419,23 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(!/^\s*#{1,4}\s+Sources\b/im.test(answer))answer+='\n\n### Sources\n'+sources.map((source,index)=>`${index+1}. [${source.label}](${source.url})`).join('\n');
     return answer
   }
-  async function chatCompletion(c, continuation, profile = teachingProfile()){
+  async function chatCompletion(c, continuation, profile = teachingProfile(),model=cfg.model){
     const limit = chatTokenLimit(profile);
     const signal=requestController.signal;
-    const webEnabled=!continuation && Boolean(cfg.deepResearch);
-    const isMistralDirect=isMistralDirectModel(cfg.model),isPerplexity=cfg.model.startsWith('perplexity/'),citedResponse=!isMistralDirect&&(isPerplexity||webEnabled),messages=continuation ? chatMessagesWithOptions(c.retryMessages, Boolean(continuation.globalDocument), profile) : apiMessages(c),last=[...messages.keys()].reverse().find(index=>messages[index].role==='user');
+    const webEnabled=!continuation && profile.web;
+    const isMistralDirect=isMistralDirectModel(model),isPerplexity=model.startsWith('perplexity/'),citedResponse=!isMistralDirect&&(isPerplexity||webEnabled),messages=continuation ? chatMessagesWithOptions(c.retryMessages, Boolean(continuation.globalDocument), profile) : apiMessages(c,profile),last=[...messages.keys()].reverse().find(index=>messages[index].role==='user');
     if(isMistralDirect&&webEnabled)throw Error('La recherche approfondie n’est pas disponible avec l’API Mistral directe. Désactivez-la puis réessayez.');
-    if(!isMistralDirect&&!await ensureOpenRouterCapabilities(cfg.model))throw Error('Impossible de vérifier les paramètres compatibles de ce modèle auprès d’OpenRouter. Réessayez dans quelques instants.');
+    if(!isMistralDirect&&!await ensureOpenRouterCapabilities(model))throw Error('Impossible de vérifier les paramètres compatibles de ce modèle auprès d’OpenRouter. Réessayez dans quelques instants.');
     signal.throwIfAborted();
     if(last>=0&&activeAttachments.length)messages[last].content=[{type:'text',text:textMessageContent(messages[last].content)},...activeAttachments.map(file=>isMistralDirect?{type:'image_url',image_url:file.data}:{type:'image_url',image_url:{url:file.data}})];
-    const body={model:isMistralDirect?mistralApiModel(cfg.model):cfg.model,messages,stream:!isMistralDirect};
-    applyChatParameters(body, cfg.model, isMistralDirect, limit);
+    const body={model:isMistralDirect?mistralApiModel(model):model,messages,stream:!isMistralDirect};
+    applyChatParameters(body, model, isMistralDirect, limit);
+    if([DEFAULT_CHAT_MODEL,STUDY_MODEL].includes(model) && !body.max_tokens && !body.max_completion_tokens)throw Error('Plafond de sortie non vérifiable pour ce modèle. Aucun appel envoyé.');
     if(webEnabled&&!isPerplexity&&!isMistralDirect)body.tools=[{type:'openrouter:web_search'}];
     if(!isMistralDirect)body.stream_options={include_usage:true};
     const r=await proxyFetch(isMistralDirect?'mistral-chat':'openrouter-chat',body,signal);
     if(!r.ok){const d=await readJsonResponse(r,'OpenRouter');throw Error(providerErrorMessage(d,r.statusText))}
-    if(isMistralDirect){const d=await readJsonResponse(r,'Mistral'),content=d.choices?.[0]?.message?.content,answer=String(Array.isArray(content)?content.map(x=>x.text||x.content||'').join(''):content||'').trim(),usage=mistralDirectUsage(d.usage,{model:cfg.model,generationId:d.id});return checkedReply(answer,usage,d.choices?.[0]?.finish_reason||d.choices?.[0]?.native_finish_reason,false)}
+    if(isMistralDirect){const d=await readJsonResponse(r,'Mistral'),content=d.choices?.[0]?.message?.content,answer=String(Array.isArray(content)?content.map(x=>x.text||x.content||'').join(''):content||'').trim(),usage=mistralDirectUsage(d.usage,{model:model,generationId:d.id});return checkedReply(answer,usage,d.choices?.[0]?.finish_reason||d.choices?.[0]?.native_finish_reason,false)}
     let answer='',finishReason='',usage=openRouterUsage(null,{model:body.model}),generationId='',annotations=[],citations=[];
     const collect=d=>{
       if(d.error)throw Error(providerErrorMessage(d));
@@ -1477,6 +1511,11 @@ async function comparisonRequest(target,history){const profile=teachingProfile()
   }
 async function askComparison(models){const c=current(),text=$('input').value.trim();if(!text||!c)return;if(!activeUser){alert('Connectez-vous à votre compte Supabase pour utiliser le mode de comparaison multi-IA.');return}if(cfg.agentMode)c.agentId=BIOLOGY_AGENT_ID;const now=Date.now(),group=crypto.randomUUID();c.messages.push({id:crypto.randomUUID(),role:'user',content:text,timestamp:now});if(c.title==='Nouvelle conversation')c.title=fallbackTitle(text);$('input').value='';autoGrow();const history=c.messages.filter(m=>!m.pending),requests=models.map((target,index)=>{const id=crypto.randomUUID();c.messages.push({id,role:'assistant',content:'',pending:true,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp:now+index+1});return {target,id}});c.updated=now;requestController=new AbortController();$('send').disabled=true;$('drawImage').disabled=true;$('stop').classList.add('active');render();save();await Promise.all(requests.map(async({target,id})=>{let message;try{const result=await comparisonRequest(target,history),timestamp=Date.now(),usage=pricedUsageFor(target.model,result.usage);message={id,role:'assistant',failed:Boolean(result.empty),content:result.answer,usage,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp};recordDailyCost(c.id,timestamp,usage.cost)}catch(e){message={id,role:'assistant',failed:true,content:e.name==='AbortError'?'Réponse interrompue.':'Erreur : '+e.message,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp:Date.now()}}const index=c.messages.findIndex(m=>m.id===id);if(index>=0)c.messages[index]=message;c.updated=Date.now();save();render()}));requestController=null;$('stop').classList.remove('active');$('send').disabled=false;$('drawImage').disabled=false;save();render()}
   const baseAsk=ask;ask=async function(...args){
+    if(requestController)return;
+    if(args[4]){
+      startFaviconSpin();
+      try{return await baseAsk(...args)}finally{stopFaviconSpin()}
+    }
     if(!args[0]&&pendingFiles.length){const files=pendingFiles;pendingFiles=[];activeAttachments=files.filter(f=>f.isImage&&/^data:image\/(png|jpeg);/i.test(f.data));const extracted=files.map(f=>f.text?`\n\n--- ${f.name} ---\n${f.text.slice(0,120000)}`:`\n\n[Fichier joint : ${f.name}${f.isImage?' (image à analyser)':''}]`).join('');$('input').value=($('input').value.trim()||'Analysez les fichiers joints.')+extracted;renderAttachments()}if(!args[0]&&!$('input').value.trim())return baseAsk(...args);const comparisonModels=!args[0]?(cfg.slmComparisonMode?ECONOMY_COMPARISON_MODELS:cfg.comparisonMode?COMPARISON_MODELS:null):null;startFaviconSpin();try{return comparisonModels?await askComparison(comparisonModels):await baseAsk(...args)}finally{activeAttachments=[];stopFaviconSpin()}};
   let notebookNotes=Array.isArray(store.get('simpleIA.notebookNotes',[]))?store.get('simpleIA.notebookNotes',[]):[],deletedNotebookNoteIds=Array.isArray(store.get('simpleIA.deletedNotebookNoteIds',[]))?store.get('simpleIA.deletedNotebookNoteIds',[]):[],notesCloudReady=false;
   function noteText(value,max=10000){return String(value??'').replace(/\u0000/g,'').trim().slice(0,max)}
@@ -1567,11 +1606,7 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
   $('closeHistory').onclick=()=>{setMobileHistoryOpen(false)};
   $('agentBtn').onclick=()=>setAgentMode(!cfg.agentMode);$('agentMode').onchange=e=>setAgentMode(e.target.checked);$('resetAgentPrompt').onclick=()=>{cfg.agentPrompt=DEFAULT_BIOLOGY_AGENT_PROMPT;$('agentPrompt').value=cfg.agentPrompt;saveConfig()};$('comparisonBtn').onclick=()=>{if(!cfg.comparisonMode&&!confirm('Attention : cette comparaison lance simultanément '+comparisonNames(COMPARISON_MODELS)+'. Cette option peut être coûteuse. Voulez-vous continuer ?'))return;toggleComparisonOption('comparisonMode')};$('slmComparisonBtn').onclick=()=>toggleComparisonOption('slmComparisonMode');$('englishBtn').onclick=()=>toggleQuickOption('english');$('expandAnswerBtn').onclick=()=>{
     cfg.expandedAnswer = !cfg.expandedAnswer;
-    if (cfg.agentMode) setAgentMode(false);
-    else {
-      saveConfig();
-      updateQuickToggles();
-    }
+    setAgentMode(false);
   };
   $('antiHallucinationBtn').onclick=()=>toggleQuickOption('antiHallucination');
   $('mainContent').addEventListener('pointerdown',e=>{if(!mobileLayout()||e.target.closest('.topbar'))return;setMobileHistoryOpen(false);if(!e.target.closest('#settings'))$('settings').classList.remove('open')});

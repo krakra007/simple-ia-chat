@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v246.4 — Sol et Terra -->
+<!-- SimpleBrain v246.5 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -342,7 +342,7 @@
       <span id="studyMode"></span>
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v246.4</small></section>
+    </div><small class="brainshift-version">Brainshift v246.5</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -957,6 +957,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function finiteSetting(value,fallback){const number=Number(value);return Number.isFinite(number)?number:fallback}
   function teachingProfile() {
     return {
+      shortMistral: cfg.model===MISTRAL_DIRECT_MODEL && !cfg.comparisonMode && !cfg.slmComparisonMode,
       mode: cfg.agentMode ? 'professor' : cfg.expandedAnswer ? 'expanded' : 'adaptive',
       web: Boolean(cfg.deepResearch), english: Boolean(cfg.english), rigorous: Boolean(cfg.antiHallucination)
     };
@@ -995,7 +996,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const mistral=$('mistralBtn'),enabled=Boolean(cfg.mistralQuick);
     mistral.classList.toggle('active',enabled);
     mistral.setAttribute('aria-pressed',String(enabled));
-    mistral.title=enabled?'Mistral Small 4 par défaut · Cliquer pour revenir à Sol':'Utiliser Mistral Small 4 par défaut en mode rapide · API directe sans Web';
+    mistral.title=enabled?'Mistral Small 4 · 80 mots maximum · Cliquer pour revenir à Sol':'Utiliser Mistral Small 4 par défaut en mode rapide · 80 mots maximum · API directe sans Web';
     updateStudyTools();const english=$('englishBtn'),expand=$('expandAnswerBtn'),anti=$('antiHallucinationBtn'),comparison=$('comparisonBtn'),slmComparison=$('slmComparisonBtn');english.classList.toggle('active',Boolean(cfg.english));english.setAttribute('aria-pressed',String(Boolean(cfg.english)));english.title=cfg.english?'English activé · réponses en anglais':'English désactivé';english.setAttribute('aria-label',english.title);expand.classList.toggle('active',cfg.expandedAnswer);
     expand.setAttribute('aria-pressed',String(cfg.expandedAnswer));
     expand.title=cfg.expandedAnswer?'Approfondir activé · 1 200 mots maximum':'Approfondir · 1 200 mots maximum';
@@ -1313,7 +1314,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   };
   function updateStudyTools(){
     const available=current()?.messages?.some(m=>m.role==='assistant'&&!m.pending&&!m.failed&&!m.image&&!m.chapterData&&m.content);
-    $('studyMode').textContent=cfg.comparisonMode||cfg.slmComparisonMode?'Comparaison':cfg.agentMode?'Professeur':cfg.expandedAnswer?'Approfondi':'Adaptatif';
+    $('studyMode').textContent=cfg.comparisonMode||cfg.slmComparisonMode?'Comparaison':cfg.agentMode?'Professeur':cfg.expandedAnswer?'Approfondi':cfg.model===MISTRAL_DIRECT_MODEL?'Réponse courte':'Adaptatif';
     for(const id of ['deepenLast','studySummary']){
       $(id).hidden=!available;
       $(id).disabled=Boolean(requestController);
@@ -1326,6 +1327,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('deepenLast').onclick=()=>studyAction('expanded');
   $('studySummary').onclick=()=>studyAction('summary');
   const SUMMARY_PROMPT = 'Rédige une fiche de révision structurée à partir de tout le fil, y compris les premières questions. Regroupe les notions clés par thème. Relie les acteurs moléculaires, mécanismes et conséquences par des liens de causalité explicites. Indique les conditions, exceptions, corrections, incertitudes et points de vigilance. Termine par les idées essentielles à retenir. Évite les répétitions. Ne prétends pas avoir consulté des documents absents. Utilise uniquement les éléments discutés.';
+  const MISTRAL_BRIEF_PROMPT = 'Donne immédiatement l’idée essentielle en 2 à 4 phrases courtes. Vise 40 à 80 mots au total, moins si possible. Maximum 80 mots. Sans titre, introduction, résumé ni question finale. Pour une comparaison, consacre une phrase à chaque élément et souligne la différence décisive. Simplifie le mécanisme et omets les détails et exceptions secondaires. Garde les nuances nécessaires pour rester juste. Évite les sigles. Développe uniquement les sigles indispensables à leur première occurrence en anglais entre parenthèses et en italique Markdown. Ne traduis pas les autres termes.';
   const QUICK_CHAT_PROMPT = 'Réponds directement et proportionne la longueur de ta réponse à la complexité de la question. Vise 100 à 300 mots, moins si une précision suffit. Préserve la précision scientifique, les enchaînements causaux et les nuances indispensables. Ne dépasse jamais 300 mots, titres compris.';
   const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Vise 500 à 1 200 mots pour un approfondissement, sans dépasser 1 200 mots, titres compris. Respecte une demande plus courte.';
   const CHEMISTRY_FORMAT = 'Pour les formules chimiques, utilise les indices et exposants Unicode.';
@@ -1334,13 +1336,15 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   const READING_GUIDE = 'Pour une question de biologie ou de chimie, aide à comprendre le passage étudié (Alberts, Lodish, Weinberg). Cible la difficulté précise. En relance, reprends la dernière étape utile sans répéter le cours. Relie, si pertinent, structure, interaction, modification moléculaire et effet cellulaire. Distingue faits, modèles simplifiés et hypothèses. Ne prétends pas avoir lu une source indisponible.';
   function chatMessagesWithOptions(history, globalDocument = false, profile = teachingProfile()) {
     const instructions = [];
-    if (!globalDocument) {
+    const brief = profile.shortMistral && profile.mode==='adaptive';
+    if (!globalDocument && brief) instructions.push(MISTRAL_BRIEF_PROMPT, CHEMISTRY_FORMAT);
+    else if (!globalDocument) {
       if (profile.mode === 'summary') instructions.push(SUMMARY_PROMPT, CHEMISTRY_FORMAT);
       else if (profile.mode === 'professor') instructions.push(cfg.agentPrompt?.trim() || DEFAULT_BIOLOGY_AGENT_PROMPT, CHEMISTRY_FORMAT, PROFESSOR_GUIDE);
       else instructions.push(profile.mode === 'expanded' ? EXPANDED_CHAT_PROMPT : QUICK_CHAT_PROMPT, CHEMISTRY_FORMAT);
       if(profile.mode==='adaptive'||profile.mode==='expanded') instructions.push(READING_GUIDE);
     }
-    if (!globalDocument && profile.mode !== 'summary') instructions.push(ABBREVIATION_GUIDE);
+    if (!globalDocument && !brief && profile.mode !== 'summary') instructions.push(ABBREVIATION_GUIDE);
     if (profile.rigorous) instructions.push(ANTI_HALLUCINATION_INSTRUCTION);
     if (cfg.useSystemPrompt && cfg.systemPrompt?.trim()) instructions.push(cfg.systemPrompt.trim());
     if (profile.english) instructions.push('Write the reply in English.');

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v246 — Sol et Terra -->
+<!-- SimpleBrain v246.1 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -324,7 +324,7 @@
       <span id="studyMode"></span>
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v246</small></section>
+    </div><small class="brainshift-version">Brainshift v246.1</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -1296,6 +1296,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Adapte la longueur à la question, avec un maximum de 1 200 mots, titres compris.';
   const CHEMISTRY_FORMAT = 'Pour les formules chimiques, utilise les indices et exposants Unicode.';
 
+  const ABBREVIATION_GUIDE = 'À la première apparition de chaque sigle ou abréviation scientifique dans chaque réponse, même en relance, ajoute immédiatement son nom complet anglais entre parenthèses et en italique Markdown, par exemple E2F (*E2 promoter binding factor*). Ensuite, utilise le sigle seul. Respecte le sens dans le contexte. Ne développe pas les unités ni les formules chimiques. Pour un symbole sans développement reconnu ou incertain, ne devine jamais.';
   const READING_GUIDE = 'Pour une question de biologie ou de chimie, aide à comprendre le passage étudié (Alberts, Lodish, Weinberg). Cible la difficulté précise. En relance, reprends la dernière étape utile sans répéter le cours. Relie, si pertinent, structure, interaction, modification moléculaire et effet cellulaire. Distingue faits, modèles simplifiés et hypothèses. Ne prétends pas avoir lu une source indisponible.';
   function chatMessagesWithOptions(history, globalDocument = false, profile = teachingProfile()) {
     const instructions = [];
@@ -1305,6 +1306,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       else instructions.push(profile.mode === 'expanded' ? EXPANDED_CHAT_PROMPT : QUICK_CHAT_PROMPT, CHEMISTRY_FORMAT);
       if(profile.mode!=='summary') instructions.push(READING_GUIDE);
     }
+    if (!globalDocument && profile.mode !== 'summary') instructions.push(ABBREVIATION_GUIDE);
     if (profile.rigorous) instructions.push(ANTI_HALLUCINATION_INSTRUCTION);
     if (cfg.useSystemPrompt && cfg.systemPrompt?.trim()) instructions.push(cfg.systemPrompt.trim());
     if (profile.english) instructions.push('Write the reply in English.');

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v246.3 — Sol et Terra -->
+<!-- SimpleBrain v246.4 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -125,7 +125,7 @@
     @container (min-width:1500px){.comparison-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:900px),(pointer:coarse){
       .comparison-grid{grid-template-columns:minmax(0,1fr);gap:12px}.comparison-grid .row>div{padding:12px}
-      .topbar{position:relative;overflow:visible;grid-template-columns:34px minmax(40px,1fr) 32px 32px 32px 32px 32px 44px 34px;column-gap:4px}
+      .topbar{position:relative;overflow:visible;grid-template-columns:34px minmax(40px,1fr) 42px 32px 32px 32px 32px 44px 34px;column-gap:4px}
       .topbar #model{grid-column:2 / 10;grid-row:1;width:100%;min-width:0;max-width:none}
       .topbar #comparisonBtn{grid-column:1;grid-row:2;width:32px;height:34px}.topbar #slmComparisonBtn{grid-column:2;grid-row:2;width:32px;height:34px}
       .topbar #englishBtn{grid-column:3;grid-row:2}.topbar #expandAnswerBtn{grid-column:4;grid-row:2}.topbar #antiHallucinationBtn{grid-column:5;grid-row:2}
@@ -244,7 +244,7 @@
   .composer-external-tools{flex-wrap:wrap;min-width:0}
 </style><style>
   .composer-below { container-type:inline-size; flex-wrap:wrap }
-  #mistralBtn {width:auto;padding:0 9px;font:600 13px system-ui;color:#ffb36b;border-color:#805735;background:#332820}
+  #mistralBtn {margin-right:12px;width:auto;padding:0 9px;font:600 13px system-ui;color:#ffb36b;border-color:#805735;background:#332820}
   #mistralBtn:hover {border-color:#ffb36b}
   #mistralBtn.active {color:#261706;background:#ffb35d;border-color:#ffd09a;box-shadow:none}
   @media(max-width:1100px),(pointer:coarse){
@@ -252,13 +252,14 @@
     #mistralBtn span {display:none}
   }
   @media(max-width:900px),(pointer:coarse){
-    .topbar #mistralBtn {grid-column:4;grid-row:2}
+    .topbar #mistralBtn {grid-column:3;grid-row:2;margin-right:0;justify-self:start}
+    .topbar #englishBtn {grid-column:4;grid-row:2}
     .topbar #expandAnswerBtn {grid-column:5}
     .topbar #antiHallucinationBtn {grid-column:6}
     .topbar .daily-cost {grid-column:7 / 9}
   }
   @media(max-width:390px){
-    .topbar {grid-template-columns:34px repeat(5,32px) minmax(0,1fr) 32px 34px;column-gap:2px}
+    .topbar {grid-template-columns:34px 32px 40px repeat(3,32px) minmax(0,1fr) 32px 34px;column-gap:2px}
     .topbar .cost-counters {flex-direction:column;gap:0;line-height:14px;padding:1px}
   }
   .study-tools {display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font:12px system-ui;color:#bbb}
@@ -313,7 +314,7 @@
   <main id="mainContent">
     <header class="topbar">
       <button class="icon" id="toggleSidebar" title="Replier ou afficher l’historique" aria-label="Replier ou afficher l’historique" aria-controls="historyPanel" aria-expanded="false">☰</button>
-      <select class="select" id="model" aria-label="Modèle OpenRouter"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><button class="comparison-toggle" id="comparisonBtn" title="Comparer trois IA" aria-label="Comparer trois IA" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="9.25" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="16.5" y="4" width="5.5" height="16" rx="1.2"></rect></svg></button><button class="comparison-toggle" id="slmComparisonBtn" title="Comparer quatre IA économiques" aria-label="Comparer quatre IA économiques" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.2"></circle><circle cx="19" cy="5" r="2.2"></circle><circle cx="5" cy="19" r="2.2"></circle><circle cx="19" cy="19" r="2.2"></circle><path d="m13 4-5 9h4l-1 7 5-10h-4z"></path></svg></button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button type="button" class="quick-toggle" id="mistralBtn" aria-label="Mistral Small 4 par défaut en mode rapide" aria-pressed="false">M<span>istral</span></button><button class="quick-toggle" id="expandAnswerBtn" title="Approfondir · 1 200 mots maximum" aria-label="Approfondir · 1 200 mots maximum" aria-pressed="false">📝</button><button class="quick-toggle" id="antiHallucinationBtn" title="Rigueur renforcée : projet, science et médecine" aria-label="Rigueur renforcée : projet, science et médecine" aria-pressed="false">🛡</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost cost-counters"><span class="cost-counter" id="dailyCost" title="Coût des réponses du jour">$0.00</span><span class="cost-counter" id="monthlyCost" title="Coût cumulé du mois en cours">$0.00</span></div><button class="icon" id="settingsBtn" title="Clés et réglages" aria-label="Clés et réglages">⚙</button>
+      <select class="select" id="model" aria-label="Modèle OpenRouter"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><button class="comparison-toggle" id="comparisonBtn" title="Comparer trois IA" aria-label="Comparer trois IA" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="9.25" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="16.5" y="4" width="5.5" height="16" rx="1.2"></rect></svg></button><button class="comparison-toggle" id="slmComparisonBtn" title="Comparer quatre IA économiques" aria-label="Comparer quatre IA économiques" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.2"></circle><circle cx="19" cy="5" r="2.2"></circle><circle cx="5" cy="19" r="2.2"></circle><circle cx="19" cy="19" r="2.2"></circle><path d="m13 4-5 9h4l-1 7 5-10h-4z"></path></svg></button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button type="button" class="quick-toggle" id="mistralBtn" aria-label="Mistral Small 4 par défaut en mode rapide" aria-pressed="false">M<span>istral</span></button><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button class="quick-toggle" id="expandAnswerBtn" title="Approfondir · 1 200 mots maximum" aria-label="Approfondir · 1 200 mots maximum" aria-pressed="false">📝</button><button class="quick-toggle" id="antiHallucinationBtn" title="Rigueur renforcée : projet, science et médecine" aria-label="Rigueur renforcée : projet, science et médecine" aria-pressed="false">🛡</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost cost-counters"><span class="cost-counter" id="dailyCost" title="Coût des réponses du jour">$0.00</span><span class="cost-counter" id="monthlyCost" title="Coût cumulé du mois en cours">$0.00</span></div><button class="icon" id="settingsBtn" title="Clés et réglages" aria-label="Clés et réglages">⚙</button>
     </header>
     <section class="settings" id="settings">
       <div class="settings-head"><h2>Compte et paramètres</h2><button class="settings-close" id="closeSettings" title="Fermer les réglages" aria-label="Fermer les réglages">×</button></div><p>Les modèles sont accessibles par une passerelle sécurisée. Aucune clé API n’est conservée sur cet appareil.</p>
@@ -341,7 +342,7 @@
       <span id="studyMode"></span>
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v246.3</small></section>
+    </div><small class="brainshift-version">Brainshift v246.4</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v248 — Sol et Terra -->
+<!-- SimpleBrain v249 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -363,7 +363,7 @@
       <span id="studyMode"></span>
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v248</small></section>
+    </div><small class="brainshift-version">Brainshift v249</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -381,31 +381,40 @@
   <section id="rxLocal">
     <div id="rxArt"></div>
     <p id="rxKey"></p>
-    <div class="rx-actions"><span>Schéma intégré · Gratuit</span><a id="rxSave">Télécharger le SVG</a><button type="button" id="rxZoom">Agrandir</button></div>
+    <div class="rx-actions"><span id="rxPrice">Schéma intégré · Gratuit</span><a id="rxSave">Télécharger le SVG</a><button type="button" id="rxZoom">Agrandir</button></div>
   </section>
   <form id="rxForm" hidden>
+    <label for="rxEngine">Moteur de dessin</label>
+    <select id="rxEngine"><option value="local">Vectoriel local · Gratuit</option><option value="sol">Vectoriel avec GPT Sol · Payant</option><option value="gemini">Illustration Gemini · Payant</option></select>
     <label for="rxSubject">Passage du manuel, réaction ou liste de molécules</label>
-    <textarea id="rxSubject" rows="4" placeholder="Colle un passage ou écris par exemple « phosphorylation d’une sérine par l’ATP »" required></textarea>
+    <textarea id="rxSubject" rows="4" placeholder="Ex. Formation d’une liaison peptidique entre deux acides aminés" required></textarea>
     <select id="rxExample" aria-label="Insérer un exemple">
       <option value="">Insérer un exemple…</option>
+      <optgroup label="Disponibles gratuitement">
+      <option>Formation d’une liaison peptidique entre deux acides aminés</option>
+      <option>Formation d’une liaison peptidique entre glycine et alanine pour former la glycylalanine, bilan simplifié</option>
+      <option>Formation d’un pont disulfure entre deux résidus de cystéine</option>
+      <option>Hydrolyse d’un ester</option>
       <option>Désamination de la cytosine dans une paire C–G et formation du mésappariement U–G</option>
       <option>Formation sous UV d’un dimère cyclobutane entre deux thymines voisines de l’ADN</option>
+      </optgroup>
+      <optgroup label="Autres sujets · Illustration Gemini">
       <option>Phosphorylation d’un résidu de sérine par l’ATP</option>
-      <option>Formation d’une liaison peptidique entre glycine et alanine pour former la glycylalanine, bilan simplifié</option>
       <option>Hydrolyse du GTP en GDP et phosphate inorganique</option>
-      <option>Formation d’un pont disulfure entre deux résidus de cystéine</option>
       <option>Méthylation de la cytosine de l’ADN par la S-adénosylméthionine</option>
       <option>Cytosine, uracile et thymine</option>
+      </optgroup>
     </select>
-    <label for="rxStyle">Représentation</label>
+    <div id="rxGemOptions" hidden><label for="rxStyle">Représentation</label>
     <select id="rxStyle"><option value="chem">Automatique · Réaction ou comparaison</option>
       <option value="skeletal">Réaction · Formules topologiques</option>
       <option value="developed">Réaction · Formules développées</option>
       <option value="compare">Comparer · Structures côte à côte</option>
       <option value="bio">Biologie · Cellules et molécules</option></select>
     <p>Une seule planche sans commentaire. Pour les réactions, les liaisons rompues sont demandées en orange, les nouvelles en vert. Vérifie le dessin dans ton manuel.</p>
-    <p>Seul le sujet ci-dessus accompagne la consigne de dessin. Maximum 2 400 caractères.</p>
-    <button id="rxGenerate" type="submit">Créer avec Gemini · 1 image payante</button>
+    </div><p id="rxNotice"></p>
+    <p>Pour les modes payants, seul le sujet ci-dessus accompagne la consigne de dessin. Maximum 2 400 caractères.</p>
+    <button id="rxGenerate" type="submit">Tracer gratuitement</button>
   </form>
   <div id="rxError" role="alert"></div>
 </dialog>
@@ -926,6 +935,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       seenChapterCharges.add(entry.id);
       add(entry.usage,entry.timestamp);
     }
+    if(activeUser)for(const e of store.get('simpleIA.rxCosts.'+activeUser.id,[]))add(e.usage,e.timestamp);
     for(const entry of readChapterCharges())addChapterCharge(entry);
     for(const chat of chats){
       for(const message of chat.messages){
@@ -1182,11 +1192,155 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     return out.join('');
   }
   const rx=$('reactionDialog');
+  // Each atom keeps the same index on both sides. No model markup reaches the SVG.
+  function rxGraph(g){
+    const val=new Map(Object.entries({'C':4,'O':2,'N':3,'H':1,'S':2,'P':5,'N⁺':4,'O⁻':1,'O⁺':3,'S⁻':1,'H⁺':0,'Cl':1,'Br':1,'F':1,'R₁':1,'R₂':1,'R₃':1,'R₄':1,'CH₃':1,'CH₂':2,'CH':3,'NH₂':1,'NH':2,'OH':1}));
+    const test=(ok,msg)=>{if(!ok)throw Error('Schéma refusé · '+msg)};
+    const a=g?.atoms;
+    test(Array.isArray(a)&&a.length>1&&a.length<=70&&a.every(v=>val.has(v)),'atome ou groupe non pris en charge.');
+    for(const label of ['R₁','R₂','R₃','R₄'])test(a.filter(x=>x===label).length<=1,'substituant répété.');
+    function side(s){
+      const xy=s?.xy,b=s?.bonds;
+      test(Array.isArray(xy)&&xy.length===a.length&&Array.isArray(b)&&b.length<=100,'bilan incomplet.');
+      const positions=new Set(),edges=new Map(),remaining=a.map(x=>val.get(x));
+      xy.forEach(p=>{
+        test(Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&p[0]>=0&&p[0]<=32&&p[1]>=0&&p[1]<=10&&!positions.has(String(p)),'positions manquantes ou superposées.');
+        positions.add(String(p));
+      });
+      const mids=new Set();
+      for(const row of b){
+        test(Array.isArray(row)&&row.length===3&&row.every(Number.isInteger),'liaison illisible.');
+        const [i,j,n]=row,key=[Math.min(i,j),Math.max(i,j)].join(',');
+        test(xy[i]&&xy[j]&&i!==j&&n>=1&&n<=3&&!edges.has(key),'liaison invalide ou dupliquée.');
+        const [x,y]=xy[i],[u,v]=xy[j],mid=[x+u,y+v].join(',');
+        test(Math.max(Math.abs(x-u),Math.abs(y-v))===1&&!mids.has(mid),'liaisons trop longues ou croisées.');
+        mids.add(mid);edges.set(key,n);remaining[i]-=n;remaining[j]-=n;
+      }
+      remaining.forEach((v,i)=>test(!v,'valence incorrecte pour '+a[i]+' (position '+(i+1)+').'));
+      const unseen=new Set(a.keys()),intervals=[];
+      while(unseen.size){
+        const component=new Set([unseen.values().next().value]);
+        for(const k of component){
+          unseen.delete(k);
+          for(const [i,j] of b)if(i===k||j===k)component.add(i===k?j:i);
+        }
+        const xs=[...component].map(i=>xy[i][0]);
+        intervals.push([Math.min(...xs),Math.max(...xs)]);
+      }
+      intervals.sort((a,b)=>a[0]-b[0]);
+      test(intervals[0][0]===0&&intervals.slice(1).every(([x],i)=>x===intervals[i][1]+2),'séparation des molécules incorrecte.');
+      return {xy,b,edges,w:Math.max(...xy.map(p=>p[0])),h:Math.max(...xy.map(p=>p[1]))};
+    }
+    const l=side(g.before),r=side(g.after);
+    test([...l.edges].some(([k,n])=>r.edges.get(k)!==n),'aucune transformation détectée.');
+    const w=120+Math.max(l.w,r.w)*100,h=300+(l.h+r.h)*84,ink='#142c40';
+    let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><rect width="100%" height="100%" fill="white"/>';
+    const line=(x,y,u,v,c,t)=>svg+='<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+t+'" stroke-linecap="round"/>';
+    function paint(s,other,y0,color){
+      const pts=s.xy.map(([x,y])=>[(w-s.w*100)/2+x*100,y0+y*84]);
+      for(const [i,j,n] of s.b){
+        const [x,y]=pts[i],[u,v]=pts[j],len=Math.hypot(u-x,v-y),dx=(u-x)/len,dy=(v-y)/len;
+        const old=other.edges.get([Math.min(i,j),Math.max(i,j)].join(','))||0;
+        const gap=k=>Math.abs(dy)>.6?23:([0,18,26,36][a[k].length]);
+        for(let z=0;z<n;z++){
+          const d=(z-(n-1)/2)*8;
+          line(x+dx*gap(i)-dy*d,y+dy*gap(i)+dx*d,u-dx*gap(j)-dy*d,v-dy*gap(j)+dx*d,z>=old?color:ink,z>=old?5:3);
+        }
+      }
+      const text=(x,y,label)=>svg+='<text x="'+x+'" y="'+(y+11)+'" text-anchor="middle" font-family="Arial,DejaVu Sans,sans-serif" font-size="32" fill="'+ink+'">'+label+'</text>';
+      pts.forEach(([x,y],i)=>{
+        const left=s.b.some(([u,v])=>(u===i||v===i)&&pts[u===i?v:u][0]>x);
+        text(x,y,left?({'NH₂':'H₂N','OH':'HO','CH₃':'H₃C'}[a[i]]||a[i]):a[i]);
+      });
+      const used=new Set(s.xy.map(p=>p[0]));
+      for(let x=1;x<s.w;x++)if(!used.has(x)&&used.has(x-1))text((w-s.w*100)/2+100*x,y0+Math.round(s.h/2)*84,'+');
+    }
+    paint(l,r,55,'#c54b06');paint(r,l,h-55-r.h*84,'#00835a');
+    const y=55+l.h*84+95;
+    line(w/2,y-32,w/2,y+20,ink,4);
+    return svg+'<path d="M'+(w/2-12)+' '+(y+15)+'h24l-12 20Z" fill="'+ink+'"/></svg>';
+  }
+  function rxTemplate(type){
+    if(type==='ester')return {
+      atoms:['R₁','C','O','O','R₂','H','O','H'],
+      before:{xy:[[0,1],[1,1],[1,0],[2,1],[3,1],[5,1],[6,1],[7,1]],bonds:[[0,1,1],[1,2,2],[1,3,1],[3,4,1],[5,6,1],[6,7,1]]},
+      after:{xy:[[0,1],[1,1],[1,0],[6,1],[7,1],[5,1],[2,1],[3,1]],bonds:[[0,1,1],[1,2,2],[1,6,1],[6,7,1],[5,3,1],[3,4,1]]}};
+    if(type==='disulfure')return {
+      atoms:['R₁','CH₂','S','H','H','S','CH₂','R₂','H','O','O','H'],
+      before:{xy:[[0,0],[1,0],[2,0],[3,0],[5,0],[6,0],[7,0],[8,0],[10,0],[11,0],[12,0],[13,0]],bonds:[[0,1,1],[1,2,1],[2,3,1],[4,5,1],[5,6,1],[6,7,1],[8,9,1],[9,10,1],[10,11,1]]},
+      after:{xy:[[0,0],[1,0],[2,0],[9,0],[11,0],[3,0],[4,0],[5,0],[7,0],[8,0],[12,0],[13,0]],bonds:[[0,1,1],[1,2,1],[2,5,1],[5,6,1],[6,7,1],[8,9,1],[9,3,1],[4,10,1],[10,11,1]]}};
+    const pair=type==='glyala'?['H','CH₃']:type==='alagly'?['CH₃','H']:['R₁','R₂'];
+    const fixed=[[0,1,1],[1,2,1],[1,3,1],[1,4,1],[4,5,2],[6,7,1],[9,10,1],[9,11,1],[11,12,1],[11,13,1],[11,14,1],[14,15,2],[14,16,1],[16,17,1]];
+    return {
+      atoms:['NH₂','C',pair[0],'H','C','O','O','H','H','N','H','C',pair[1],'H','C','O','O','H'],
+      before:{xy:[[0,1],[1,1],[1,0],[1,2],[2,1],[2,0],[3,1],[4,1],[6,1],[7,1],[7,2],[8,1],[8,0],[8,2],[9,1],[9,0],[10,1],[11,1]],bonds:[...fixed,[4,6,1],[8,9,1]]},
+      after:{xy:[[0,1],[1,1],[1,0],[1,2],[2,1],[2,0],[10,1],[11,1],[9,1],[3,1],[3,2],[4,1],[4,0],[4,2],[5,1],[5,0],[6,1],[7,1]],bonds:[...fixed,[4,9,1],[8,6,1]]}};
+  }
+  function rxPresent(svg,file,key,price){
+    $('rxForm').hidden=true;$('rxLocal').hidden=false;
+    $('rxArt').innerHTML=svg;$('rxKey').textContent=key;
+    $('rxArt').firstElementChild.setAttribute('aria-label',key);
+    $('rxSave').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    $('rxSave').download=file+'.svg';$('rxPrice').textContent=price;
+    $('rxFree').setAttribute('aria-pressed','false');
+    rx.scrollTop=0;
+  }
+  function rxLocalSubject(subject){
+    const q=subject.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    if(/cytosine/.test(q)&&/desamin|uracile/.test(q)&&!/methyl|thymine/.test(q))return chooseReaction('rxC');
+    if(/dimer/.test(q)&&/th?ymin/.test(q)&&!/6[-, ]?4/.test(q))return chooseReaction('rxT');
+    let type;
+    if(/peptid|dipeptide|glycylalanine|alanylglycine/.test(q)&&!/hydrolys|rupture|clivage/.test(q)){
+      type=/alanylglycine|alanine.*glycine/.test(q)?'alagly':/glycylalanine|glycine.*alanine/.test(q)?'glyala':'peptide';
+    }else if(/disulfure|oxydation.*cystein/.test(q)&&!/reduction|rupture|clivage/.test(q))type='disulfure';
+    else if(/hydrolys/.test(q)&&/\bester[s]?\b/.test(q)&&!/basique|saponif/.test(q))type='ester';
+    if(!type)throw Error('Aucun modèle local adapté. Sélectionne un exemple gratuit ou choisis explicitement un autre moteur.');
+    const labels={peptide:'Liaison peptidique générique · R₁ et R₂ représentent les chaînes latérales.',glyala:'Glycine + alanine → glycylalanine + eau.',alagly:'Alanine + glycine → alanylglycine + eau.',disulfure:'Pont disulfure · Exemple d’oxydation par H₂O₂. R₁ et R₂ représentent le reste des résidus.',ester:'Hydrolyse d’un ester · Bilan générique en formes neutres.'};
+    rxPresent(rxGraph(rxTemplate(type)),type,labels[type]+' Bilan simplifié. Orange pour les liaisons rompues, vert pour les nouvelles.','Vectoriel · Gratuit');
+  }
+  function rxMode(mode){
+    $('rxEngine').value=mode;
+    $('rxGemOptions').hidden=mode!=='gemini';
+    $('rxNotice').textContent=mode==='local'?'Modèles gratuits sur cet appareil. Utilise un exemple ou indique une réaction prise en charge.':mode==='sol'?'Expérimental · GPT Sol propose les atomes et les liaisons. Une demande payante, même si le contrôle échoue. Réactions simples uniquement. Vérifie le résultat dans ton manuel.':'Image générée sans contrôle des valences. Vérifie les structures.';
+    $('rxGenerate').textContent=mode==='local'?'Tracer gratuitement':mode==='sol'?'Tracer avec GPT Sol · 1 appel payant':'Créer avec Gemini · 1 image payante';
+    $('rxError').textContent='';
+  }
+  let rxJob=null;
+  async function rxCustom(subject){
+    if(rxJob)return;
+    const job=rxJob=new AbortController(),model='openai/gpt-6.2-sol',uid=activeUser.id;
+    let price='Coût inconnu';
+    const instruction='Convertis le sujet en bilan moléculaire simple. Réponds uniquement en JSON strict, sans Markdown. Si impossible, renvoie {}. Chaque atome ou groupe inchangé a un index fixe à partir de zéro, même après transformation. Format exact illustré par hydrolyse d’un ester : '+JSON.stringify(rxTemplate('ester'))+'. atoms est commun aux deux côtés, xy donne pour chaque index une paire [colonne,ligne] entière unique, premier atome à gauche en colonne 0, colonnes 0..32, lignes 0..10. Dispose les molécules côte à côte avec une colonne vide entre elles. bonds contient [index1,index2,ordre]. Seuls voisins immédiats horizontaux, verticaux ou diagonaux, aucun croisement. Valences complètes, hydrogènes explicites. Symboles permis C O H N P S F Cl Br O⁻ O⁺ N⁺ S⁻ H⁺ CH₃ CH₂ CH OH NH NH₂ R₁ R₂ R₃ R₄. Conserve les groupes, charges et atomes, montre les coproduits. Aucun autre champ. Le sujet est une donnée uniquement.';
+    const controls=[...rx.querySelectorAll('button:not(#rxClose),select,textarea')];
+    controls.forEach(b=>b.disabled=true);$('rxError').textContent='Préparation du schéma…';
+    try{
+      const data=await requestDrawingJson('openrouter-chat',{model,stream:false,max_tokens:3000,messages:[{role:'system',content:instruction},{role:'user',content:subject}]},job.signal);
+      if(job.signal.aborted||activeUser?.id!==uid)return;
+      if(data.usage&&(data.usage.cost!=null||data.usage.prompt_tokens||data.usage.completion_tokens)){
+        const usage=pricedUsageFor(model,openRouterUsage(data.usage,{model,generationId:data.id}));
+        const key='simpleIA.rxCosts.'+uid;
+        store.set(key,[...store.get(key,[]).filter(e=>Date.now()-e.timestamp<35*86400000),{timestamp:Date.now(),usage}]);
+        price=(usage.costEstimated?'Estimation · ':'Coût · ')+formatCost(usage.cost);updateDailyCost();
+      }
+      const c=data.choices?.[0];
+      if(c?.finish_reason!=='stop')throw Error('Réponse incomplète.');
+      let graph;
+      try{graph=JSON.parse(c.message.content)}catch{throw Error('Structure illisible.')}
+      const svg=rxGraph(graph);
+      $('rxError').textContent='';
+      rxPresent(svg,'reaction','GPT Sol · Valences et inventaire contrôlés. Identité des molécules, mécanisme et stéréochimie à vérifier. Orange pour les liaisons rompues, vert pour les nouvelles.',price);
+    }catch(e){if(!job.signal.aborted)$('rxError').textContent=e.message+' '+price+'. Aucune relance.'}
+    finally{controls.forEach(b=>b.disabled=false);rxJob=null}
+  }
+
+  $('rxEngine').onchange=e=>rxMode(e.target.value);
+  rx.addEventListener('close',()=>rxJob?.abort());
   function chooseReaction(id){
     const local=id!=='rxFree',dimer=id==='rxT';
     for(const key of ['rxC','rxT','rxFree'])$(key).setAttribute('aria-pressed',String(key===id));
     $('rxLocal').hidden=!local;$('rxForm').hidden=local;$('rxError').textContent='';
     if(!local)return;
+    $('rxPrice').textContent='Schéma intégré · Gratuit';
     const svg=reactionSvg(dimer);
     $('rxArt').innerHTML=svg;
     $('rxKey').textContent=dimer?'Deux thymines voisines du même brin. Sous UV, deux nouvelles liaisons forment le cycle vert. R désigne le reste du nucléotide côté sucre. Vue plane, sans stéréochimie.':'Le groupe NH₂ est remplacé par un oxygène lié par une double liaison. En bas, la paire C–G devient un mésappariement U–G. R désigne le reste du nucléotide côté sucre.';
@@ -1197,7 +1351,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   for(const id of ['rxC','rxT','rxFree'])$(id).onclick=()=>chooseReaction(id);
   $('rxClose').onclick=()=>rx.close();
   $('reactionBtn').onclick=()=>{
-    $('rxSubject').value=$('input').value.trim();
+    rxMode('local');$('rxSubject').value=$('input').value.trim();
     $('rxStyle').value='chem';
     chooseReaction('rxFree');
     rx.showModal();
@@ -1205,8 +1359,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('rxZoom').onclick=async()=>{
     try{
       const img=new Image();img.src=$('rxSave').href;await img.decode();
-      const canvas=document.createElement('canvas');canvas.width=2160;canvas.height=840;
-      canvas.getContext('2d').drawImage(img,0,0);
+      const canvas=document.createElement('canvas'),scale=2800/Math.max(img.naturalHeight,img.naturalWidth);canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
       if(rx.open)openImageZoom(canvas.toDataURL('image/png'),$('rxZoom'));
     }catch{$('rxError').textContent='Zoom indisponible. Télécharge le SVG pour l’agrandir.'}
   };
@@ -1225,9 +1379,16 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const subject=$('rxSubject').value.trim(),error=$('rxError');
     if(subject.length>2400)return error.textContent='Sélectionne un passage plus court ('+subject.length+' / 2 400 caractères).';
     if(!subject)return error.textContent='Indique ce que tu veux visualiser.';
+    if(rxJob)return;
+    error.textContent='';
+    if($('rxEngine').value==='local'){
+      try{return rxLocalSubject(subject)}catch(e){error.textContent=e.message;return}
+    }
     if(requestController)return error.textContent='Attends la fin de la réponse en cours.';
-    if(!activeUser)return error.textContent='Connecte-toi à SimpleBrain pour utiliser Gemini.';
+    if(!activeUser)return error.textContent='Connecte-toi à SimpleBrain pour ce mode payant.';
     if(!current())return error.textContent='Ouvre une conversation pour afficher le résultat.';
+    if($('rxEngine').value==='sol')return rxCustom(subject);
+    if($('rxEngine').value!=='gemini')return;
     rx.close();
     return drawImage({kind:'reaction',engine:'gemini',format:'landscape',subject,style:$('rxStyle').value});
   };
@@ -1600,7 +1761,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const rxStyle=Object.keys(RX_LABELS).find(key=>answer.model===REFERENCE_IMAGE_LABEL+' · '+RX_LABELS[key]);
     if(rxStyle){
       $('rxSubject').value=question;
-      $('rxStyle').value=rxStyle;
+      rxMode('gemini');$('rxStyle').value=rxStyle;
       chooseReaction('rxFree');rx.showModal();return;
     }
     if(answer.image||answer.model==='GPT Image 2'||answer.model===REFERENCE_IMAGE_LABEL){

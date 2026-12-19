@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v250 — Sol et Terra -->
+<!-- SimpleBrain v251 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -374,7 +374,7 @@
       <span id="studyMode"></span>
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v250</small></section>
+    </div><small class="brainshift-version">Brainshift v251</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -399,7 +399,7 @@
     <h3 id="rxTitleLocal"></h3>
     <div id="rxArt"></div>
     <p id="rxKey"></p><p id="rxLegend"></p>
-    <div class="rx-actions"><span id="rxPrice">Schéma intégré · Gratuit</span><a id="rxSave">Télécharger le SVG</a><button type="button" id="rxZoom">Agrandir</button></div>
+    <div class="rx-actions"><button type="button" id="rxNameToggle" hidden>Masquer les noms</button><span id="rxPrice">Schéma intégré · Gratuit</span><a id="rxSave">Télécharger le SVG</a><button type="button" id="rxZoom">Agrandir</button></div>
     <div id="rxNav" hidden><button type="button" id="rxReturn">Bibliothèque</button><button type="button" id="rxPrev">← Précédent</button><button type="button" id="rxNext">Suivant →</button></div>
   </section>
   <form id="rxForm" hidden>
@@ -1155,9 +1155,9 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function drawingSettings(){return store.get('simpleIA.drawingSettings',{kind:'scientific',domain:'auto',level:'Universitaire',format:'landscape',instructions:DEFAULT_INFOGRAPHIC_INSTRUCTIONS})}
   function updateDrawingOptions(){$('drawingScientificOptions').hidden=$('drawingKind').value!=='scientific'}
   // Two fixed structural drawings. Never interpolate user input into SVG.
-  function reactionSvg(dimer,variant=''){
+  function reactionSvg(dimer,variant='',names=null){
     const ink='#192f45',blue='#275fb1',red='#c23839',green='#007662',gold='#ba6105';
-    const out=['<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="840" viewBox="0 0 900 350" role="img">','<rect width="900" height="350" fill="#fff"/>'];
+    const out=['<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="840" viewBox="0 0 900 350" role="img">','<rect width="100%" height="100%" fill="#fff"/>'];
     function line(x,y,X,Y,color=ink,w=3.3){
       out.push(`<path d="M${x} ${y} L${X} ${Y}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`);
     }
@@ -1198,7 +1198,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
         base(214,141,'C');base(686,141,'M');
         line(162,111,157,72,gold);atom(157,57,'H',gold,19);
         atom(320,141,'+',ink,23);atom(378,141,'SAM',blue,23);
-        atom(838,141,'+ SAH',blue,20);atom(838,177,'+ H⁺',ink,19);
+        if(names){atom(818,141,'+',ink,21);atom(919,141,'SAH',blue,22);atom(1028,141,'+',ink,21);atom(1080,141,'H⁺',ink,21)}else{atom(838,141,'+ SAH',blue,20);atom(838,177,'+ H⁺',ink,19)}
       }else{
       base(214,141,variant?'M':'C');base(686,141,variant?'T':'U');
       atom(320,141,'+',ink,23);atom(371,141,'H₂O',blue,25);
@@ -1215,12 +1215,26 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     line(414,175,476,175,ink,4);
     out.push('<path d="M492 175l-21 -10v20Z" fill="#192f45"/>');
     if(!dimer)out.push('</g>');
+    if(names){
+      if(dimer){
+        out.push(rxCaption(names[0][0],222,330,19),rxCaption(names[1][0],666,330,19));
+      }else{
+        out[0]=out[0].replace('height="840"','height="1080"').replace('0 0 900 350','0 0 900 450');
+        const pair=out.findIndex(v=>v.includes('y="279"'));
+        if(pair>=0){out.splice(out.length-4,0,'</g>');out.splice(pair,0,'<g transform="translate(0 90)">')}
+        out.push(rxCaption(names[0][0],204,301,17),rxCaption(names[1][0],674,301,17));
+        if(variant==='dnaMe'){
+          out[0]='<svg xmlns="http://www.w3.org/2000/svg" width="2260" height="680" viewBox="0 0 1130 340" role="img">';
+          out.push(rxCaption(names[0][1],380,242,16),rxCaption(names[1][1],914,242,16),rxCaption(names[1][2],1080,242,16));
+        }else out.push(rxCaption(names[0][1],371,242,17),rxCaption(names[1][1],837,242,17));
+      }
+    }
     out.push('</svg>');
     return out.join('');
   }
   const rx=$('reactionDialog');
   // Each atom keeps the same index on both sides. No model markup reaches the SVG.
-  function rxGraph(g){
+  function rxGraph(g,names=null){
     const val=new Map(Object.entries({'C':4,'O':2,'N':3,'H':1,'S':2,'P':5,'N⁺':4,'O⁻':1,'O⁺':3,'S⁻':1,'H⁺':0,'Cl':1,'Br':1,'F':1,'R₁':1,'R₂':1,'R₃':1,'R₄':1,'CH₃':1,'CH₂':2,'CH':3,'NH₂':1,'NH':2,'OH':1}));
     const test=(ok,msg)=>{if(!ok)throw Error('Schéma refusé · '+msg)};
     const a=g?.atoms;
@@ -1256,11 +1270,11 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       }
       intervals.sort((a,b)=>a[0]-b[0]);
       test(intervals[0][0]===0&&intervals.slice(1).every(([x],i)=>x===intervals[i][1]+2),'séparation des molécules incorrecte.');
-      return {xy,b,edges,w:Math.max(...xy.map(p=>p[0])),h:Math.max(...xy.map(p=>p[1]))};
+      return {xy,b,edges,intervals,w:Math.max(...xy.map(p=>p[0])),h:Math.max(...xy.map(p=>p[1]))};
     }
     const l=side(g.before),r=side(g.after);
     test([...l.edges].some(([k,n])=>r.edges.get(k)!==n),'aucune transformation détectée.');
-    const w=120+Math.max(l.w,r.w)*100,h=300+(l.h+r.h)*84,ink='#142c40';
+    const w=120+Math.max(l.w,r.w)*100,h=300+(names?116:0)+(l.h+r.h)*84,ink='#142c40';
     let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><rect width="100%" height="100%" fill="white"/>';
     const line=(x,y,u,v,c,t)=>svg+='<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+t+'" stroke-linecap="round"/>';
     function paint(s,other,y0,color){
@@ -1282,8 +1296,11 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       const used=new Set(s.xy.map(p=>p[0]));
       for(let x=1;x<s.w;x++)if(!used.has(x)&&used.has(x-1))text((w-s.w*100)/2+100*x,y0+Math.round(s.h/2)*84,'+');
     }
-    paint(l,r,55,'#c54b06');paint(r,l,h-55-r.h*84,'#00835a');
-    const y=55+l.h*84+95;
+    paint(l,r,55,'#c54b06');paint(r,l,h-55-r.h*84-(names?58:0),'#00835a');
+    if(names)[l,r].forEach((side,j)=>side.intervals.forEach(([a,b],k)=>{
+      svg+=rxCaption(names[j][k],(w-side.w*100)/2+(a+b)*50,j?h-36:55+l.h*84+73,25);
+    }));
+    const y=55+l.h*84+95+(names?58:0);
     line(w/2,y-32,w/2,y+20,ink,4);
     return svg+'<path d="M'+(w/2-12)+' '+(y+15)+'h24l-12 20Z" fill="'+ink+'"/></svg>';
   }
@@ -1304,6 +1321,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       after:{xy:[[0,1],[1,1],[1,0],[1,2],[2,1],[2,0],[10,1],[11,1],[9,1],[3,1],[3,2],[4,1],[4,0],[4,2],[5,1],[5,0],[6,1],[7,1]],bonds:[...fixed,[4,9,1],[8,6,1]]}};
   }
   function rxPresent(svg,file,key,price){
+    $('rxNameToggle').hidden=true;
     $('rxError').textContent='';$('rxAtlas').hidden=true;$('rxBrowse').setAttribute('aria-pressed','false');
     $('rxNav').hidden=true;$('rxTitleLocal').textContent='';$('rxLegend').textContent='';
     $('rxForm').hidden=true;$('rxLocal').hidden=false;
@@ -1431,7 +1449,131 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   const atlasGroups=[mem,sph,met,aaGroup,ptm,sig,sugar];
   atlas.sort((a,b)=>atlasGroups.indexOf(a.group)-atlasGroups.indexOf(b.group));
   // Tokens represent bonded groups. : is a vertical double bond, ^ a side chain.
+  const rxNamesByTitle={
+    "Phospholipase A1 · hydrolyse en sn-1":"Glycérophospholipide|Eau>2-acyl-lysophospholipide|Acide gras (R₁)",
+    "Réacylation du lysophospholipide en sn-1":"2-acyl-lysophospholipide|Acyl-CoA (R₁)>Glycérophospholipide|Coenzyme A",
+    "Phospholipase A2 · hydrolyse en sn-2":"Glycérophospholipide|Eau>1-acyl-lysophospholipide|Acide gras (R₂)",
+    "Réacylation du lysophospholipide en sn-2":"1-acyl-lysophospholipide|Acyl-CoA (R₂)>Glycérophospholipide|Coenzyme A",
+    "Phospholipase C · diacylglycérol":"Glycérophospholipide|Eau>Diacylglycérol|Tête polaire phosphorylée",
+    "Phospholipase D · acide phosphatidique":"Glycérophospholipide|Eau>Acide phosphatidique|Alcool de la tête polaire",
+    "Phosphatidylsérine → phosphatidyléthanolamine":"Phosphatidylsérine>Phosphatidyléthanolamine|Dioxyde de carbone",
+    "Phosphatidyléthanolamine → phosphatidylcholine":"Phosphatidyléthanolamine|3 S-adénosylméthionines>Phosphatidylcholine|3 S-adénosylhomocystéines|3 protons",
+    "Phosphatase de l’acide phosphatidique":"Acide phosphatidique|Eau>Diacylglycérol|Phosphate inorganique",
+    "Diacylglycérol kinase":"Diacylglycérol|Adénosine triphosphate>Acide phosphatidique|Adénosine diphosphate",
+    "Hydrolyse d’un ester":"Ester|Eau>Acide carboxylique|Alcool",
+    "Estérification d’un acide gras":"Acide gras|Alcool>Ester|Eau",
+    "Peroxydation lipidique · capture de dioxygène":"Radical lipidique|Dioxygène>Radical peroxyle",
+    "Peroxydation lipidique · propagation":"Radical peroxyle|Lipide>Hydroperoxyde lipidique|Radical lipidique",
+    "Kennedy · synthèse de phosphatidylcholine":"Diacylglycérol|CDP-choline>Phosphatidylcholine|Cytidine monophosphate",
+    "Kennedy · synthèse de phosphatidyléthanolamine":"Diacylglycérol|CDP-éthanolamine>Phosphatidyléthanolamine|Cytidine monophosphate",
+    "Phosphatidylsérine synthase 1":"Phosphatidylcholine|Sérine>Phosphatidylsérine|Choline",
+    "Phosphatidylsérine synthase 2":"Phosphatidyléthanolamine|Sérine>Phosphatidylsérine|Éthanolamine",
+    "Estérification du cholestérol · SOAT":"Cholestérol|Acyl-CoA>Ester de cholestérol|Coenzyme A",
+    "Hydrolyse d’un ester de cholestérol":"Ester de cholestérol|Eau>Cholestérol|Acide gras",
+    "Synthèse de cardiolipine · mitochondrie":"Phosphatidylglycérol|CDP-diacylglycérol>Cardiolipine|Cytidine monophosphate",
+    "Activation d’un acide gras":"Acide gras|Coenzyme A|Adénosine triphosphate>Acyl-CoA|Adénosine monophosphate|Pyrophosphate",
+    "Sphingomyélinase":"Sphingomyéline|Eau>Céramide|Phosphocholine",
+    "Céramidase":"Céramide|Eau>Sphingosine|Acide gras",
+    "Céramide synthase":"Sphingosine|Acyl-CoA>Céramide|Coenzyme A",
+    "Sphingosine kinase":"Sphingosine|Adénosine triphosphate>Sphingosine-1-phosphate|Adénosine diphosphate",
+    "S-palmitoylation de la cystéine":"Résidu de cystéine|Palmitoyl-CoA>Cystéine S-palmitoylée|Coenzyme A",
+    "Dépalmitoylation":"Cystéine S-palmitoylée|Eau>Résidu de cystéine|Acide palmitique",
+    "N-myristoylation de la glycine":"Glycine N-terminale|Myristoyl-CoA>Glycine N-myristoylée|Coenzyme A",
+    "Farnésylation de la cystéine":"Résidu de cystéine|Farnésyl diphosphate>Cystéine farnésylée|Pyrophosphate",
+    "Sphingomyéline synthase":"Céramide|Phosphatidylcholine>Sphingomyéline|Diacylglycérol",
+    "Glucosylcéramide synthase":"Céramide|UDP-glucose>Glucosylcéramide|Uridine diphosphate",
+    "Glucocérébrosidase":"Glucosylcéramide|Eau>Céramide|Glucose",
+    "Méthylation de la cytosine de l’ADN":"Cytosine|S-adénosylméthionine>5-méthylcytosine|S-adénosylhomocystéine|Proton",
+    "Désamination de la 5-méthylcytosine":"5-méthylcytosine|Eau>Thymine|Ammoniac",
+    "Désamination de la cytosine":"Cytosine|Eau>Uracile|Ammoniac",
+    "Dimère de thymines sous UV":"Deux thymines voisines>Dimère cyclobutane de thymines",
+    "Oxydation par TET · étape 1 · CH₃ → CH₂OH":"5-méthylcytosine|2-oxoglutarate|Dioxygène>5-hydroxyméthylcytosine|Succinate|Dioxyde de carbone",
+    "Oxydation par TET · étape 2 · CH₂OH → CHO":"5-hydroxyméthylcytosine|2-oxoglutarate|Dioxygène>5-formylcytosine|Succinate|Dioxyde de carbone|Eau",
+    "Oxydation par TET · étape 3 · CHO → COOH":"5-formylcytosine|2-oxoglutarate|Dioxygène>5-carboxylcytosine|Succinate|Dioxyde de carbone",
+    "Monométhylation de la lysine":"Résidu de lysine|S-adénosylméthionine>Monométhyllysine|S-adénosylhomocystéine|Proton",
+    "Diméthylation de la lysine":"Monométhyllysine|S-adénosylméthionine>Diméthyllysine|S-adénosylhomocystéine|Proton",
+    "Triméthylation de la lysine":"Diméthyllysine|S-adénosylméthionine>Triméthyllysine|S-adénosylhomocystéine|Proton",
+    "Méthylation de l’arginine":"Résidu d’arginine|S-adénosylméthionine>Monométhylarginine|S-adénosylhomocystéine|Proton",
+    "O-méthylation d’un hydroxyle":"Alcool ou phénol|S-adénosylméthionine>Éther méthylique|S-adénosylhomocystéine|Proton",
+    "Méthylation d’un carboxylate":"Carboxylate|S-adénosylméthionine>Ester méthylique|S-adénosylhomocystéine",
+    "Reméthylation de l’homocystéine":"Homocystéine|5-méthyltétrahydrofolate>Méthionine|Tétrahydrofolate",
+    "Synthèse de la SAM":"Méthionine|Adénosine triphosphate|Eau>S-adénosylméthionine|Pyrophosphate|Phosphate inorganique",
+    "Hydrolyse de la SAH":"S-adénosylhomocystéine|Eau>Homocystéine|Adénosine",
+    "Liaison peptidique · condensation":"Acide aminé 1|Acide aminé 2>Dipeptide|Eau",
+    "Hydrolyse de la liaison peptidique":"Dipeptide|Eau>Acide aminé 1|Acide aminé 2",
+    "Glycine + alanine → glycylalanine":"Glycine|Alanine>Glycylalanine|Eau",
+    "Alanine + glycine → alanylglycine":"Alanine|Glycine>Alanylglycine|Eau",
+    "Oxydation des cystéines · pont disulfure":"Cystéine 1|Cystéine 2|Peroxyde d’hydrogène>Résidus reliés par un pont disulfure|Eau|Eau",
+    "Réduction d’un pont disulfure":"Disulfure|2 glutathions réduits>Thiol 1|Thiol 2|Glutathion oxydé",
+    "Glutathion peroxydase":"2 glutathions réduits|Peroxyde d’hydrogène>Glutathion oxydé|2 molécules d’eau",
+    "Transamination · bilan général":"Acide α-aminé|2-oxoglutarate>Acide α-cétonique|Glutamate",
+    "ALAT · Alanine → pyruvate":"Alanine|2-oxoglutarate>Acide pyruvique|Glutamate",
+    "ASAT · Aspartate → oxaloacétate":"Acide aspartique|2-oxoglutarate>Acide oxaloacétique|Glutamate",
+    "Décarboxylation · Glutamate → GABA":"Acide glutamique>Acide γ-aminobutyrique|Dioxyde de carbone",
+    "Décarboxylation · Histidine → histamine":"Histidine>Histamine|Dioxyde de carbone",
+    "Décarboxylation · L-DOPA → dopamine":"L-DOPA>Dopamine|Dioxyde de carbone",
+    "Décarboxylation · 5-hydroxytryptophane → sérotonine":"5-hydroxytryptophane>Sérotonine|Dioxyde de carbone",
+    "Décarboxylation · Ornithine → putrescine":"Ornithine>Putrescine|Dioxyde de carbone",
+    "Glutaminase · glutamine → glutamate":"Glutamine|Eau>Acide glutamique|Ammoniac",
+    "Asparaginase · asparagine → aspartate":"Asparagine|Eau>Acide aspartique|Ammoniac",
+    "Glutamine synthétase":"Acide glutamique|Ammoniac|Adénosine triphosphate>Glutamine|Adénosine diphosphate|Phosphate inorganique",
+    "Désamination oxydative du glutamate":"Glutamate|NAD⁺ oxydé|Eau>2-oxoglutarate|Ammonium|NADH réduit|Proton",
+    "Zwitterion d’un acide aminé":"Acide aminé non ionisé>Acide aminé zwitterionique",
+    "Arginase · arginine → ornithine":"Arginine|Eau>Ornithine|Urée",
+    "Sérine hydroxyméthyltransférase":"Sérine|Tétrahydrofolate>Glycine|5,10-méthylènetétrahydrofolate|Eau",
+    "Sérine déshydratase":"Sérine>Acide pyruvique|Ammoniac",
+    "Phénylalanine hydroxylase":"Phénylalanine|Tétrahydrobioptérine|Dioxygène>Tyrosine|Dihydrobioptérine|Eau",
+    "Acétylation de la lysine":"Résidu de lysine|Acétyl-CoA>Acétyllysine|Coenzyme A",
+    "Désacétylation de la lysine":"Acétyllysine|Eau>Résidu de lysine|Acide acétique",
+    "Ubiquitination de la lysine":"Ubiquitine liée à l’enzyme|Résidu de lysine>Lysine ubiquitinée|Enzyme libre",
+    "Déubiquitination":"Lysine ubiquitinée|Eau>Ubiquitine|Résidu de lysine",
+    "Phosphorylation de la sérine":"Résidu de sérine|Adénosine triphosphate>Phosphosérine|Adénosine diphosphate",
+    "Déphosphorylation de la sérine":"Phosphosérine|Eau>Résidu de sérine|Phosphate inorganique",
+    "Phosphorylation de la thréonine":"Résidu de thréonine|Adénosine triphosphate>Phosphothréonine|Adénosine diphosphate",
+    "Déphosphorylation de la thréonine":"Phosphothréonine|Eau>Résidu de thréonine|Phosphate inorganique",
+    "Phosphorylation de la tyrosine":"Résidu de tyrosine|Adénosine triphosphate>Phosphotyrosine|Adénosine diphosphate",
+    "Déphosphorylation de la tyrosine":"Phosphotyrosine|Eau>Résidu de tyrosine|Phosphate inorganique",
+    "O-glycosylation de la sérine":"Résidu de sérine|UDP-N-acétylgalactosamine>Sérine O-glycosylée|Uridine diphosphate",
+    "Hydroxylation de la proline":"Résidu de proline|2-oxoglutarate|Dioxygène>4-hydroxyproline|Succinate|Dioxyde de carbone",
+    "Hydrolyse de l’ATP":"Adénosine triphosphate|Eau>Adénosine diphosphate|Phosphate inorganique|Proton",
+    "Hydrolyse du GTP":"Guanosine triphosphate|Eau>Guanosine diphosphate|Phosphate inorganique|Proton",
+    "Adénylate cyclase · ATP → AMPc":"Adénosine triphosphate>Adénosine monophosphate cyclique|Pyrophosphate",
+    "Guanylate cyclase · GTP → GMPc":"Guanosine triphosphate>Guanosine monophosphate cyclique|Pyrophosphate",
+    "Phosphodiestérase · AMPc → AMP":"Adénosine monophosphate cyclique|Eau>Adénosine 5′-monophosphate",
+    "PI3K · PIP₂ → PIP₃":"Phosphatidylinositol 4,5-bisphosphate|Adénosine triphosphate>Phosphatidylinositol 3,4,5-trisphosphate|Adénosine diphosphate",
+    "PTEN · PIP₃ → PIP₂":"Phosphatidylinositol 3,4,5-trisphosphate|Eau>Phosphatidylinositol 4,5-bisphosphate|Phosphate inorganique",
+    "PLC · PIP₂ → DAG et IP₃":"Phosphatidylinositol 4,5-bisphosphate|Eau>Diacylglycérol|Inositol 1,4,5-trisphosphate",
+    "ADN polymérase · élongation":"Brin d’ADN|Désoxyribonucléoside triphosphate>Brin d’ADN allongé|Pyrophosphate",
+    "Hydrolyse du pyrophosphate":"Pyrophosphate|Eau>2 phosphates inorganiques",
+    "Hexokinase · glucose → glucose-6-phosphate":"Glucose|Adénosine triphosphate>Glucose-6-phosphate|Adénosine diphosphate",
+    "Lactate déshydrogénase":"Pyruvate|NADH réduit|Proton>Lactate|NAD⁺ oxydé",
+    "Pyruvate déshydrogénase":"Pyruvate|Coenzyme A|NAD⁺ oxydé>Acétyl-CoA|Dioxyde de carbone|NADH réduit",
+    "Hydrolyse d’une liaison glycosidique":"Glycoside|Eau>Ose|Alcool",
+    "Glycogène synthase":"Glycogène|UDP-glucose>Glycogène allongé|Uridine diphosphate"
+  };
+  for(const item of atlas)item.names=rxNamesByTitle[item.title]?.split('>').map(row=>row.split('|'));
+  let rxShowNames=store.get('simpleIA.showChemicalNames',true)!==false;
+  function rxNameWidth(name,size){
+    return Math.ceil([...name].reduce((w,c)=>w+(/[il .’′]/.test(c)?.36:/[MmWw]/.test(c)?.94:.65),0)*size)+8;
+  }
+  function rxCaption(name,x,y,size=21){
+    return '<text class="species" x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="middle" fill="#115f68" font-weight="600" font-family="DejaVu Sans,Arial,sans-serif">'+name+'</text>';
+  }
+  function rxNamedControls(item){
+    $('rxNameToggle').hidden=!item.names;
+    $('rxNameToggle').textContent=rxShowNames?'Masquer les noms':'Afficher les noms';
+    $('rxNameToggle').setAttribute('aria-pressed',String(rxShowNames));
+    if(item.names&&rxShowNames){
+      const label=item.names.map(row=>row.join(' + ')).join(' → ');
+      $('rxArt').firstElementChild.setAttribute('aria-label',item.title+'. '+label);
+    }
+  }
+  $('rxNameToggle').onclick=()=>{
+    rxShowNames=!rxShowNames;store.set('simpleIA.showChemicalNames',rxShowNames);
+    atlasDraw(atlasActive);
+  };
   function atlasSvg(item){
+    const names=rxShowNames?item.names:null;
     const dark='#142d43',accent='#00775d',lost='#bc510a',font='DejaVu Sans,Arial,sans-serif';
     const out=[];
     const width=t=>Array.from(t.replaceAll('@','')).reduce((n,c)=>n+(/[₀-₉⁺⁻²³ᵢ]/.test(c)?14:/[il′()]/.test(c)?11:21),0);
@@ -1498,7 +1640,34 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
         txt(x+w-rows[3].w-38,y,'+');drawRow(rows[3],x+w-rows[3].w,y,c);
       }};
     }
-    const l=block(item.start),r=block(item.end);
+    function namedBlock(raw,names){
+      if(!names)return block(raw);
+      const lipid=Array.isArray(raw);
+      const parts=lipid?[raw.slice(0,3),raw[3]]:raw.split(' + ');
+      const cells=parts.map((part,i)=>{
+        const lipidArm=Array.isArray(part);
+        const rows=(lipidArm?part:[part]).map(row);
+        const base=Math.max(...rows.map(r=>r.w))+(lipidArm?24:0);
+        const name=names[i],w=Math.max(base,rxNameWidth(name,21));
+        return {name,w,t:lipidArm?201:rows[0].top+21,b:lipidArm?201:rows[0].bottom+21,draw(x,y,c){
+          const u=x+(w-base)/2;
+          if(!lipidArm)return drawRow(rows[0],u,y,c);
+          rows.forEach((r,j)=>drawRow(r,u+14,y+(j-1)*114,c));
+          for(const d of [-1,1])line(u+24,y+d*19,u+24,y+d*94);
+        }};
+      });
+      const top=Math.max(...cells.map(v=>v.t)),bottom=Math.max(...cells.map(v=>v.b));
+      return {w:cells.reduce((n,v)=>n+v.w+54,-54),t:top,b:bottom+50,draw(x,y,c){
+        for(const [i,v] of cells.entries()){
+          if(i)txt(x-27,y,'+');
+          v.draw(x,y,c);
+          out.push(rxCaption(v.name,x+v.w/2,y+bottom+33,21));
+          x+=v.w+54;
+        }
+      }};
+    }
+    const l=namedBlock(item.start,names?.[0]),r=namedBlock(item.end,names?.[1]);
+
     const across=l.w+r.w<790||Array.isArray(item.start);
     const w=across?l.w+r.w+204:Math.max(l.w,r.w)+100;
     const h=across?Math.max(l.t,r.t)+Math.max(l.b,r.b)+94:l.t+l.b+r.t+r.b+192;
@@ -1511,7 +1680,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><rect width="100%" height="100%" fill="white"/>'+out.join('')+'</svg>';
   }
   // Planar connectivity of the inositol head. Fixed numbering clockwise from the left.
-  function rxInositol(kind){
+  function rxInositol(kind,names){
     let out='';
     const ink='#142d43',green='#00775d',orange='#bc510a';
     function line(x,y,u,v,c=ink,w=3){out+='<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'}
@@ -1542,7 +1711,9 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     line(683,210,768,210);out+='<path fill="'+ink+'" d="M782 210l-20 -9v18Z"/>';
     label(728,174,kind==='kinase'?'ATP':'H₂O');
     label(728,260,kind==='kinase'?'ADP':kind==='pten'?'Pᵢ':'DAG');
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="420" viewBox="0 0 1460 420"><rect width="100%" height="100%" fill="white"/>'+out+'</svg>';
+    const height=names?490:420;
+    if(names)out+=rxCaption(names[0][0],340,460,24)+rxCaption(names[1][kind==='plc'?1:0],1120,460,24)+rxCaption(names[0][1],728,133,20)+rxCaption(names[1][kind==='plc'?0:1],728,300,20);
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="'+height+'" viewBox="0 0 1460 '+height+'" ><rect width="100%" height="100%" fill="white"/>'+out+'</svg>';
   }
   function atlasDraw(i){
     const item=atlas[i];if(!item)return;
@@ -1552,15 +1723,15 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     let svg,info=note;
     const inositol=title.startsWith('PI3K')?'kinase':title.startsWith('PTEN')?'pten':title.startsWith('PLC ·')?'plc':'';
     if(inositol){
-      svg=rxInositol(inositol);
+      svg=rxInositol(inositol,rxShowNames?item.names:null);
       info+=' Cycle de l’inositol en projection plane, sans stéréochimie. C1 à gauche, C3 en haut à droite. DAG désigne le fragment diacylglycéryle ou le diacylglycérol libéré. Le coréactif figure au-dessus de la flèche et le coproduit en dessous.';
     }
     else if(end)svg=atlasSvg(item);
-    else if(start==='dnaMe'||start==='dnaT')svg=reactionSvg(false,start);
+    else if(start==='dnaMe'||start==='dnaT')svg=reactionSvg(false,start,rxShowNames?item.names:null);
     else{
       const g=rxTemplate(start==='protease'?'peptide':start);
       if(start==='protease')[g.before,g.after]=[g.after,g.before];
-      svg=rxGraph(g);
+      svg=rxGraph(g,rxShowNames?item.names:null);
       info=start==='disulfure'?'Exemple avec H₂O₂ comme oxydant. R₁ et R₂ représentent le reste des résidus.':start==='peptide'||start==='protease'?'R₁ et R₂ sont les chaînes latérales. Bilan en formes neutres, sans détail du mécanisme.':'Bilan simplifié en formes neutres.';
     }
     const key=title+' — '+info;
@@ -1571,13 +1742,13 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       (end?'Vue condensée. Cofacteurs abrégés, protonation simplifiée. ':'')+
       (end&&!inositol&&!/[~@]/.test(JSON.stringify([start,end]))?'Bilan global.':'Orange pour le site initial, vert pour le site transformé.');
     $('rxNav').hidden=false;
-    atlasActive=i;
+    atlasActive=i;rxNamedControls(item);
   }
   let atlasActive=0;
   const atlasNorm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/₂/g,'2').replace(/₃/g,'3').replace(/[^a-z0-9]+/g,' ').trim();
   function atlasMatches(){
     const group=$('rxFamily').value,words=atlasNorm($('rxFilter').value).split(' ').filter(w=>!['de','du','la','d','un','une','l','le','des'].includes(w));
-    return atlas.map((d,i)=>({d,i})).filter(({d})=>(!group||d.group===group)&&words.every(w=>atlasNorm(d.group+' '+d.title+' '+d.aliases+' '+d.note).includes(w)));
+    return atlas.map((d,i)=>({d,i})).filter(({d})=>(!group||d.group===group)&&words.every(w=>atlasNorm([d.group,d.title,d.aliases,d.note,...(d.names||[]).flat()].join(' ')).includes(w)));
   }
   function atlasList(){
     const list=atlasMatches();
@@ -1683,11 +1854,12 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     $('rxPrice').textContent='Schéma intégré · Gratuit';
     atlasActive=atlas.findIndex(d=>d.start===(dimer?'thy':'cyt'));
     rx.scrollTop=0;$('rxTitleLocal').textContent=atlas[atlasActive].title;$('rxNav').hidden=false;
-    const svg=reactionSvg(dimer);
+    const svg=reactionSvg(dimer,'',rxShowNames?atlas[atlasActive].names:null);
     $('rxArt').scrollLeft=0;$('rxArt').innerHTML=svg;
     $('rxKey').textContent=dimer?'Deux thymines voisines du même brin. Sous UV, deux nouvelles liaisons forment le cycle vert. R désigne le reste du nucléotide côté sucre. Vue plane, sans stéréochimie.':'Le groupe NH₂ est remplacé par un oxygène lié par une double liaison. En bas, la paire C–G devient un mésappariement U–G. R désigne le reste du nucléotide côté sucre.';
     $('rxArt').firstElementChild.setAttribute('aria-label',$('rxKey').textContent);
     $('rxSave').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    rxNamedControls(atlas[atlasActive]);
     $('rxSave').download=dimer?'dimere-thymines.svg':'cytosine-uracile.svg';
   }
   for(const id of ['rxC','rxT','rxFree'])$(id).onclick=()=>chooseReaction(id);

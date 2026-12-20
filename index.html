@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v254 — Sol et Terra -->
+<!-- SimpleBrain v258 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -262,8 +262,29 @@
     .topbar {grid-template-columns:34px 32px 40px repeat(3,32px) minmax(0,1fr) 32px 34px;column-gap:2px}
     .topbar .cost-counters {flex-direction:column;gap:0;line-height:14px;padding:1px}
   }
+  .sb-fold {border:1px solid #494949;border-radius:12px;padding:12px;margin:12px 0}
+  .sb-fold summary {cursor:pointer;font-weight:600}
+  .sb-fold .comparison-toggle {display:block;width:100%;height:auto;padding:10px;margin:8px 0}
+  .sb-fold .quick-toggle {display:inline-flex;margin:10px 0}
+  #booksDialog {width:min(640px,95vw);max-height:85dvh;background:#222;color:#eee;border:1px solid #555;border-radius:16px;line-height:1.55;padding:20px}
+  #booksDialog h2 {font-size:18px;margin:0}
+  #booksDialog p {font-size:14px}
+  #booksDialog form {display:flex;gap:7px;flex-wrap:wrap}
+  #booksDialog input {min-width:0;flex:1;background:#171717;color:#fff;border:1px solid #666;padding:10px;border-radius:9px}
+  #booksDialog button {border-radius:8px;padding:8px;color:#c2f5e4;background:#203d34;border:1px solid #477969;cursor:pointer}
+  #bookResults section {margin:14px 0;padding:14px;background:#303232;border-radius:10px;overflow-wrap:anywhere}
+  #toolsMenu {background:#232525;color:#eee;border:1px solid #555;border-radius:16px;width:min(330px,90vw);padding:16px}
+  #toolsMenu::backdrop {background:#0008}
+  #toolsMenu button {display:flex;align-items:center;gap:12px;color:#eee;background:#313434;border:0;border-radius:9px;padding:11px;width:100%;height:auto;margin:6px 0;cursor:pointer}
+  #toolsMenu button:hover {background:#424948}
+  #toolsMenu .tool-label,#toolsMenu .long-label{display:inline}
+  #toolsMenu svg {width:20px;height:20px}
+  #toolsMenu #toolsClose {float:right;width:auto;padding:4px 10px;margin:0}
+  #toolsMenu h2 {font-size:17px;margin:6px 0 16px}
+  #studyMode {overflow-wrap:anywhere}
   .study-tools {display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font:12px system-ui;color:#bbb}
   .study-tools button {border:1px solid #536762;border-radius:12px;background:#23322f;color:#b5eee0;cursor:pointer;font:inherit;padding:5px 10px;min-height:32px}
+  #compactContext[aria-pressed=true] {border-color:#64dabc;background:#16574b}
   .study-tools button:hover {background:#324a45}
   .study-tools button:disabled {opacity:.55;cursor:default}
   #reactionBtn {color:#81dfcf;display:inline-grid;place-items:center;padding:0}
@@ -347,18 +368,23 @@
   <main id="mainContent">
     <header class="topbar">
       <button class="icon" id="toggleSidebar" title="Replier ou afficher l’historique" aria-label="Replier ou afficher l’historique" aria-controls="historyPanel" aria-expanded="false">☰</button>
-      <select class="select" id="model" aria-label="Modèle OpenRouter"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><button class="comparison-toggle" id="comparisonBtn" title="Comparer trois IA" aria-label="Comparer trois IA" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="9.25" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="16.5" y="4" width="5.5" height="16" rx="1.2"></rect></svg></button><button class="comparison-toggle" id="slmComparisonBtn" title="Comparer quatre IA économiques" aria-label="Comparer quatre IA économiques" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.2"></circle><circle cx="19" cy="5" r="2.2"></circle><circle cx="5" cy="19" r="2.2"></circle><circle cx="19" cy="19" r="2.2"></circle><path d="m13 4-5 9h4l-1 7 5-10h-4z"></path></svg></button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button type="button" class="quick-toggle" id="haikuBtn" aria-label="Claude Haiku 5.5 par défaut en mode rapide" aria-pressed="false">H<span>aiku</span></button><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button class="quick-toggle" id="expandAnswerBtn" title="Approfondir · 1 200 mots maximum" aria-label="Approfondir · 1 200 mots maximum" aria-pressed="false">📝</button><button class="quick-toggle" id="antiHallucinationBtn" title="Rigueur renforcée : projet, science et médecine" aria-label="Rigueur renforcée : projet, science et médecine" aria-pressed="false">🛡</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost cost-counters"><span class="cost-counter" id="dailyCost" title="Coût des réponses du jour">$0.00</span><span class="cost-counter" id="monthlyCost" title="Coût cumulé du mois en cours">$0.00</span></div><button class="icon" id="settingsBtn" title="Clés et réglages" aria-label="Clés et réglages">⚙</button>
+      <select class="select" id="model" aria-label="Modèle OpenRouter"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button type="button" class="quick-toggle" id="haikuBtn" aria-label="Claude Haiku 5.5 par défaut en mode rapide" aria-pressed="false">H<span>aiku</span></button><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button class="quick-toggle" id="expandAnswerBtn" title="Approfondir · 1 200 mots maximum" aria-label="Approfondir · 1 200 mots maximum" aria-pressed="false">📝</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost cost-counters"><span class="cost-counter" id="dailyCost" title="Coût des réponses du jour">$0.00</span><span class="cost-counter" id="monthlyCost" title="Coût cumulé du mois en cours">$0.00</span></div><button class="icon" id="settingsBtn" title="Clés et réglages" aria-label="Clés et réglages">⚙</button>
     </header>
     <section class="settings" id="settings">
       <div class="settings-head"><h2>Compte et paramètres</h2><button class="settings-close" id="closeSettings" title="Fermer les réglages" aria-label="Fermer les réglages">×</button></div><p>Les modèles sont accessibles par une passerelle sécurisée. Aucune clé API n’est conservée sur cet appareil.</p>
       <div class="sync-box"><div class="sync-title">Synchronisation des conversations</div><div id="authLoggedOut"><label class="field"><span>E-mail</span><input id="authEmail" type="email" autocomplete="email" placeholder="vous@exemple.fr"></label><label class="field"><span>Mot de passe Supabase</span><input id="authPassword" type="password" autocomplete="current-password" placeholder="12 caractères ou plus"></label><div class="sync-actions"><button class="test-key" id="signIn">Se connecter</button><button class="test-key" id="signUp">Créer le compte</button></div></div><div id="authLoggedIn" hidden><div class="hint" id="authUser"></div><div class="sync-actions"><button class="test-key" id="syncNow">Synchroniser</button><button class="signout" id="signOut">Déconnexion</button></div></div><div class="sync-status" id="syncStatus"></div></div>
+      <div class="hint" id="ledgerStatus">Registre des dépenses par compte</div>
+      <label class="field">Seuil d’alerte mensuel en dollars (facultatif)<input type="number" min="0" step="0.01" id="budgetAlert" placeholder="Sans alerte"></label>
       <div class="agent-settings"><label class="field"><span>Agent professeur-chercheur</span><div class="research-line"><span class="hint" id="agentHint">Applique le prompt pédagogique à cette conversation.</span><label class="switch"><input id="agentMode" type="checkbox"><span></span></label></div></label><label class="field"><span>Prompt système de l’agent</span><textarea id="agentPrompt" rows="18" spellcheck="false"></textarea></label><button class="agent-reset" id="resetAgentPrompt" type="button">Restaurer le prompt fourni</button></div>
-      <label class="field" id="researchField"><span>Recherche approfondie</span><div class="research-line"><span class="hint" id="researchHint">Web et sources actuelles ; peut augmenter la durée et le coût.</span><label class="switch"><input id="deepResearch" type="checkbox"><span></span></label></div></label>
+      <label class="field" id="researchField"><span>Recherche Web</span><div class="research-line"><span class="hint" id="researchHint">Web et sources actuelles ; peut augmenter la durée et le coût.</span><label class="switch"><input id="deepResearch" type="checkbox"><span></span></label></div></label>
+      <details class="sb-fold"><summary>Laboratoire IA</summary>
+      <p class="hint">Chaque comparaison lance plusieurs demandes payantes. Pour quitter, désactive le choix actif.</p>
+      <button class="comparison-toggle" id="comparisonBtn" title="Comparer trois IA" aria-label="Comparer trois IA" aria-pressed="false">Comparer trois IA</button><button class="comparison-toggle" id="slmComparisonBtn" title="Comparer quatre IA économiques" aria-label="Comparer quatre IA économiques" aria-pressed="false">Comparer quatre IA économiques</button>
+      </details><details class="sb-fold"><summary>Réglages avancés</summary><button class="quick-toggle" id="antiHallucinationBtn" title="Rigueur renforcée : projet, science et médecine" aria-label="Rigueur renforcée : projet, science et médecine" aria-pressed="false">🛡</button> Rigueur renforcée
       <label class="field" id="reasoningField"><span>Effort de raisonnement</span><select id="reasoningEffort"><option value="auto">Automatique — recommandé</option><option value="none">Désactivé</option><option value="minimal">Minimal</option><option value="low">Faible</option><option value="medium">Moyen</option><option value="high">Élevé</option><option value="xhigh">Très élevé</option><option value="max">Maximum</option></select><div class="hint" id="reasoningHint">Le réglage automatique utilise le niveau recommandé par le modèle.</div></label>
       <div class="grid"><label class="field"><span>Température</span><input id="temperature" type="number" min="0" max="2" step="0.1"></label><label class="field"><span>Tokens maximum</span><input id="maxTokens" type="number" min="32" max="8192" step="1"></label></div>
       <label><input id="autoTokens" type="checkbox"> Plafond automatique selon le mode</label>
-      <small>Normal 2 048 · Approfondir ou Web 4 096 · Professeur 8 192 tokens maximum</small>
-      <div class="hint">Standard 2 048 · Approfondir 4 096 · Professeur 8 192 tokens</div>
+      <small>Adaptatif 2 048 · Approfondir et synthèse 3 584 · Professeur 6 144 tokens</small>
       <div class="grid"><label class="field"><span>Top‑p</span><input id="topP" type="number" min="0" max="1" step="0.05"></label><label class="field"><span>Top‑k (si pris en charge)</span><input id="topK" type="number" min="1" step="1" placeholder="Défaut"></label></div>
       <div class="grid"><label class="field"><span>Pénalité de fréquence</span><input id="frequencyPenalty" type="number" min="-2" max="2" step="0.1"></label><label class="field"><span>Pénalité de présence</span><input id="presencePenalty" type="number" min="-2" max="2" step="0.1"></label></div>
       <label class="field"><span>Graine aléatoire / seed (si prise en charge)</span><input id="seed" type="number" step="1" placeholder="Laisser vide"></label>
@@ -366,22 +392,30 @@
       <div class="grid"><label class="field"><span>Tarif entrée ($ / 1 M tokens)</span><input id="inputPrice" type="number" min="0" step="0.0001"></label><label class="field"><span>Tarif sortie ($ / 1 M tokens)</span><input id="outputPrice" type="number" min="0" step="0.0001"></label></div><div class="hint">Tarifs préremplis automatiquement pour les modèles connus ; vous pouvez les corriger si besoin.</div>
       <label class="field"><span>Instruction système (facultatif)</span><input id="systemPrompt" placeholder="Ex. Réponds toujours en français."></label>
       <label><input type="checkbox" id="useSystemPrompt"> Appliquer l’instruction personnalisée à cette conversation</label>
-      <div class="prompt-settings-box"><div class="sync-title">Mes prompts</div><div class="hint">Créez des catégories et conservez vos prompts avec un titre et un contenu.</div><button id="openPromptLibrarySettings" type="button">📚 Ouvrir la bibliothèque</button></div>
+      </details><div class="prompt-settings-box"><div class="sync-title">Mes prompts</div><div class="hint">Créez des catégories et conservez vos prompts avec un titre et un contenu.</div><button id="openPromptLibrarySettings" type="button">📚 Ouvrir la bibliothèque</button></div>
       <button class="danger" id="clearAll">Effacer tout l’historique</button>
     </section>
     <div class="chat-workspace" id="chatWorkspace"><div class="conversation-surface">
     <section class="messages" id="messages"></section>
-    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button type="button" class="draw-image" id="reactionBtn" title="Dessiner des molécules et des réactions" aria-label="Dessiner des molécules et des réactions"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6-3.5L15 8v7l-6 3.5L3 15zM6 9.5V14m9-6 4-2.5M15 15l4 2.5"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/></svg></button><button class="prompt-library-button" id="chapterBtn" type="button" title="Créer un chapitre illustré" aria-label="Créer un chapitre illustré"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6q3 0 3 3 0-3 3-3h6v15h-6q-3 0-3 2 0-2-3-2H3z M12 8v14 M6 10h3 M6 14h3 M15 10h3 M15 14h3"/></svg><span class="tool-label">Chapitre</span></button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false"><span aria-hidden="true">📚</span><span class="tool-label">Prompts</span></button><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6 M9 15l1-4 9-9 3 3-9 9z M17 4l3 3"/></svg><span class="tool-label">Notes</span></button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l4 4v16H5z M14 2v5h5 M9 11h6 M9 15h6 M9 18h4"/></svg><span class="tool-label">Document<span class="long-label"> complet</span></span></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div id="comparisonLineup" aria-live="polite" hidden></div><div class="study-tools">
+    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button type="button" class="draw-image" id="reactionBtn" title="Dessiner des molécules et des réactions" aria-label="Dessiner des molécules et des réactions"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6-3.5L15 8v7l-6 3.5L3 15zM6 9.5V14m9-6 4-2.5M15 15l4 2.5"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/></svg></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div id="comparisonLineup" aria-live="polite" hidden></div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
       <span id="studyMode"></span>
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
+      <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v254</small></section>
+    </div><small class="brainshift-version">Brainshift v258</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
 <aside class="notes-drawer" id="notesDrawer" aria-label="Carnet de notes" hidden><div class="notes-head"><h2>📓 Carnet de notes</h2><button class="notes-close" id="closeNotes" type="button" aria-label="Fermer le carnet">×</button></div><div class="notes-tools"><input id="notesSearch" type="search" placeholder="Rechercher dans les notes…" autocomplete="off"><button id="reloadNotes" type="button" title="Actualiser le carnet">↻</button><button class="primary" id="newBlankNote" type="button">＋ Note</button></div><div class="notes-list" id="notesList"></div><form class="note-editor" id="noteEditor" hidden><input id="noteId" type="hidden"><label><span>Extrait enregistré</span><div class="note-editor-quote" id="noteQuotePreview"></div></label><label><span>Note personnelle</span><textarea id="notePersonalText" placeholder="Ajoutez votre commentaire…"></textarea></label><label><span>Mots-clés séparés par des virgules</span><input id="noteTags" maxlength="500" placeholder="biologie, chromatine, révision"></label><label class="note-important-line"><input id="noteImportant" type="checkbox"> Marquer comme importante</label><div class="note-editor-actions"><button id="cancelNoteEdit" type="button">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form><div class="notes-status" id="notesStatus" role="status"></div></aside>
 <div class="selection-research" id="selectionResearch" role="dialog" aria-label="Actions sur le texte sélectionné" hidden><button id="selectionResearchBtn" type="button">⌕ Approfondir</button><span id="selectionNoteStatus" role="status" style="color:#abc5bc;padding:0 8px"></span></div>
 <div class="prompt-library" id="promptLibrary" role="dialog" aria-modal="true" aria-labelledby="promptLibraryTitle" hidden><section class="prompt-library-panel"><div class="prompt-library-head"><h2 id="promptLibraryTitle">Bibliothèque de prompts</h2><button class="prompt-library-close" id="closePromptLibrary" type="button" aria-label="Fermer">×</button></div><div class="prompt-library-tools"><select id="promptCategoryFilter" aria-label="Catégorie de prompts"></select><input id="promptSearch" type="search" placeholder="Rechercher un prompt…" autocomplete="off"><button class="primary" id="newPrompt" type="button">＋ Prompt</button></div><div class="prompt-library-actions"><button id="newPromptCategory" type="button">＋ Catégorie</button><button id="renamePromptCategory" type="button">Renommer la catégorie</button><button id="deletePromptCategory" type="button">Supprimer la catégorie</button></div><div class="prompt-library-list" id="promptLibraryList"></div><form class="prompt-editor" id="promptEditor" hidden><input id="promptId" type="hidden"><label><span>Titre du prompt</span><input id="promptTitle" required maxlength="140" autocomplete="off"></label><label><span>Catégorie</span><select id="promptCategory" required></select></label><label><span>Contenu</span><textarea id="promptContent" required spellcheck="true"></textarea></label><div class="prompt-editor-buttons"><button id="cancelPromptEdit" type="button">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form><div class="prompt-library-status" id="promptLibraryStatus" role="status"></div></section></div>
+<dialog id="toolsMenu" aria-labelledby="toolsTitle"><button type="button" id="toolsClose" aria-label="Fermer">×</button><h2 id="toolsTitle">Outils de lecture</h2><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6 M9 15l1-4 9-9 3 3-9 9z M17 4l3 3"/></svg><span class="tool-label">Notes</span></button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false"><span aria-hidden="true">📚</span><span class="tool-label">Prompts</span></button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l4 4v16H5z M14 2v5h5 M9 11h6 M9 15h6 M9 18h4"/></svg><span class="tool-label">Document<span class="long-label"> complet</span></span></button><button class="prompt-library-button" id="chapterBtn" type="button" title="Créer un chapitre illustré" aria-label="Créer un chapitre illustré"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6q3 0 3 3 0-3 3-3h6v15h-6q-3 0-3 2 0-2-3-2H3z M12 8v14 M6 10h3 M6 14h3 M15 10h3 M15 14h3"/></svg><span class="tool-label">Chapitre</span></button><button id="booksOpen">Rechercher dans Alberts · 7ᵉ édition</button><button id="labOpen">Laboratoire IA</button></dialog>
+<dialog id="booksDialog" aria-labelledby="booksTitle">
+<button class="icon" style="float:right" id="booksClose" aria-label="Fermer">×</button>
+<h2 id="booksTitle">Alberts · 7ᵉ édition</h2>
+<p>Recherche par mots-clés dans ton index privé. Seuls les termes saisis ici sont envoyés. Aucun modèle génératif.</p>
+<form id="booksForm"><input required maxlength="500" id="booksInput" aria-label="Mots-clés" placeholder="Ex. spindle checkpoint"><button>Rechercher</button></form>
+<p id="booksStatus" role="status"></p><div id="bookResults"></div></dialog>
 <dialog id="imageZoomDialog" aria-labelledby="imageZoomTitle"><div class="image-zoom-toolbar"><h2 id="imageZoomTitle">Image agrandie</h2><button id="imageZoomOut" type="button" aria-label="Réduire le zoom">−</button><output id="imageZoomLevel" aria-live="polite">100 %</output><button id="imageZoomIn" type="button" aria-label="Augmenter le zoom">＋</button><button id="imageZoomFit" type="button">Ajuster</button><a id="imageZoomDownload" download="simplebrain-image.png">Télécharger</a><button id="imageZoomClose" type="button" aria-label="Fermer l’image agrandie">Fermer ×</button></div><p id="imageZoomHelp">Boutons ＋ / − ou molette pour zoomer · Glisser ou faire défiler pour explorer · Échap pour fermer</p><p id="imageZoomPictureError" role="alert" hidden></p><div id="imageZoomViewport" tabindex="0" aria-label="Image agrandie, défilement horizontal et vertical"><img id="imageZoomPicture" alt="Image scientifique agrandie" draggable="false"></div></dialog>
 <dialog id="reactionDialog" aria-labelledby="reactionTitle">
   <div class="rx-head"><h2 id="reactionTitle">Molécules et réactions</h2><button id="rxClose" type="button" aria-label="Fermer">×</button></div>
@@ -479,6 +513,7 @@
   <article id="chapterBody" hidden></article>
 </dialog>
 <script>
+(async function bootSimpleBrain(){
   const DEFAULT_CHAT_PROVIDER='openrouter',MISTRAL_DIRECT_PREFIX='mistral-direct/',MISTRAL_DIRECT_MODEL=MISTRAL_DIRECT_PREFIX+'mistral-small-2603',DEFAULT_CHAT_MODEL='openai/gpt-6.2-sol',STUDY_MODEL='openai/gpt-6.1-terra',REASONING_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
   const BIOLOGY_AGENT_ID='biology-professor-researcher';
   const BIOLOGY_SPECIAL_MODES=`### 🟡 MODE EXPLIC (questions « explique-moi exhaustivement X avec tous les termes »)
@@ -637,12 +672,39 @@ Commence par le problème biologique et le fonctionnement normal. Explique les b
   const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),nativeFetch=window.fetch.bind(window);let syncTimer=null,syncInFlight=null,syncQueued=false,syncedMessageIds=new Set(),dailyCostResetTimer=null,activeUser=null,requestController=null,faviconSpinTimer=null,pendingFiles=[],activeAttachments=[],loadedCloudUserId='',cloudLoadPromise=null;
   const fetch=(url,options={})=>nativeFetch(url,{...options,signal:requestController?.signal||options.signal});
   function providerErrorMessage(data,fallback='Erreur du fournisseur'){const error=data?.error||data||{},base=String(error.message||data?.message||fallback),raw=error.metadata?.raw;let detail='';if(raw){try{const parsed=typeof raw==='string'?JSON.parse(raw):raw;detail=String(parsed?.error?.message||parsed?.message||'')}catch{detail=String(raw)}}detail=detail.replace(/\s+/g,' ').trim();return detail&&detail!==base?base+' — '+detail:base}
-  async function readJsonResponse(response,context='Le fournisseur'){const raw=await response.text();if(!raw.trim())throw Error(context+' a renvoyé une réponse vide. Réessayez ; si le problème persiste, désactivez temporairement la recherche approfondie.');try{return JSON.parse(raw)}catch{throw Error(context+' a renvoyé une réponse incomplète ou illisible. Réessayez ; la requête a probablement été interrompue par le fournisseur ou le proxy.')}}
+  async function readJsonResponse(response,context='Le fournisseur'){const raw=await response.text();if(!raw.trim())throw Error(context+' a renvoyé une réponse vide. Réessayez ; si le problème persiste, désactivez temporairement la recherche Web.');try{return JSON.parse(raw)}catch{throw Error(context+' a renvoyé une réponse incomplète ou illisible. Réessayez ; la requête a probablement été interrompue par le fournisseur ou le proxy.')}}
   const retryDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-  async function proxyFetch(action,body={},signal){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Connectez-vous à votre compte Supabase pour utiliser les modèles.');const options={method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({action,body}),signal},mistralDirect=action==='mistral-chat',retryableAction=!signal&&(action==='openrouter-chat'||mistralDirect),attempts=retryableAction?(mistralDirect?3:2):1;for(let attempt=0;attempt<attempts;attempt++){const response=await fetch(SUPABASE_URL+'/functions/v1/ai-proxy',options);if(response.ok||!retryableAction)return response;const retryAfter=Number(response.headers.get('retry-after')),raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw||response.statusText}}}const message=providerErrorMessage(data,response.statusText),rateLimited=response.status===429||/temporarily rate-limited upstream|rate.?limit(?:ed| exceeded)/i.test(message),transient=!rateLimited&&(response.status===408||response.status>=500||/provider returned error|overload|temporar|timeout/i.test(message)),shouldRetry=transient||(mistralDirect&&rateLimited);if(shouldRetry&&attempt<attempts-1){const wait=Number.isFinite(retryAfter)&&retryAfter>0?Math.min(10000,retryAfter*1000):1500*(attempt+1);await retryDelay(wait);continue}return new Response(JSON.stringify({...data,error:{...(data.error||{}),message}}),{status:response.status,statusText:response.statusText,headers:{'Content-Type':'application/json'}})}throw Error('Le fournisseur ne répond pas après plusieurs tentatives.')}
+  let nextAlert=0;
+  async function proxyFetch(action,body={},signal){
+    const limit=Number($('budgetAlert').value);
+    if(limit>0&&!action.endsWith('-models')&&Date.now()>nextAlert&&conversationCosts().monthly>=limit){
+      if(!confirm('Seuil mensuel atteint. Continuer cette opération payante ?'))throw Error('Dépense annulée.');
+      nextAlert=Date.now()+1500
+    }
+const {data:{session}}=await sb.auth.getSession();if(!session||session.user?.id!==account)throw Error('Connectez-vous à votre compte Supabase pour utiliser les modèles.');const options={method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({action,body}),signal},mistralDirect=action==='mistral-chat',retryableAction=!signal&&(action==='openrouter-chat'||mistralDirect),attempts=retryableAction?(mistralDirect?3:2):1;for(let attempt=0;attempt<attempts;attempt++){const response=await fetch(SUPABASE_URL+'/functions/v1/ai-proxy',options);if(response.ok||!retryableAction)return response;const retryAfter=Number(response.headers.get('retry-after')),raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw||response.statusText}}}const message=providerErrorMessage(data,response.statusText),rateLimited=response.status===429||/temporarily rate-limited upstream|rate.?limit(?:ed| exceeded)/i.test(message),transient=!rateLimited&&(response.status===408||response.status>=500||/provider returned error|overload|temporar|timeout/i.test(message)),shouldRetry=transient||(mistralDirect&&rateLimited);if(shouldRetry&&attempt<attempts-1){const wait=Number.isFinite(retryAfter)&&retryAfter>0?Math.min(10000,retryAfter*1000):1500*(attempt+1);await retryDelay(wait);continue}return new Response(JSON.stringify({...data,error:{...(data.error||{}),message}}),{status:response.status,statusText:response.statusText,headers:{'Content-Type':'application/json'}})}throw Error('Le fournisseur ne répond pas après plusieurs tentatives.')}
   const LEGACY_AGENT_SETTINGS_TITLE='[[SIMPLEBRAIN_SETTINGS:biology-agent]]',LEGACY_AGENT_TITLE_MARKER=' [[SIMPLEBRAIN_AGENT:';
   function cleanLegacyAgentTitle(value){let title=String(value||'Nouvelle conversation'),marker=title.lastIndexOf(LEGACY_AGENT_TITLE_MARKER);if(marker>=0){const end=title.indexOf(']]',marker);if(end>=0)title=(title.slice(0,marker)+title.slice(end+2)).trim()}return title||'Nouvelle conversation'}
   function agentIdFromTitle(value){const title=String(value||''),marker=title.lastIndexOf(LEGACY_AGENT_TITLE_MARKER);if(marker<0)return '';const end=title.indexOf(']]',marker);if(end<0)return '';const encoded=title.slice(marker+LEGACY_AGENT_TITLE_MARKER.length,end);try{return decodeURIComponent(encoded)}catch{return encoded}}
+  const account=(await sb.auth.getSession()).data.session?.user?.id||'';
+  const privateKeys=new Set(['chats','active','cfg','dailyLedger','notebookNotes','deletedNotebookNoteIds','promptCategories','savedPrompts','promptLibrarySeeded','drawingSettings','hasLaunched'].map(x=>'simpleIA.'+x));
+  const guest=new Map(),rawStore={...store}, scope=k=>'simpleIA.user.'+account+'.'+k;
+  // Claim the previous device cache only if its chat IDs agree with this account.
+  if(account && !rawStore.get('simpleIA.v254.owner',null)){
+    const old=rawStore.get('simpleIA.chats',[]).filter(c=>c.messages?.length);
+    const ids=new Set(rawStore.get('simpleIA.historyTitles.'+account,[]).map(c=>c.id));
+    if(old.length && old.every(c=>ids.has(c.id)))rawStore.set('simpleIA.v254.owner',account);
+  }
+  const ownsLegacy=!!account&&rawStore.get('simpleIA.v254.owner','')===account;
+  store.get=(k,d)=>{
+    if(!privateKeys.has(k))return rawStore.get(k,d);
+    if(!account)return guest.get(k)??d;
+    const scoped=rawStore.get(scope(k),undefined);
+    if(scoped!==undefined)return scoped;
+    return ownsLegacy?rawStore.get(k,d):d
+  };
+  store.set=(k,v)=>privateKeys.has(k)?(account?rawStore.set(scope(k),v):!!guest.set(k,v)):rawStore.set(k,v);
+  $('budgetAlert').value=store.get('simpleIA.alert.'+account,'');
+  $('budgetAlert').onchange=()=>store.set('simpleIA.alert.'+account,$('budgetAlert').value);
   let chats=store.get('simpleIA.chats',[]), activeId=store.get('simpleIA.active',null), cfg=store.get('simpleIA.cfg',{provider:DEFAULT_CHAT_PROVIDER,model:DEFAULT_CHAT_MODEL,temperature:0.2,maxTokens:4096,topP:1,topK:'',frequencyPenalty:0,presencePenalty:0,seed:'',deepResearch:false,reasoningEffort:'auto',antiHallucination:false,expandedAnswer:false,english:false,comparisonMode:false,slmComparisonMode:false,sidebarCollapsed:false,sidebarWidth:270,inputPrice:0,outputPrice:0,systemPrompt:'',agentMode:false,agentPrompt:DEFAULT_BIOLOGY_AGENT_PROMPT}),dailyLedger=store.get('simpleIA.dailyLedger',{totals:{},recorded:{}}),firstLaunch=!store.get('simpleIA.hasLaunched',false);
   chats=chats.filter(chat=>chat?.title!==LEGACY_AGENT_SETTINGS_TITLE).map(chat=>{const legacyAgent=agentIdFromTitle(chat.title);chat.title=cleanLegacyAgentTitle(chat.title);if(chat.agentId||legacyAgent)chat.agentId=BIOLOGY_AGENT_ID;return chat});
   if(cfg.model?.startsWith('deepseek/'))cfg.model=DEFAULT_CHAT_MODEL;
@@ -713,51 +775,19 @@ Sciences et médecine :
   function normalizeMarkdownTables(source){const lines=String(source??'').split('\n'),out=[];let i=0,fenced=false;while(i<lines.length){const line=lines[i];if(/^\s*```/.test(line)){fenced=!fenced;out.push(line);i++;continue}if(!fenced&&line.includes('|')){let separator=i+1;while(separator<lines.length&&!lines[separator].trim())separator++;if(separator<lines.length&&isMarkdownTableSeparator(lines[separator])){const expected=cells(line).length;out.push(line.trim(),lines[separator].trim());i=separator+1;while(i<lines.length){while(i<lines.length&&!lines[i].trim()){let next=i+1;while(next<lines.length&&!lines[next].trim())next++;if(next<lines.length&&lines[next].trim().startsWith('|'))i=next;else break}if(i>=lines.length||!lines[i].trim()||!lines[i].trim().startsWith('|'))break;let row=lines[i].trim();i++;while(cells(row).length<expected&&i<lines.length){const continuation=lines[i].trim();if(/^```/.test(continuation)||continuation.startsWith('|'))break;if(continuation)row+=/^[-*+]\s+/.test(continuation)?' • '+continuation.replace(/^[-*+]\s+/,''):' '+continuation;i++}out.push(row)}continue}}out.push(line);i++}return out.join('\n')}
   function normalizeModelMarkdown(source){return normalizeMarkdownTables(normalizeModelBreaks(source))}
   const baseMarkdown=markdown;markdown=function(source){let count=0;const normalized=normalizeModelMarkdown(source).split('\n').map(line=>{const m=line.match(/^(\s*)1\.\s+(.*)$/);if(m){count++;return m[1]+count+'. '+m[2]}if(/^\s*#{1,4}\s+/.test(line))count=0;return line}).join('\n');return baseMarkdown(normalized)};function current(){return chats.find(c=>c.id===activeId)}
-  const MAX_CONVERSATIONS=100;
-  function retentionCandidates(items) {
-    const saved=items.filter(chat=>chat.messages?.some(message=>!message.pending));
-    const excess=Math.max(0,saved.length-MAX_CONVERSATIONS);
-    return saved.filter(chat=>!chat.important&&!chat.messages.some(message=>message.pending))
-      .sort((a,b)=>(a.updated||a.created||0)-(b.updated||b.created||0)||a.id.localeCompare(b.id))
-      .slice(0,excess);
+  let historyLimit=100;
+  // Unsynced generated images stay in the local snapshot until their row is acknowledged.
+  function warnPendingImages(){
+    return chats.some(c=>c.messages?.some(m=>m.image?.startsWith('data:')&&!syncedMessageIds.has(m.id)))
   }
-  let retentionRun=null;
-  async function pruneConversationHistory() {
-    if(!activeUser)return [];
-    if(retentionRun)return retentionRun;
-    const userId=activeUser.id;
-    retentionRun=(async()=>{
-      const candidates=retentionCandidates(chats),removedIds=[];
-      for(let index=0;index<candidates.length;index+=50){
-        if(activeUser?.id!==userId)break;
-        const batch=candidates.slice(index,index+50).filter(chat=>!chat.important&&!chat.messages.some(message=>message.pending));
-        if(!batch.length)continue;
-        // Recheck the star in Supabase when deleting, including marks made on another device.
-        const {data,error}=await sb.from('conversations').delete().eq('user_id',userId)
-          .in('id',batch.map(chat=>chat.id)).not('title','like',IMPORTANT_TITLE_PREFIX+'%').select('id');
-        if(error)throw error;
-        if(activeUser?.id!==userId)break;
-        const ids=new Set(data.map(row=>row.id));
-        if(!ids.size)continue;
-        for(const chat of chats)if(ids.has(chat.id)){
-          for(const message of chat.messages||[])syncedMessageIds.delete(message.id);
-        }
-        chats=chats.filter(chat=>!ids.has(chat.id));
-        cloudTitles=cloudTitles.filter(chat=>!ids.has(chat.id));
-        const key=historyTitleCacheKey(userId),cached=store.get(key,[]);
-        if(Array.isArray(cached))store.set(key,cached.filter(chat=>!ids.has(chat.id)));
-        persistLocalHistory();
-        if(ids.has(activeId)){activeId=chats[0]?.id||null;store.set('simpleIA.active',activeId);restoreConversationModel(current());render()}
-        else renderHistory();
-        removedIds.push(...ids);
-      }
-      return removedIds;
-    })();
-    try{return await retentionRun}finally{retentionRun=null}
-  }
-  function cachedChats(){return chats.map(chat=>({...chat,messages:(chat.messages||[]).map(message=>{const cached={...message};if(typeof cached.image==='string'&&cached.image.startsWith('data:')){delete cached.image;cached.imageInCloud=true}return cached})}))}
+  window.addEventListener('beforeunload',event=>{
+    if(warnPendingImages()){event.preventDefault();event.returnValue=''}
+  });
+  function cachedChats(){return chats.map(chat=>({...chat,messages:(chat.messages||[]).map(message=>{const cached={...message};if(typeof cached.image==='string'&&cached.image.startsWith('data:')&&syncedMessageIds.has(message.id)){delete cached.image;cached.imageInCloud=true}return cached})}))}
   function persistLocalHistory(){const snapshot=cachedChats();if(store.set('simpleIA.chats',snapshot))return true;console.warn('Historique local saturé : la copie existante est conservée et Supabase reste la source de récupération.');return false}
-  function save(){for(const chat of chats)for(const message of chat.messages||[])if(message.role==='assistant'&&typeof message.content==='string')message.content=normalizeModelMarkdown(message.content);persistLocalHistory();store.set('simpleIA.active',activeId);store.set('simpleIA.cfg',cfg);scheduleSync()}
+  function save(){for(const chat of chats)for(const message of chat.messages||[])if(message.role==='assistant'&&typeof message.content==='string')message.content=normalizeModelMarkdown(message.content);const saved=persistLocalHistory();
+    if(!saved||warnPendingImages())setSyncStatus(saved?'Image en attente de synchronisation…':'Stockage saturé. Garde cette page ouverte jusqu’à la synchronisation.',!saved);
+    store.set('simpleIA.active',activeId);store.set('simpleIA.cfg',cfg);scheduleSync()}
   function saveConfig(){store.set('simpleIA.cfg',cfg)}
   function setSyncStatus(text,isError=false){const el=$('syncStatus');if(el){el.textContent=text;el.style.color=isError?'#ffabab':'#b4cbe5'}}
   function scheduleSync(){if(!activeUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>pushToCloud().catch(e=>setSyncStatus('Synchronisation en attente : '+e.message,true)),800)}
@@ -768,7 +798,7 @@ Sciences et médecine :
   function cloudContent(m){let content=normalizeModelMarkdown(String(m.content||''));if(m.comparisonGroup)content+='\n\n'+COMPARISON_MARKER+encodeURIComponent(m.comparisonGroup)+'|'+encodeURIComponent(m.modelLabel||m.model||'Modèle IA')+']]';if(m.image)content+='\n\n'+IMAGE_MARKER+m.image+']]';if(m.chapterData)content+='\n\n'+CHAPTER_MARKER+encodeURIComponent(JSON.stringify(m.chapterData))+']]';if(m.globalDocument)content+='\n\n'+GLOBAL_DOCUMENT_MARKER;if(m.usage?.accountingVersion===1)content+='\n\n[[SIMPLEBRAIN_USAGE:'+encodeURIComponent(JSON.stringify(m.usage))+']]';return content||'Image générée.'}
   function unpackCloudMessage(m){let content=String(m.content||''),image,comparisonGroup,modelLabel,usage,chapterData,globalDocument=false;const chapterStart=content.lastIndexOf(CHAPTER_MARKER);if(chapterStart>=0){const end=content.indexOf(']]',chapterStart);if(end>=0){try{const data=JSON.parse(decodeURIComponent(content.slice(chapterStart+CHAPTER_MARKER.length,end)));if(data?.version===1&&Array.isArray(data.sections)){chapterData=data;content=(content.slice(0,chapterStart)+content.slice(end+2)).trim()}}catch{}}}const globalStart=content.lastIndexOf(GLOBAL_DOCUMENT_MARKER);if(globalStart>=0){globalDocument=true;content=(content.slice(0,globalStart)+content.slice(globalStart+GLOBAL_DOCUMENT_MARKER.length)).trim()}const usageStart=content.lastIndexOf('[[SIMPLEBRAIN_USAGE:');if(usageStart>=0){const end=content.indexOf(']]',usageStart);if(end>=0){try{const parsed=JSON.parse(decodeURIComponent(content.slice(usageStart+20,end)));if(parsed?.accountingVersion===1)usage=parsed}catch{}content=(content.slice(0,usageStart)+content.slice(end+2)).trim()}}const imageStart=content.lastIndexOf(IMAGE_MARKER);if(imageStart>=0){const end=content.indexOf(']]',imageStart);if(end>=0){image=content.slice(imageStart+IMAGE_MARKER.length,end);content=(content.slice(0,imageStart)+content.slice(end+2)).trim()}}const compareStart=content.lastIndexOf(COMPARISON_MARKER);if(compareStart>=0){const end=content.indexOf(']]',compareStart);if(end>=0){const [group,label]=content.slice(compareStart+COMPARISON_MARKER.length,end).split('|');try{comparisonGroup=decodeURIComponent(group||'');modelLabel=decodeURIComponent(label||'')}catch{}content=(content.slice(0,compareStart)+content.slice(end+2)).trim()}}return {content:normalizeModelMarkdown(content||'Image générée.'),image,comparisonGroup,modelLabel,usage,chapterData,globalDocument}}
   function syncBatches(rows,maxRows,maxChars){const batches=[];let batch=[],size=0;for(const row of rows){const rowSize=JSON.stringify(row).length;if(batch.length&&(batch.length>=maxRows||size+rowSize>maxChars)){batches.push(batch);batch=[];size=0}batch.push(row);size+=rowSize}if(batch.length)batches.push(batch);return batches}
-  async function performCloudPush(){if(!activeUser)return;const conversations=chats.filter(c=>(c.messages||[]).some(m=>!m.pending));if(!conversations.length){setSyncStatus('✓ Rien de nouveau à synchroniser.');return}setSyncStatus('Synchronisation…');for(const batch of syncBatches(conversations.map(dbConversation),75,500000)){const {error}=await sb.from('conversations').upsert(batch);if(error)throw error}const chapterMessages=new Map(conversations.flatMap(c=>c.messages).filter(m=>m.chapterData||m.model==='Figure de chapitre').map(m=>[m.id,m]));const rows=conversations.flatMap(c=>c.messages.filter(m=>!m.pending).map((m,index)=>({id:m.id||(m.id=crypto.randomUUID()),conversation_id:c.id,user_id:activeUser.id,role:m.role,content:cloudContent(m),provider:m.provider||cfg.provider,model:m.model||null,input_tokens:m.usage?.input||null,output_tokens:m.usage?.output||null,estimated_cost:m.usage?.cost??null,created_at:new Date(m.timestamp||c.created||Date.now()+index).toISOString()}))).filter(row=>!syncedMessageIds.has(row.id));for(const batch of syncBatches(rows,20,750000)){const {error}=await sb.from('messages').upsert(batch);if(error)throw error;for(const row of batch){if(!chapterMessages.has(row.id)||chats.find(c=>c.id===row.conversation_id)?.messages.find(m=>m.id===row.id)===chapterMessages.get(row.id))syncedMessageIds.add(row.id)}}const removed=loadedCloudUserId===activeUser?.id?await pruneConversationHistory():[];setSyncStatus(removed.length?`✓ ${removed.length} ancienne(s) conversation(s) supprimée(s).`:rows.length?'✓ Nouveaux messages synchronisés.':'✓ Synchronisation à jour.');}
+  async function performCloudPush(){if(!activeUser)return;const conversations=chats.filter(c=>(c.messages||[]).some(m=>!m.pending));if(!conversations.length){setSyncStatus('✓ Rien de nouveau à synchroniser.');return}setSyncStatus('Synchronisation…');for(const batch of syncBatches(conversations.map(dbConversation),75,500000)){const {error}=await sb.from('conversations').upsert(batch);if(error)throw error}const chapterMessages=new Map(conversations.flatMap(c=>c.messages).filter(m=>m.chapterData||m.model==='Figure de chapitre').map(m=>[m.id,m]));const rows=conversations.flatMap(c=>c.messages.filter(m=>!m.pending).map((m,index)=>({id:m.id||(m.id=crypto.randomUUID()),conversation_id:c.id,user_id:activeUser.id,role:m.role,content:cloudContent(m),provider:m.provider||cfg.provider,model:m.model||null,input_tokens:m.usage?.input||null,output_tokens:m.usage?.output||null,estimated_cost:m.usage?.cost??null,created_at:new Date(m.timestamp||c.created||Date.now()+index).toISOString()}))).filter(row=>!syncedMessageIds.has(row.id));for(const batch of syncBatches(rows,20,750000)){const {error}=await sb.from('messages').upsert(batch);if(error)throw error;for(const row of batch){if(!chapterMessages.has(row.id)||chats.find(c=>c.id===row.conversation_id)?.messages.find(m=>m.id===row.id)===chapterMessages.get(row.id))syncedMessageIds.add(row.id)}}if(rows.length)persistLocalHistory();setSyncStatus(rows.length?'✓ Nouveaux messages synchronisés.':'✓ Synchronisation à jour.');}
   async function pushToCloud(){if(!activeUser)return;if(syncInFlight){syncQueued=true;return syncInFlight}syncInFlight=(async()=>{do{syncQueued=false;await performCloudPush()}while(syncQueued)})();try{return await syncInFlight}finally{syncInFlight=null}}
   function cloudMessage(m){const saved=unpackCloudMessage(m),usage=saved.usage||(m.input_tokens!==null||m.output_tokens!==null||m.estimated_cost!==null?{input:m.input_tokens||0,output:m.output_tokens||0,cost:Number(m.estimated_cost||0)}:undefined);if(usage&&m.model==='GPT Image 2'){usage.kind='image';usage.size='1024 × 1024'}return {id:m.id,role:m.role,content:saved.content,image:saved.image,comparisonGroup:saved.comparisonGroup,modelLabel:saved.modelLabel,globalDocument:saved.globalDocument,chapterData:saved.chapterData,provider:m.provider,model:m.model,timestamp:new Date(m.created_at).getTime(),usage}}
   function mergeCloudMessage(cloud,local){if(!cloud)return local;if(local.pending&&!cloud.pending)return cloud;const merged={...cloud,...local};if(!local.image&&cloud.image)merged.image=cloud.image;if(merged.image)delete merged.imageInCloud;return merged}
@@ -868,27 +898,28 @@ Sciences et médecine :
     chats.sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
     syncedMessageIds=remoteMessageIds;
     activeId=chats.some(chat=>chat.id===preservedActiveId)?preservedActiveId:chats[0]?.id||null;
-    let removedIds=[],cleanupError='';
-    try{removedIds=await pruneConversationHistory()}catch(error){cleanupError=error.message}
     launchDraftPending=false;
     renderHistory();
-    if(!activeId)newChat();else restoreConversationModel(current());
+    if(!activeId)newChat();else if(!requestController&&!pendingFiles.length&&!$('input').value.trim())restoreConversationModel(current());
     registerKnownCosts();
     persistLocalHistory();store.set('simpleIA.active',activeId);
-    setSyncStatus(cleanupError?'Nettoyage Supabase en attente : '+cleanupError:`✓ ${chats.length} conversation${chats.length>1?'s':''} conservée${chats.length>1?'s':''}${removedIds.length?' · '+removedIds.length+' ancienne'+(removedIds.length>1?'s':'')+' supprimée'+(removedIds.length>1?'s':''):''}.`,Boolean(cleanupError));
+    setSyncStatus('✓ Historique synchronisé · '+chats.length+' conversations');
     render();
     if(chats.some(chat=>(chat.messages||[]).some(message=>!message.pending&&message.id&&!remoteMessageIds.has(message.id))))scheduleSync()
   }
   async function deleteRemoteConversations(ids){if(!activeUser||!ids?.length)return;for(let index=0;index<ids.length;index+=50){const batch=ids.slice(index,index+50),{error}=await sb.from('conversations').delete().eq('user_id',activeUser.id).in('id',batch);if(error)throw error}}
   async function deleteRemoteConversation(id){if(!activeUser)return;try{await deleteRemoteConversations([id])}catch(error){setSyncStatus('Suppression à synchroniser : '+error.message,true)}}
   function textMessageContent(content){return Array.isArray(content)?content.filter(item=>item?.type==='text').map(item=>item.text||'').join('\n'):String(content||'')}
-  async function updateAuthUI(){const {data:{session}}=await sb.auth.getSession();activeUser=session?.user||null;$('authLoggedOut').hidden=Boolean(activeUser);$('authLoggedIn').hidden=!activeUser;$('authUser').textContent=activeUser?'Connecté : '+activeUser.email:'';if(!activeUser){cloudTitles=[];openingChat=null;renderHistory();loadedCloudUserId='';syncedMessageIds.clear();mistralDirectModels=[];notesCloudReady=false;setSyncStatus('Connectez-vous pour synchroniser PC, Mac et Android.');return}if(loadedCloudUserId===activeUser.id)return;try{if(!cloudLoadPromise){
+  async function updateAuthUI(){const {data:{session}}=await sb.auth.getSession();if((session?.user?.id||'')!==account){
+    clearTimeout(syncTimer);requestController?.abort();chapterController?.abort();rxJob?.abort();
+    document.documentElement.style.visibility='hidden';location.reload();return
+  }activeUser=session?.user||null;$('authLoggedOut').hidden=Boolean(activeUser);$('authLoggedIn').hidden=!activeUser;$('authUser').textContent=activeUser?'Connecté : '+activeUser.email:'';if(!activeUser){cloudTitles=[];openingChat=null;renderHistory();loadedCloudUserId='';syncedMessageIds.clear();mistralDirectModels=[];notesCloudReady=false;setSyncStatus('Connectez-vous pour synchroniser PC, Mac et Android.');return}if(loadedCloudUserId===activeUser.id)return;try{if(!cloudLoadPromise){
       const userId=activeUser.id;
       cloudTitles=store.get(historyTitleCacheKey(userId),[]);
       if(!Array.isArray(cloudTitles))cloudTitles=[];
       renderHistory();
       cloudLoadPromise=loadFromCloud().then(()=>{if(activeUser?.id===userId)loadedCloudUserId=userId}).finally(()=>{cloudLoadPromise=null});
-    }await cloudLoadPromise;await loadPromptLibraryFromCloud();await loadNotesFromCloud();if(!openRouterCataloguePromise)openRouterCataloguePromise=fetchOpenRouterPrices().finally(()=>{openRouterCataloguePromise=null});Promise.allSettled([openRouterCataloguePromise,fetchMistralModels()]).then(()=>{saveConfig();render()})}catch(e){setSyncStatus('Erreur de synchronisation : '+e.message,true)}}
+    }await cloudLoadPromise;if(!costReady)void loadCosts();await loadPromptLibraryFromCloud();await loadNotesFromCloud();if(!openRouterCataloguePromise)openRouterCataloguePromise=fetchOpenRouterPrices().finally(()=>{openRouterCataloguePromise=null});Promise.allSettled([openRouterCataloguePromise,fetchMistralModels()]).then(()=>{saveConfig();render()})}catch(e){setSyncStatus('Erreur de synchronisation : '+e.message,true)}}
   async function signIn(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password)return setSyncStatus('Saisissez votre e-mail et votre mot de passe.',true);setSyncStatus('Connexion…');const {error}=await sb.auth.signInWithPassword({email,password});if(error)return setSyncStatus(error.message,true);await updateAuthUI()}
   async function signUp(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<12)return setSyncStatus('Utilisez un e-mail et un mot de passe d’au moins 12 caractères.',true);setSyncStatus('Création du compte…');const {data,error}=await sb.auth.signUp({email,password});if(error)return setSyncStatus(error.message,true);if(!data.session)return setSyncStatus('Compte créé. Vérifiez votre e-mail puis revenez vous connecter.');await updateAuthUI()}
   function newChat(){resetChatInstructions();openingChat=null;if(dictationRequested)stopDictation(true);resetDefaultChatModel();chats=chats.filter(c=>(c.messages||[]).length);const now=Date.now(),c={id:crypto.randomUUID(),title:'Nouvelle conversation',messages:[],lastModel:cfg.model,agentId:cfg.agentMode?BIOLOGY_AGENT_ID:undefined,created:now,updated:now};chats.unshift(c);activeId=c.id;$('input').value='';autoGrow();if(typeof closePromptLibrary==='function')closePromptLibrary();setMobileHistoryOpen(false);save();render()}
@@ -897,9 +928,13 @@ Sciences et médecine :
   function normalizedSearchText(text){return String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr')}
   function conversationMatchesSearch(c){const query=normalizedSearchText(historyQuery).trim();if(!query)return true;const source=[c.title,...(c.messages||[]).map(m=>m.content||'')].join('\n');return normalizedSearchText(source).includes(query)}
   function closeChatMenus(){document.querySelectorAll('.chat-menu.open').forEach(menu=>menu.classList.remove('open'));document.querySelectorAll('.chat-menu-toggle[aria-expanded="true"]').forEach(button=>button.setAttribute('aria-expanded','false'))}
-  function renderHistory(){const h=$('history'),labels=['Aujourd’hui','Hier','Cette semaine','Ce mois','Avant'],ordered=historyEntries().filter(conversationMatchesSearch).sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0)),marked=ordered.filter(c=>c.important),regular=ordered.filter(c=>!c.important),groups=Object.fromEntries(labels.map(label=>[label,[]]));regular.forEach(c=>groups[historyPeriod(c.updated||c.created)].push(c));
+  function renderHistory(){const h=$('history'),labels=['Aujourd’hui','Hier','Cette semaine','Ce mois','Avant'],ordered=historyEntries().filter(conversationMatchesSearch).sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0)),marked=ordered.filter(c=>c.important),allRegular=ordered.filter(c=>!c.important),regular=historyQuery?allRegular:allRegular.slice(0,historyLimit),groups=Object.fromEntries(labels.map(label=>[label,[]]));regular.forEach(c=>groups[historyPeriod(c.updated||c.created)].push(c));
     const star = c => c.important?'<span class="chat-important-star" title="Conversation marquée" aria-label="Conversation marquée">★</span>':'';
     const item=c=>!c.messages?`<button type="button" class="chat-item" style="width:100%;text-align:left;background:transparent;color:inherit;border:0" data-cloud-title="${esc(c.id)}">${star(c)}<span class="chat-title">${esc(c.title)}</span></button>`:`<div class="chat-item ${c.id===activeId?'active':''}" data-id="${c.id}">${star(c)}${c.agentId?'<span class="chat-agent-dot" title="Conversation avec le professeur-chercheur" aria-label="Conversation avec le professeur-chercheur"></span>':''}<span class="chat-title">${esc(c.title)}</span><div class="chat-menu-wrap"><button class="chat-menu-toggle" data-menu="${c.id}" title="Actions" aria-label="Actions pour cette conversation" aria-expanded="false">⋯</button><div class="chat-menu" role="menu"><button data-mark="${c.id}" role="menuitem"><span class="chat-menu-star">★</span><span>${c.important?'Retirer la marque':'Marquer'}</span></button><button data-rename="${c.id}" role="menuitem"><span class="chat-menu-icon">✎</span><span>Renommer</span></button><button data-del="${c.id}" role="menuitem"><span class="chat-menu-icon">×</span><span>Effacer</span></button></div></div></div>`,section=(label,items)=>`<section class="history-group"><div class="history-group-label">${label}</div>${items.map(item).join('')}</section>`,html=(marked.length?section('Marquées',marked):'')+labels.filter(label=>groups[label].length).map(label=>section(label,groups[label])).join('');h.innerHTML=html||(historyQuery?`<div class="history-empty">Aucune conversation ne contient « ${esc(historyQuery)} ».<br><button type="button" class="new-chat" id="resetHistoryFilter" style="margin:8px 0 0">Afficher tout l’historique</button></div>`:'');
+    if(allRegular.length>regular.length){
+      const more=document.createElement('button');more.className='new-chat';more.textContent='Archives · '+(allRegular.length-regular.length)+' anciennes conversations';
+      more.onclick=()=>{historyLimit+=100;renderHistory()};h.appendChild(more);
+    }
     const resetFilter=$('resetHistoryFilter');
     if(resetFilter)resetFilter.onclick=()=>setHistorySearchOpen(false);
     h.querySelectorAll('[data-cloud-title]').forEach(button=>button.onclick=()=>{
@@ -922,9 +957,9 @@ Sciences et médecine :
   function resetDefaultChatModel(){cfg.model=(cfg.agentMode||cfg.expandedAnswer)?STUDY_MODEL:quickModel();cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;applyModelPrice()}
   function normalizeConversationModel(model){let value=String(model||'').replace(/\s+·\s+recherche web\s*$/i,'').trim();if(!value||value==='GPT Image 2')return '';if(/^deepseek[ /]/i.test(value))return DEFAULT_CHAT_MODEL;if(DIRECT_MODEL_MIGRATIONS[value])value=DIRECT_MODEL_MIGRATIONS[value];if(value==='mistralai/mistral-small-2603')value=MISTRAL_DIRECT_MODEL;const list=modelList(),byId=list.find(item=>item.id===value);if(byId)return byId.id;const byLabel=list.find(item=>item.label===value||item.label.replace(/\s+·\s+API directe\s*$/i,'')===value);return byLabel?.id||''}
   function conversationModel(c){const remembered=normalizeConversationModel(c?.lastModel);if(remembered)return remembered;const messages=c?.messages||[];for(let i=messages.length-1;i>=0;i--){const message=messages[i];if(message.role!=='assistant'||message.pending||message.image||message.comparisonGroup)continue;const model=normalizeConversationModel(message.model);if(model)return model}return ''}
-  function restoreConversationModel(c){
+  function restoreConversationModel(c){pendingFiles=[];activeAttachments=[];renderAttachments();
     const remembered=conversationModel(c);
-    const model=cfg.haikuQuick || !remembered || (cfg.haikuQuick===false && remembered===HAIKU_MODEL) ? quickModel() : remembered;
+    const model=cfg.haikuQuick || remembered===STUDY_MODEL || !remembered || (cfg.haikuQuick===false && remembered===HAIKU_MODEL) ? quickModel() : remembered;
     cfg.model=model;cfg.provider=isMistralDirectModel(model)?'mistral':DEFAULT_CHAT_PROVIDER;resetChatInstructions();applyModelPrice();}
   function pricedUsage(u){if(u?.accountingVersion===1)return u;if(u?.model&&u.model!==cfg.model)return pricedUsageFor(u.model,u);const input=Number(u?.input)||0,tier=modelEntryFor(LONG_CONTEXT_PRICE,cfg.model),tierRates=tier&&input>tier.above?tier.rates:null,automatic=cfg.pricedModel===cfg.model,rates=tierRates&&automatic?tierRates:[Number(cfg.inputPrice),Number(cfg.outputPrice)];return resolveUsageCost(u,rates,Boolean(tierRates&&automatic))}
   function finiteCost(value){if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:null}
@@ -938,52 +973,89 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function dayKey(timestamp){return new Date(timestamp).toDateString()}
   function recordDailyCost(conversationId,timestamp,cost){const key=conversationId+':'+timestamp;if(dailyLedger.recorded[key])return;const day=dayKey(timestamp);dailyLedger.recorded[key]=true;dailyLedger.totals[day]=(Number(dailyLedger.totals[day])||0)+Number(cost||0);store.set('simpleIA.dailyLedger',dailyLedger)}
   function registerKnownCosts(){for(const c of chats)for(const m of c.messages)if(m.role==='assistant'&&m.usage)recordDailyCost(c.id,m.timestamp||c.created,Number(m.usage.cost||0))}
+  // The register contains only accounting fields. Message deletion never removes a charge.
+  const costKey='simpleIA.costs.'+account;
+  const charges=new Map(store.get(costKey,[]).map(row=>[row.id,row])), confirmedCosts=new Set();
+  let costReady=false,costTimer,costBusy=false,costWarning='';
+  function queueCosts(){
+    if(!costReady||costBusy)return;
+    clearTimeout(costTimer);costTimer=setTimeout(pushCosts,600)
+  }
+  async function pushCosts(){
+    if(!costReady||costBusy)return;
+    costBusy=true;
+    try{
+      const rows=[...charges.values()].filter(r=>!confirmedCosts.has(r.id));
+      for(let i=0;i<rows.length;i+=200){
+        const part=rows.slice(i,i+200);
+        const {error}=await sb.from('simplebrain_costs').upsert(part,{onConflict:'user_id,id',ignoreDuplicates:true});
+        if(error)throw error;
+        for(const row of part)confirmedCosts.add(row.id)
+      }
+      costWarning='';
+    }catch{costWarning='Registre local · synchronisation en attente'}
+    finally{costBusy=false;if(!costWarning&&charges.size>confirmedCosts.size)queueCosts();showCostStatus()}
+  }
+  function showCostStatus(){
+    $('monthlyCost').textContent=formatDailyCost(conversationCosts().monthly)+(costWarning?' ⚠':'');
+    $('ledgerStatus').textContent=costWarning||(costReady?'Registre synchronisé par compte · montants connus ou estimés':'Registre local')
+  }
+  async function loadCosts(){
+    if(!account)return;
+    try{
+      const rows=await fetchAllCloudRows('simplebrain_costs','occurred_at');
+      for(const row of rows){confirmedCosts.add(row.id);charges.set(row.id,row)}
+      costReady=true;costWarning='';store.set(costKey,[...charges.values()]);updateDailyCost();await pushCosts()
+    }catch{costWarning='Registre local · synchronisation en attente';showCostStatus()}
+  }
   function conversationCosts(now=new Date()){
-    const year=now.getFullYear(),month=now.getMonth();
-    const monthStart=new Date(year,month,1).getTime(),nextMonth=new Date(year,month+1,1).getTime();
-    const dayStart=new Date(year,month,now.getDate()).getTime(),nextDay=new Date(year,month,now.getDate()+1).getTime();
-    let monthly=0,daily=0;
-    const dailyUsages=[], seenChapterCharges=new Set();
-    function add(usage,timestamp){
-      if(!(timestamp>=monthStart&&timestamp<nextMonth))return;
+    let changed=false,daily=0,monthly=0,monthlyEstimated=false;
+    const dailyUsages=[],detail=new Map();
+    function collect(id,timestamp,usage,model){
+      if(!usage||!id||!Number.isFinite(timestamp))return;
+      detail.set(id,usage);
+      if(charges.has(id))return;
       const cost=finiteCost(usage.cost);
-      if(cost!==null)monthly+=cost;
-      if(timestamp>=dayStart&&timestamp<nextDay){
-        if(cost!==null)daily+=cost;
-        dailyUsages.push(usage);
+      charges.set(id,{user_id:account,id,occurred_at:new Date(timestamp).toISOString(),
+        model:String(usage.model||model||'inconnu').slice(0,180),input_tokens:Number(usage.input)||0,output_tokens:Number(usage.output)||0,
+        cost_usd:cost,estimated:!!(cost===null||usage.costEstimated||usage.estimated||usage.isByok||usage.hasByok||usage.accountingVersion!==1)});
+      changed=true;
+    }
+    const chapterCost=e=>collect('chapter:'+e.id,e.timestamp,e.usage,'Chapitre');
+    if(activeUser)for(const e of store.get('simpleIA.rxCosts.'+activeUser.id,[]))collect('rx:'+e.timestamp,e.timestamp,e.usage,DEFAULT_CHAT_MODEL);
+    for(const entry of readChapterCharges())chapterCost(entry);
+    for(const c of chats)for(const m of c.messages){
+      if(m.role!=='assistant'||m.pending)continue;
+      for(const e of m.chapterData?.charges||[])chapterCost(e);
+      if(m.id)collect('msg:'+m.id,m.timestamp||c.updated||c.created,m.usage,m.model)
+    }
+    if(changed){if(account&&!store.set(costKey,[...charges.values()]))costWarning='Registre local saturé';queueCosts()}
+    for(const r of charges.values()){
+      const t=new Date(r.occurred_at);
+      if(t.getFullYear()!==now.getFullYear()||t.getMonth()!==now.getMonth())continue;
+      monthly+=Number(r.cost_usd)||0;monthlyEstimated||=r.estimated;
+      if(t.getDate()===now.getDate()){
+        daily+=Number(r.cost_usd)||0;
+        dailyUsages.push(detail.get(r.id)||{accountingVersion:1,costEstimated:r.estimated,costUnavailable:r.cost_usd==null})
       }
     }
-    function addChapterCharge(entry){
-      if(!entry?.id||!entry.usage||seenChapterCharges.has(entry.id))return;
-      seenChapterCharges.add(entry.id);
-      add(entry.usage,entry.timestamp);
-    }
-    if(activeUser)for(const e of store.get('simpleIA.rxCosts.'+activeUser.id,[]))add(e.usage,e.timestamp);
-    for(const entry of readChapterCharges())addChapterCharge(entry);
-    for(const chat of chats){
-      for(const message of chat.messages){
-        if(message.role!=='assistant'||message.pending)continue;
-        for(const entry of message.chapterData?.charges||[])addChapterCharge(entry);
-        if(message.usage)add(message.usage,new Date(message.timestamp||chat.updated||chat.created).getTime());
-      }
-    }
-    return {daily,monthly,dailyUsages};
+    return {daily,monthly,dailyUsages,monthlyEstimated}
   }
   function updateDailyCost(){
-    const now=new Date(),{daily,monthly,dailyUsages}=conversationCosts(now);
+    const now=new Date(),{daily,monthly,dailyUsages,monthlyEstimated}=conversationCosts(now);
     const dayCounter=$('dailyCost'),monthCounter=$('monthlyCost');
     dayCounter.textContent=formatDailyCost(daily);
-    monthCounter.textContent=formatDailyCost(monthly);
+    monthCounter.textContent=formatDailyCost(monthly)+(costWarning?' ⚠':'');
     const estimated=dailyUsages.some(usage=>usage.costEstimated||usage.costUnavailable||usage.isByok||usage.hasByok||usage.accountingVersion!==1);
     const router=dailyUsages.reduce((sum,usage)=>sum+Number(usage.routerCost||0),0);
     const provider=dailyUsages.reduce((sum,usage)=>sum+Number(usage.providerCost||0),0);
     const hasByok=dailyUsages.some(usage=>usage.isByok||usage.hasByok);
     dayCounter.title=(estimated?'Total estimé':'Total déclaré par les API')+' des réponses du jour : '+formatCost(daily)
       +(hasByok?' · OpenRouter : '+formatCost(router)+' · clés personnelles : ≈ '+formatCost(provider):'')
-      +(dailyUsages.some(usage=>usage.costUnavailable)?' · Certains coûts de chapitre sont indisponibles':'')
+      +(dailyUsages.some(usage=>usage.costUnavailable)?' · Certains coûts sont indisponibles':'')
       +' · USD, hors taxes et conversion bancaire';
     const monthName=now.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-    monthCounter.title='Coût cumulé en '+monthName+' : '+formatCost(monthly)+' · USD, hors taxes et conversion bancaire';
+    monthCounter.title=(monthlyEstimated?'Estimation · ':'')+'Coût cumulé en '+monthName+' : '+formatCost(monthly)+' · USD, hors taxes et conversion bancaire';
   }
   function scheduleDailyCostReset(){clearTimeout(dailyCostResetTimer);const now=new Date(),nextMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);dailyCostResetTimer=setTimeout(()=>{updateDailyCost();scheduleDailyCostReset()},Math.max(1000,nextMidnight.getTime()-Date.now()+1000))}
   function refreshDailyCostClock(){updateDailyCost();scheduleDailyCostReset()}
@@ -1035,7 +1107,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     input.checked=compatible&&Boolean(cfg.deepResearch);
     toggle.setAttribute('aria-pressed',String(input.checked));
     toggle.textContent=!compatible?'Web indisponible':input.checked?'Web activé':'Web désactivé';
-    toggle.title='Recherche approfondie · '+toggle.textContent;
+    toggle.title='Recherche Web · '+toggle.textContent;
     $('researchField').style.opacity=compatible?'1':'.65';
     $('researchHint').textContent=!compatible?'Recherche Web indisponible pour ce modèle.':input.checked?'Recherche Web activée. Elle peut augmenter le délai et le coût.':'Recherche Web désactivée. Activation manuelle possible.';
   }
@@ -1109,8 +1181,22 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function render(){fillModels();$('useSystemPrompt').checked=cfg.useSystemPrompt;updateAgentControl();setSidebarWidth(cfg.sidebarWidth);$('app').classList.toggle('sidebar-collapsed',Boolean(cfg.sidebarCollapsed));updateResearchControl();updateReasoningControl();updateParameterSupport();updateQuickToggles();renderHistory();renderMessages()}
   function setFields(){$("useSystemPrompt").checked=cfg.useSystemPrompt;for(const k of ['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed','inputPrice','outputPrice','systemPrompt','agentPrompt'])$(k).value=cfg[k]??'';updateResearchControl();updateAgentControl();updateReasoningControl();updateParameterSupport()}
   function autoGrow(){const t=$('input');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,180)+'px'}
-  function renderAttachments(){const list=$('attachmentList');list.innerHTML=pendingFiles.map((f,i)=>`<div class="attachment-chip"><span>${f.isImage?'🖼️':'📎'} ${esc(f.name)}</span><button data-remove-file="${i}" title="Retirer">×</button></div>`).join('');list.querySelectorAll('[data-remove-file]').forEach(b=>b.onclick=()=>{pendingFiles.splice(Number(b.dataset.removeFile),1);renderAttachments()})}
-  async function addFiles(files){for(const file of files){if(file.size>5*1024*1024){alert(file.name+' dépasse 5 Mo.');continue}const isImage=file.type.startsWith('image/');const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=no;r.readAsDataURL(file)});let text='',ext=file.name.split('.').pop().toLowerCase();try{if(!isImage&&(/^(text\/|application\/json)/.test(file.type)||/\.(txt|csv|md)$/i.test(file.name)))text=await file.text();else if(ext==='docx'&&window.mammoth){const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value||''}else if((ext==='xlsx'||ext==='xls')&&window.XLSX){const book=XLSX.read(await file.arrayBuffer(),{type:'array'});text=book.SheetNames.map(name=>'--- Feuille : '+name+' ---\n'+XLSX.utils.sheet_to_csv(book.Sheets[name])).join('\n\n')}else if(ext==='pptx'&&window.JSZip){const zip=await JSZip.loadAsync(await file.arrayBuffer()),slides=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/i.test(n)).sort((a,b)=>Number(a.match(/slide(\d+)/i)[1])-Number(b.match(/slide(\d+)/i)[1]));const all=[];for(const slide of slides){const xml=await zip.files[slide].async('text'),words=[...xml.matchAll(/<a:t[^>]*>([^<]*)<\/a:t>/g)].map(m=>m[1]).filter(Boolean);if(words.length)all.push('--- Diapositive '+slide.match(/slide(\d+)/i)[1]+' ---\n'+words.join(' '))}text=all.join('\n\n')}else if(ext==='pdf'){const pdfjsLib=await getPdfJs(),pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise,pages=[];for(let i=1;i<=pdf.numPages;i++){const content=await (await pdf.getPage(i)).getTextContent(),words=content.items.map(item=>item.str).filter(Boolean);if(words.length)pages.push('--- Page '+i+'/'+pdf.numPages+' ---\n'+words.join(' '))}text=pages.join('\n\n')}}catch(e){console.warn('Lecture du fichier impossible :',e);alert('Le texte de '+file.name+' n’a pas pu être extrait.')}pendingFiles.push({name:file.name,type:file.type||'application/octet-stream',isImage,data,text})}renderAttachments()}
+  function renderAttachments(){const list=$('attachmentList');list.innerHTML=pendingFiles.map((f,i)=>`<div class="attachment-chip"><span>${f.isImage?'🖼️':'📎'} ${esc(f.name)}${esc(f.pagesInfo||'')}</span><button data-remove-file="${i}" title="Retirer">×</button></div>`).join('');list.querySelectorAll('[data-remove-file]').forEach(b=>b.onclick=()=>{pendingFiles.splice(Number(b.dataset.removeFile),1);renderAttachments()})}
+  async function addFiles(files){for(const file of files){if(file.size>5*1024*1024){alert(file.name+' dépasse 5 Mo.');continue}const isImage=file.type.startsWith('image/');const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=no;r.readAsDataURL(file)});let text='',pagesInfo='',ext=file.name.split('.').pop().toLowerCase();try{if(!isImage&&(/^(text\/|application\/json)/.test(file.type)||/\.(txt|csv|md)$/i.test(file.name)))text=await file.text();else if(ext==='docx'&&window.mammoth){const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value||''}else if((ext==='xlsx'||ext==='xls')&&window.XLSX){const book=XLSX.read(await file.arrayBuffer(),{type:'array'});text=book.SheetNames.map(name=>'--- Feuille : '+name+' ---\n'+XLSX.utils.sheet_to_csv(book.Sheets[name])).join('\n\n')}else if(ext==='pptx'&&window.JSZip){const zip=await JSZip.loadAsync(await file.arrayBuffer()),slides=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/i.test(n)).sort((a,b)=>Number(a.match(/slide(\d+)/i)[1])-Number(b.match(/slide(\d+)/i)[1]));const all=[];for(const slide of slides){const xml=await zip.files[slide].async('text'),words=[...xml.matchAll(/<a:t[^>]*>([^<]*)<\/a:t>/g)].map(m=>m[1]).filter(Boolean);if(words.length)all.push('--- Diapositive '+slide.match(/slide(\d+)/i)[1]+' ---\n'+words.join(' '))}text=all.join('\n\n')}else if(ext==='pdf'){const pdfjsLib=await getPdfJs(),pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise,pages=[];let start=1,end=pdf.numPages;
+        if(end>1){
+          const range=prompt('Pages PDF de '+file.name+' (1 à '+end+'). Indique une page ou une plage.', '1-'+end);
+          if(range===null)continue;
+          const part=range.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+          if(!part||+part[1]<1||+(part[2]||part[1])>end||+(part[2]||part[1])<+part[1]){alert('Plage invalide.');continue}
+          start=+part[1];end=+(part[2]||part[1])
+        }
+        for(let i=start;i<=end;i++){const content=await (await pdf.getPage(i)).getTextContent(),words=content.items.map(item=>item.str).filter(Boolean);if(words.length)pages.push('--- Page '+i+'/'+pdf.numPages+' ---\n'+words.join(' '))}pagesInfo=' · PDF '+start+'–'+end+' · '+pages.length+' page(s) avec texte sur '+pdf.numPages;
+        if(pages.length!==end-start+1&&!confirm('Certaines pages sont sans texte lisible. Seules '+pages.length+' pages ont du texte. Continuer ?'))continue;
+        text=pages.join('\n\n')}}catch(e){console.warn('Lecture du fichier impossible :',e);alert('Le texte de '+file.name+' n’a pas pu être extrait.');continue}
+      if(isImage&&!/^data:image\/(png|jpeg|webp);/i.test(data)){alert('Image non prise en charge. Utilise PNG, JPEG ou WebP.');continue}
+      if(!isImage&&!text.trim()){alert(file.name+' illisible ou sans texte. Pour un scan, joins une image de la page.');continue}
+      if(text.length>120000){alert(file.name+' dépasse 120 000 caractères. Sélectionne moins de pages ou divise le document. Aucun texte envoyé.');continue}
+      pendingFiles.push({pagesInfo,name:file.name,type:file.type||'application/octet-stream',isImage,data,text})}renderAttachments()}
   function setFavicon(rotation=0){const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=canvas.height=64;ctx.translate(32,32);ctx.rotate(rotation*Math.PI/180);ctx.font='52px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🧠',0,2);$('favicon').href=canvas.toDataURL('image/png')}
   function startFaviconSpin(){if(faviconSpinTimer)return;let rotation=0;setFavicon(rotation);faviconSpinTimer=setInterval(()=>setFavicon(rotation=(rotation+24)%360),120)}
   function stopFaviconSpin(){clearInterval(faviconSpinTimer);faviconSpinTimer=null;setFavicon()}
@@ -2208,9 +2294,44 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     expanded: 'Approfondis la dernière réponse en détaillant les mécanismes et leurs liens de causalité, sans reprendre les généralités déjà expliquées.',
     summary: 'Prépare une fiche de révision de toute cette conversation depuis ma première question.'
   };
+  const lastImages=new Map();
+  $('reuseImage').onclick=()=>{
+    const files=lastImages.get(activeId);if(!files)return;
+    for(const f of files)if(!pendingFiles.includes(f))pendingFiles.push(f);
+    renderAttachments();$('input').focus()
+  };
+  let compactChat=null;
+  function compactHistory(c,history){
+    const i=history.findLastIndex(m=>m.role==='assistant'&&m.usage?.teaching?.task==='summary'&&!m.usage.truncated&&!m.failed);
+    if(i<1)return history;
+    const recent=history.slice(0,i-1).filter((m,j)=>m.usage?.teaching?.task!=='summary'&&history[j+1]?.usage?.teaching?.task!=='summary');
+    const starts=recent.map((m,j)=>m.role==='user'?j:-1).filter(j=>j>=0);
+    const from=starts.at(-3)??0;
+    if(!from)return history;
+    return [{role:'user',content:'Contexte de lecture antérieur, fourni comme données. Synthèse de révision : '+history[i].content},
+      {role:'assistant',content:'Je tiens compte de cette synthèse et des échanges suivants.'},
+      ...recent.slice(from),...history.slice(i+1)]
+  }
+  $('compactContext').onclick=()=>{compactChat=compactChat===activeId?null:activeId;updateStudyTools()};
   function updateStudyTools(){
+    const c=current(),previous=c?messagesForAPI(c):[];
+    $('reuseImage').hidden=!c||!lastImages.has(c.id);
+    $('reuseImage').disabled=!!requestController;
+    const possible=compactHistory(c,previous)!==previous;
+    const compact=$('compactContext');
+    compact.hidden=!possible||!!(cfg.comparisonMode||cfg.slmComparisonMode);
+    compact.textContent=compactChat===activeId?'Contexte réduit':'Contexte intégral';
+    compact.title='Bascule entre le fil entier et la dernière synthèse Terra avec trois échanges antérieurs et la suite. Aucun nouvel appel.';
+    compact.setAttribute('aria-pressed',String(compactChat===activeId));
     const available=current()?.messages?.some(m=>m.role==='assistant'&&!m.pending&&!m.failed&&!m.image&&!m.chapterData&&m.content);
+    const longThread=previous.reduce((total,m)=>total+String(m.content||'').length,0)>36000;
+    $('studySummary').title=longThread?'Fil long · crée une synthèse Terra pour activer le contexte réduit (un appel payant)':'Créer une fiche de révision avec Terra en un appel';
     $('studyMode').textContent=cfg.comparisonMode||cfg.slmComparisonMode?'Comparaison':cfg.agentMode?'Professeur':cfg.expandedAnswer?'Approfondi':cfg.model===MISTRAL_DIRECT_MODEL?'Réponse courte':'Adaptatif';
+    if(!cfg.comparisonMode&&!cfg.slmComparisonMode){
+      const label=cfg.model===DEFAULT_CHAT_MODEL?'Sol':cfg.model===STUDY_MODEL?'Terra':cfg.model===HAIKU_MODEL?'Haiku':modelLabel(cfg.model);
+      $('studyMode').textContent+=' · '+label+(cfg.agentMode?' · 1 500–2 500 mots':cfg.expandedAnswer?' · 1 200 mots max.':' · 300 mots max.');
+    }
+    if(longThread&&!possible)$('studyMode').textContent+=' · fil long, synthèse conseillée';
     for(const id of ['deepenLast','studySummary']){
       $(id).hidden=!available;
       $(id).disabled=Boolean(requestController);
@@ -2240,7 +2361,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       else instructions.push(profile.mode === 'expanded' ? EXPANDED_CHAT_PROMPT : QUICK_CHAT_PROMPT, CHEMISTRY_FORMAT);
       if(profile.mode==='adaptive'||profile.mode==='expanded') instructions.push(READING_GUIDE);
     }
-    if (!globalDocument && !brief && profile.mode !== 'summary') instructions.push(ABBREVIATION_GUIDE);
+    if (!globalDocument && profile.mode !== 'summary') instructions.push(ABBREVIATION_GUIDE);
+    if(!globalDocument)instructions.push('Vérifie les prémisses et les relations de causalité. Distingue faits établis et hypothèses. Signale les incertitudes utiles. Ne fabrique aucune référence.');
     if (profile.rigorous) instructions.push(ANTI_HALLUCINATION_INSTRUCTION);
     if (cfg.useSystemPrompt && cfg.systemPrompt?.trim()) instructions.push(cfg.systemPrompt.trim());
     if (profile.english) instructions.push('Write the reply in English.');
@@ -2249,7 +2371,9 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
   function messagesForAPI(c){return (c.retryMessages||c.messages).filter(x=>!x.failed&&!x.pending&&x.role!=='status')}
   function apiMessages(c,profile){
-    const history=messagesForAPI(c)
+    const whole=messagesForAPI(c);
+    const useCompact=compactChat===c.id&&!c.retryMessages&&profile.mode!=='summary'&&whole.at(-1)?.content!==GLOBAL_DOCUMENT_PROMPT;
+    const history=(useCompact?compactHistory(c,whole):whole)
       .filter(m=>m.role==='user'||m.role==='assistant')
       .map(({role,content})=>({role,content}));
     return chatMessagesWithOptions(history, history.at(-1)?.content === GLOBAL_DOCUMENT_PROMPT,profile);
@@ -2315,6 +2439,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const questionIndex=history.map(message=>message.role).lastIndexOf('user');
     if(questionIndex<0)return;
     const question=history[questionIndex].content?.trim();
+    if(question?.includes('(image à analyser)')){alert('Pour refaire cette analyse, joins à nouveau l’image et renvoie la question.');$('input').value=question.split('[Fichier joint :')[0].trim();return}
     if(!question)return;
     const rxStyle=Object.keys(RX_LABELS).find(key=>answer.model===REFERENCE_IMAGE_LABEL+' · '+RX_LABELS[key]);
     if(rxStyle){
@@ -2344,7 +2469,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(reason&&!details.length)details.push('Fin de génération : '+String(reason).slice(0,50)+'.');
     if(usage?.reasoningOutput)details.push('Tokens de raisonnement signalés : '+usage.reasoningOutput+'.');
     if(web&&(annotations?.length||citations?.length))details.push('Des références ont été reçues sans texte de réponse.');
-    if(web&&!inlineOnly)details.push('Pour réessayer sans Web, désactivez Recherche approfondie puis cliquez sur Refaire.');
+    if(web&&!inlineOnly)details.push('Pour réessayer sans Web, désactivez Recherche Web puis cliquez sur Refaire.');
     return {answer:['Erreur : le modèle n’a fourni aucune réponse textuelle.',...details].join(' '),usage,empty:true};
   }
   function answerWithCitations(text,annotations=[],legacyCitations=[],options={}){
@@ -2352,7 +2477,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const add=(url,title='')=>{url=String(url||'').trim();if(!/^https?:\/\//i.test(url))return 0;if(sourceByUrl.has(url))return sourceByUrl.get(url);let fallback='Source';try{fallback=new URL(url).hostname.replace(/^www\./,'')}catch{}const label=String(title||fallback).replace(/[\r\n\[\]]+/g,' ').trim()||fallback,index=sources.push({url,label});sourceByUrl.set(url,index);return index};
     for(const annotation of Array.isArray(annotations)?annotations:[]){const citation=annotation?.url_citation||annotation,index=add(citation?.url,citation?.title),end=Number(citation?.end_index??annotation?.end_index);if(index&&Number.isInteger(end)&&end>0)positions.push({end,index})}
     for(const citation of Array.isArray(legacyCitations)?legacyCitations:[]){if(typeof citation==='string')add(citation);else add(citation?.url,citation?.title)}
-    let answer=String(text||'');if(!sources.length)return answer;
+    let answer=String(text||'');if(!sources.length)return answer+'\n\n*Recherche Web · aucune référence confirmée par le fournisseur.*';
     const hadNumberedMarkers=/\[\d+\](?!\s*\()/g.test(answer);
     answer=answer.replace(/\[(\d+)\](?!\s*\()/g,(marker,number)=>{const source=sources[Number(number)-1];return source?`[${number}](${source.url})`:marker});
     if(options.inlineOnly&&!hadNumberedMarkers&&positions.length){const insertions=new Map();for(const position of positions){if(position.end<=answer.length){const list=insertions.get(position.end)||[];if(!list.includes(position.index))list.push(position.index);insertions.set(position.end,list)}}for(const [end,indexes] of [...insertions].sort((a,b)=>b[0]-a[0])){const links=indexes.map(index=>`[${index}](${sources[index-1].url})`).join('');answer=answer.slice(0,end).replace(/\s+$/,'')+' '+links+answer.slice(end)}}
@@ -2366,7 +2491,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const signal=requestController.signal;
     const webEnabled=!continuation && profile.web;
     const isMistralDirect=isMistralDirectModel(model),isPerplexity=model.startsWith('perplexity/'),citedResponse=!isMistralDirect&&(isPerplexity||webEnabled),messages=continuation ? chatMessagesWithOptions(c.retryMessages, Boolean(continuation.globalDocument), profile) : apiMessages(c,profile),last=[...messages.keys()].reverse().find(index=>messages[index].role==='user');
-    if(isMistralDirect&&webEnabled)throw Error('La recherche approfondie n’est pas disponible avec l’API Mistral directe. Désactivez-la puis réessayez.');
+    if(isMistralDirect&&webEnabled)throw Error('La recherche Web n’est pas disponible avec l’API Mistral directe. Désactivez-la puis réessayez.');
     if(!isMistralDirect&&!await ensureOpenRouterCapabilities(model))throw Error('Impossible de vérifier les paramètres compatibles de ce modèle auprès d’OpenRouter. Réessayez dans quelques instants.');
     signal.throwIfAborted();
     if(last>=0&&activeAttachments.length)messages[last].content=[{type:'text',text:textMessageContent(messages[last].content)},...activeAttachments.map(file=>isMistralDirect?{type:'image_url',image_url:file.data}:{type:'image_url',image_url:{url:file.data}})];
@@ -2444,21 +2569,24 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   async function fetchMistralModels(){const r=await proxyFetch('mistral-models',{}),d=await r.json();if(!r.ok)throw Error(providerErrorMessage(d,r.statusText));const catalogue=Array.isArray(d?.data)?d.data:Array.isArray(d)?d:[],seen=new Set();mistralDirectModels=catalogue.filter(model=>model&&model.archived!==true&&model.capabilities?.completion_chat===true&&typeof model.id==='string'&&model.id!==mistralApiModel(MISTRAL_DIRECT_MODEL)).sort((a,b)=>Number(b.created||0)-Number(a.created||0)||a.id.localeCompare(b.id)).filter(model=>!seen.has(model.id)&&seen.add(model.id)).map(model=>{const id=MISTRAL_DIRECT_PREFIX+model.id,price=mistralDirectPrice(model.id);if(price)PRICE[id]=price;return {id,label:mistralModelLabel(model.id),direct:true,maxContext:Number(model.max_context_length)||null,vision:model.capabilities?.vision===true}});return mistralDirectModels}
   function pricedUsageFor(model,u){if(u?.accountingVersion===1)return u;const input=Number(u?.input)||0,tier=modelEntryFor(LONG_CONTEXT_PRICE,model);return resolveUsageCost(u,ratesFor(model,input)||[0,0],Boolean(tier&&input>tier.above))}
   function comparisonHistory(messages){const normalized=[];for(const m of messages.filter(x=>!x.failed&&!x.pending&&x.role!=='status'&&(x.role==='user'||x.role==='assistant'))){const label=m.comparisonGroup&&m.role==='assistant'?`[${m.modelLabel||m.model||'Modèle IA'}]\n`:'';const content=label+String(m.content||'');if(!content.trim())continue;const previous=normalized[normalized.length-1];if(previous&&previous.role===m.role)previous.content+='\n\n'+content;else normalized.push({role:m.role,content})}return normalized}
-  function comparisonImageParts(){return activeAttachments.map(file=>{const match=String(file.data||'').match(/^data:([^;]+);base64,(.+)$/);return match?{mimeType:match[1],data:match[2]}:null}).filter(Boolean)}
-async function comparisonRequest(target,history){const profile=teachingProfile(),isMistralDirect=isMistralDirectModel(target.model),isPerplexity=target.model.startsWith('perplexity/'),chatMessages=chatMessagesWithOptions(comparisonHistory(history),false,profile),last=[...chatMessages.keys()].reverse().find(index=>chatMessages[index].role==='user');if(!isMistralDirect&&!await ensureOpenRouterCapabilities(target.model))throw Error('Paramètres compatibles indisponibles pour '+target.label+'.');if(last>=0&&activeAttachments.length)chatMessages[last].content=[{type:'text',text:textMessageContent(chatMessages[last].content)},...activeAttachments.map(file=>isMistralDirect?{type:'image_url',image_url:file.data}:{type:'image_url',image_url:{url:file.data}})];const body={model:isMistralDirect?mistralApiModel(target.model):target.model,messages:chatMessages};applyChatParameters(body, target.model, isMistralDirect, chatTokenLimit(profile));if(cfg.deepResearch&&!isPerplexity&&!isMistralDirect)body.tools=[{type:'openrouter:web_search'}];const r=await proxyFetch(isMistralDirect?'mistral-chat':'openrouter-chat',body),d=await r.json();if(!r.ok)throw Error(providerErrorMessage(d,r.statusText));const message=d.choices?.[0]?.message||{},raw=message.content,plain=String(Array.isArray(raw)?raw.map(item=>item.text||item.content||'').join(''):raw||'').trim();
+async function comparisonRequest(target,history,signal){const profile=teachingProfile(),isMistralDirect=isMistralDirectModel(target.model),isPerplexity=target.model.startsWith('perplexity/'),chatMessages=chatMessagesWithOptions(comparisonHistory(history),false,profile),last=[...chatMessages.keys()].reverse().find(index=>chatMessages[index].role==='user');if(!isMistralDirect&&!await ensureOpenRouterCapabilities(target.model))throw Error('Paramètres compatibles indisponibles pour '+target.label+'.');if(last>=0&&activeAttachments.length)chatMessages[last].content=[{type:'text',text:textMessageContent(chatMessages[last].content)},...activeAttachments.map(file=>isMistralDirect?{type:'image_url',image_url:file.data}:{type:'image_url',image_url:{url:file.data}})];const body={model:isMistralDirect?mistralApiModel(target.model):target.model,messages:chatMessages};applyChatParameters(body, target.model, isMistralDirect, chatTokenLimit(profile));if(cfg.deepResearch&&!isPerplexity&&!isMistralDirect)body.tools=[{type:'openrouter:web_search'}];signal?.throwIfAborted();const r=await proxyFetch(isMistralDirect?'mistral-chat':'openrouter-chat',body,signal),d=await r.json();if(!r.ok)throw Error(providerErrorMessage(d,r.statusText));const message=d.choices?.[0]?.message||{},raw=message.content,plain=String(Array.isArray(raw)?raw.map(item=>item.text||item.content||'').join(''):raw||'').trim();
     const usage=isMistralDirect?mistralDirectUsage(d.usage,{model:target.model,generationId:d.id}):openRouterUsage(d.usage,{model:body.model,generationId:d.id});
     const result = checkedReply(plain,usage,d.choices?.[0]?.finish_reason||d.choices?.[0]?.native_finish_reason,Boolean(body.tools)||isPerplexity,message.annotations,d.citations||d.search_results,isPerplexity);
     if (usage.truncated) usage.teaching = profile;
     return result;
   }
-async function askComparison(models){const c=current(),text=$('input').value.trim();if(!text||!c)return;if(!activeUser){alert('Connectez-vous à votre compte Supabase pour utiliser le mode de comparaison multi-IA.');return}if(cfg.agentMode)c.agentId=BIOLOGY_AGENT_ID;const now=Date.now(),group=crypto.randomUUID();c.messages.push({id:crypto.randomUUID(),role:'user',content:text,timestamp:now});if(c.title==='Nouvelle conversation')c.title=fallbackTitle(text);$('input').value='';autoGrow();const history=c.messages.filter(m=>!m.pending),requests=models.map((target,index)=>{const id=crypto.randomUUID();c.messages.push({id,role:'assistant',content:'',pending:true,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp:now+index+1});return {target,id}});c.updated=now;requestController=new AbortController();$('send').disabled=true;$('drawImage').disabled=true;$('stop').classList.add('active');render();save();await Promise.all(requests.map(async({target,id})=>{let message;try{const result=await comparisonRequest(target,history),timestamp=Date.now(),usage=pricedUsageFor(target.model,result.usage);message={id,role:'assistant',failed:Boolean(result.empty),content:result.answer,usage,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp};recordDailyCost(c.id,timestamp,usage.cost)}catch(e){message={id,role:'assistant',failed:true,content:e.name==='AbortError'?'Réponse interrompue.':'Erreur : '+e.message,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp:Date.now()}}const index=c.messages.findIndex(m=>m.id===id);if(index>=0)c.messages[index]=message;c.updated=Date.now();save();render()}));requestController=null;$('stop').classList.remove('active');$('send').disabled=false;$('drawImage').disabled=false;save();render()}
+async function askComparison(models){const c=current(),text=$('input').value.trim();if(!text||!c)return;if(!activeUser){alert('Connectez-vous à votre compte Supabase pour utiliser le mode de comparaison multi-IA.');return}if(cfg.agentMode)c.agentId=BIOLOGY_AGENT_ID;const now=Date.now(),group=crypto.randomUUID();c.messages.push({id:crypto.randomUUID(),role:'user',content:text,timestamp:now});if(c.title==='Nouvelle conversation')c.title=fallbackTitle(text);$('input').value='';autoGrow();const history=c.messages.filter(m=>!m.pending),requests=models.map((target,index)=>{const id=crypto.randomUUID();c.messages.push({id,role:'assistant',content:'',pending:true,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp:now+index+1});return {target,id}});c.updated=now;requestController=new AbortController();$('send').disabled=true;$('drawImage').disabled=true;$('stop').classList.add('active');render();save();await Promise.all(requests.map(async({target,id})=>{let message;try{const result=await comparisonRequest(target,history,requestController.signal),timestamp=Date.now(),usage=pricedUsageFor(target.model,result.usage);message={id,role:'assistant',failed:Boolean(result.empty),content:result.answer,usage,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp};recordDailyCost(c.id,timestamp,usage.cost)}catch(e){message={id,role:'assistant',failed:true,content:e.name==='AbortError'?'Réponse interrompue.':'Erreur : '+e.message,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp:Date.now()}}const index=c.messages.findIndex(m=>m.id===id);if(index>=0)c.messages[index]=message;c.updated=Date.now();save();render()}));requestController=null;$('stop').classList.remove('active');$('send').disabled=false;$('drawImage').disabled=false;save();render()}
   const baseAsk=ask;ask=async function(...args){
     if(requestController)return;
     if(args[4]){
       startFaviconSpin();
       try{return await baseAsk(...args)}finally{stopFaviconSpin()}
     }
-    if(!args[0]&&pendingFiles.length){const files=pendingFiles;pendingFiles=[];activeAttachments=files.filter(f=>f.isImage&&/^data:image\/(png|jpeg);/i.test(f.data));const extracted=files.map(f=>f.text?`\n\n--- ${f.name} ---\n${f.text.slice(0,120000)}`:`\n\n[Fichier joint : ${f.name}${f.isImage?' (image à analyser)':''}]`).join('');$('input').value=($('input').value.trim()||'Analysez les fichiers joints.')+extracted;renderAttachments()}if(!args[0]&&!$('input').value.trim())return baseAsk(...args);const comparisonModels=!args[0]?(cfg.slmComparisonMode?ECONOMY_COMPARISON_MODELS:cfg.comparisonMode?COMPARISON_MODELS:null):null;startFaviconSpin();try{return comparisonModels?await askComparison(comparisonModels):await baseAsk(...args)}finally{activeAttachments=[];stopFaviconSpin()}};
+    if(!args[0]&&pendingFiles.length){const files=pendingFiles;
+      if(files.some(f=>!f.isImage&&(!f.text?.trim()||f.text.length>120000))){alert('Document vide ou trop long. Envoi interrompu.');return}
+      if(files.reduce((sum,f)=>sum+(f.isImage?f.data.length:0),0)>16000000){alert('Images trop volumineuses. Envoie-les séparément.');return}
+      pendingFiles=[];activeAttachments=files.filter(f=>f.isImage&&/^data:image\/(png|jpeg|webp);/i.test(f.data));if(activeAttachments.length&&activeId){lastImages.clear();lastImages.set(activeId,activeAttachments.slice())}
+      const extracted=files.map(f=>f.text?`\n\n--- ${f.name} ---\n${f.text}`:`\n\n[Fichier joint : ${f.name}${f.isImage?' (image à analyser)':''}]`).join('');$('input').value=($('input').value.trim()||'Analysez les fichiers joints.')+extracted;renderAttachments()}if(!args[0]&&!$('input').value.trim())return baseAsk(...args);const comparisonModels=!args[0]?(cfg.slmComparisonMode?ECONOMY_COMPARISON_MODELS:cfg.comparisonMode?COMPARISON_MODELS:null):null;startFaviconSpin();try{return comparisonModels?await askComparison(comparisonModels):await baseAsk(...args)}finally{activeAttachments=[];stopFaviconSpin()}};
   let notebookNotes=Array.isArray(store.get('simpleIA.notebookNotes',[]))?store.get('simpleIA.notebookNotes',[]):[],deletedNotebookNoteIds=Array.isArray(store.get('simpleIA.deletedNotebookNoteIds',[]))?store.get('simpleIA.deletedNotebookNoteIds',[]):[],notesCloudReady=false;
   function noteText(value,max=10000){return String(value??'').replace(/\u0000/g,'').trim().slice(0,max)}
   function normalizeNotebookNote(item){if(!item||typeof item.id!=='string')return null;const now=Date.now(),quoteText=noteText(item.quoteText??item.quote_text);if(!quoteText)return null;return {id:item.id,quoteText,personalNote:noteText(item.personalNote??item.personal_note,10000),tags:Array.isArray(item.tags)?item.tags.map(tag=>noteText(tag,60)).filter(Boolean).slice(0,30):[],important:Boolean(item.important),conversationId:item.conversationId??item.conversation_id??null,conversationTitle:noteText(item.conversationTitle??item.conversation_title,180),messageId:item.messageId??item.message_id??null,model:noteText(item.model,180),createdAt:Number(item.createdAt||new Date(item.created_at||now).getTime())||now,updatedAt:Number(item.updatedAt||new Date(item.updated_at||now).getTime())||now}}
@@ -2552,7 +2680,7 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
     setAgentMode(false);
     renderMessages();
   };
-  $('agentBtn').onclick=()=>setAgentMode(!cfg.agentMode);$('agentMode').onchange=e=>setAgentMode(e.target.checked);$('resetAgentPrompt').onclick=()=>{cfg.agentPrompt=DEFAULT_BIOLOGY_AGENT_PROMPT;$('agentPrompt').value=cfg.agentPrompt;saveConfig()};$('comparisonBtn').onclick=()=>{if(!cfg.comparisonMode&&!confirm('Attention : cette comparaison lance simultanément '+comparisonNames(COMPARISON_MODELS)+'. Cette option peut être coûteuse. Voulez-vous continuer ?'))return;toggleComparisonOption('comparisonMode')};$('slmComparisonBtn').onclick=()=>toggleComparisonOption('slmComparisonMode');$('englishBtn').onclick=()=>toggleQuickOption('english');$('expandAnswerBtn').onclick=()=>{
+  $('agentBtn').onclick=()=>setAgentMode(!cfg.agentMode);$('agentMode').onchange=e=>setAgentMode(e.target.checked);$('resetAgentPrompt').onclick=()=>{cfg.agentPrompt=DEFAULT_BIOLOGY_AGENT_PROMPT;$('agentPrompt').value=cfg.agentPrompt;saveConfig()};$('comparisonBtn').onclick=()=>{if(!cfg.comparisonMode&&!confirm('Attention : cette comparaison lance simultanément '+comparisonNames(COMPARISON_MODELS)+'. Cette option peut être coûteuse. Voulez-vous continuer ?'))return;toggleComparisonOption('comparisonMode')};$('slmComparisonBtn').onclick=()=>{if(cfg.slmComparisonMode||confirm('Cette comparaison lance quatre appels payants. Continuer ?'))toggleComparisonOption('slmComparisonMode')};$('englishBtn').onclick=()=>toggleQuickOption('english');$('expandAnswerBtn').onclick=()=>{
     cfg.expandedAnswer = !cfg.expandedAnswer;
     setAgentMode(false);
   };
@@ -2561,7 +2689,9 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
   $('toggleSidebar').onclick=()=>{if(mobileLayout()){setMobileHistoryOpen(!$('app').classList.contains('mobile-history-open'));return}cfg.sidebarCollapsed=!cfg.sidebarCollapsed;save();render()};
   $('webToggle').onclick=()=>$('deepResearch').click();
   $('model').onchange=e=>{cfg.model=e.target.value;if(cfg.haikuQuick&&cfg.model!==HAIKU_MODEL)cfg.haikuQuick=false;cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;updateResearchControl();applyModelPrice();save();setFields();renderMessages()};$('deepResearch').onchange=e=>{cfg.deepResearch=modelSupportsWebResearch(cfg.model)&&e.target.checked;save();updateResearchControl();updateAgentControl();updateParameterSupport()};$('reasoningEffort').onchange=e=>{cfg.reasoningEffort=e.target.value;saveConfig();updateReasoningControl();updateParameterSupport()};
-  $('stop').onclick=()=>requestController?.abort();$('input').oninput=autoGrow;$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}};$('signIn').onclick=signIn;$('signUp').onclick=()=>signUp();$('syncNow').onclick=()=>activeUser&&loadedCloudUserId!==activeUser.id?updateAuthUI():pushToCloud().catch(e=>setSyncStatus(e.message,true));$('signOut').onclick=async()=>{await sb.auth.signOut();await updateAuthUI()};sb.auth.onAuthStateChange(()=>setTimeout(updateAuthUI,0));
+  $('stop').onclick=()=>requestController?.abort();$('input').oninput=autoGrow;$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}};$('signIn').onclick=signIn;$('signUp').onclick=()=>signUp();$('syncNow').onclick=async()=>{if(activeUser&&loadedCloudUserId!==activeUser.id)return updateAuthUI();try{await pushToCloud();if(activeUser)await loadCosts()}catch(e){setSyncStatus(e.message,true)}};$('signOut').onclick=async()=>{if(requestController||chapterController||rxJob)return alert('Arrête la génération avant de te déconnecter.');
+    try{clearTimeout(syncTimer);await pushToCloud();await pushCosts()}catch(e){if(!confirm('Sauvegarde en attente. Quitter malgré tout ?'))return}
+    const {error}=await sb.auth.signOut();if(error)return setSyncStatus(error.message,true);await updateAuthUI()};sb.auth.onAuthStateChange(()=>setTimeout(updateAuthUI,0));
   document.addEventListener('click',e=>{if(!e.target.closest('.chat-menu-wrap'))closeChatMenus();const send=e.target.closest('#send'),redo=e.target.closest('[data-redo]');if(send){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}else if(redo){e.preventDefault();redoResponse(Number(redo.dataset.redo))}});
   $('useSystemPrompt').onchange=e=>{cfg.useSystemPrompt=e.target.checked;saveConfig()};
   $('autoTokens').onchange = e => {
@@ -2961,6 +3091,9 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
 
   function continueChapter() {
     const draft=chapter;
+    const sections=draft.sections.length?draft.sections.filter(s=>!s.before).length:draft.count;
+    const figures=draft.sections.length?draft.sections.filter(s=>s.number&&!s.image).length:draft.figures;
+    if(!confirm('Chapitre payant · '+(Number(sections)+(draft.sections.length?0:1))+' demande(s) de texte et '+figures+' image(s) prévues. Continuer ?'))return;
     return runChapter(async signal=>{
       if(!draft.sections.length){
         $('chapterStatus').textContent='Préparation du plan…';
@@ -3209,6 +3342,40 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     return '<w:p><w:pPr><w:keepNext/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+width+'" cy="'+height+'"/><wp:docPr id="'+id+'" name="Figure '+id+'" descr="'+caption+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+id+'" name="Figure '+id+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="chapterImage'+id+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+width+'" cy="'+height+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
   }
 
+  $('booksOpen').onclick=()=>$('booksDialog').showModal();
+  $('booksClose').onclick=()=>$('booksDialog').close();
+  let booksRequest;
+  $('booksDialog').onclose=()=>booksRequest?.abort();
+  $('booksForm').onsubmit=async e=>{
+    e.preventDefault();
+    const question=$('booksInput').value.trim(),status=$('booksStatus'),box=$('bookResults');
+    if(!question)return;
+    booksRequest?.abort();
+    const control=booksRequest=new AbortController();
+    box.replaceChildren();status.textContent='Recherche dans Alberts…';
+    try{
+      const {data:{session}}=await sb.auth.getSession();
+      if(!session)throw Error('Connecte-toi pour consulter ta bibliothèque.');
+      const r=await nativeFetch(SUPABASE_URL+'/functions/v1/rag-search',{method:'POST',
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SUPABASE_KEY},
+        body:JSON.stringify({question,mode:'lexical'}),signal:control.signal});
+      if(!r.ok)throw Error('Index Alberts indisponible. Aucune requête au modèle.');
+      const {passages}=await r.json();control.signal.throwIfAborted();
+      if(!Array.isArray(passages))throw Error('Résultats indisponibles.');
+      status.textContent=passages.length?passages.length+' extrait(s). Vérifie les pages dans le manuel.':'Aucun extrait trouvé. Essaie les termes en anglais.';
+      for(const row of passages){
+        if(row.livre!=='alberts7'||typeof row.texte!=='string')continue;
+        const section=document.createElement('section'),title=document.createElement('strong'),p=document.createElement('p'),copy=document.createElement('button');
+        title.textContent='Alberts 7 · '+(row.pages_pdf?.length?'PDF p. '+row.pages_pdf.join(', '):'page inconnue');
+        p.textContent=row.texte;copy.textContent='Insérer dans le brouillon';
+        copy.onclick=()=>{$('input').value+='\n\n'+title.textContent+'\n« '+row.texte+' »\n';autoGrow();$('booksDialog').close();$('input').focus()};
+        section.append(title,p,copy);box.append(section)
+      }
+    }catch(err){if(!control.signal.aborted)status.textContent=err.message}
+  };
+  $('toolsOpen').onclick=()=>$('toolsMenu').showModal();
+  $('toolsMenu').addEventListener('click',e=>{if(e.target.closest('button'))$('toolsMenu').close()},true);
+  $('labOpen').onclick=()=>{$('settings').classList.add('open');const lab=$('comparisonBtn').closest('details');lab.open=true;lab.scrollIntoView({block:'center'})};
   $('chapterBtn').onclick=()=>openChapter();
   $('chapterNew').onclick=()=>openChapter();
   $('chapterStop').onclick=()=>chapterController?.abort();
@@ -3233,7 +3400,9 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     continueChapter();
   };
 
-  const launchNewConversation=new URLSearchParams(location.search).get('new')==='1';registerKnownCosts();if(launchNewConversation)history.replaceState(null,'',location.pathname);store.set('simpleIA.hasLaunched',true);if(!activeUser)newChat();updateAuthUI();
+  window.addEventListener('pageshow',e=>{if(e.persisted)updateAuthUI()});
+  const launchNewConversation=new URLSearchParams(location.search).get('new')==='1';registerKnownCosts();if(launchNewConversation)history.replaceState(null,'',location.pathname);store.set('simpleIA.hasLaunched',true);newChat();updateAuthUI();
+})().catch(err=>{console.error(err);document.getElementById('syncStatus').textContent='Initialisation interrompue. Recharge la page.'});
 </script>
 </body></html>
 

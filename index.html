@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v253 — Sol et Terra -->
+<!-- SimpleBrain v254 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -244,15 +244,15 @@
   .composer-external-tools{flex-wrap:wrap;min-width:0}
 </style><style>
   .composer-below { container-type:inline-size; flex-wrap:wrap }
-  #mistralBtn {margin-right:12px;width:auto;padding:0 9px;font:600 13px system-ui;color:#ffb36b;border-color:#805735;background:#332820}
-  #mistralBtn:hover {border-color:#ffb36b}
-  #mistralBtn.active {color:#261706;background:#ffb35d;border-color:#ffd09a;box-shadow:none}
+  #haikuBtn {margin-right:12px;width:auto;padding:0 9px;font:600 13px system-ui;color:#ffb36b;border-color:#805735;background:#332820}
+  #haikuBtn:hover {border-color:#ffb36b}
+  #haikuBtn.active {color:#261706;background:#ffb35d;border-color:#ffd09a;box-shadow:none}
   @media(max-width:1100px),(pointer:coarse){
-    #mistralBtn {width:32px;padding:0;font-size:16px}
-    #mistralBtn span {display:none}
+    #haikuBtn {width:32px;padding:0;font-size:16px}
+    #haikuBtn span {display:none}
   }
   @media(max-width:900px),(pointer:coarse){
-    .topbar #mistralBtn {grid-column:3;grid-row:2;margin-right:0;justify-self:start}
+    .topbar #haikuBtn {grid-column:3;grid-row:2;margin-right:0;justify-self:start}
     .topbar #englishBtn {grid-column:4;grid-row:2}
     .topbar #expandAnswerBtn {grid-column:5}
     .topbar #antiHallucinationBtn {grid-column:6}
@@ -347,7 +347,7 @@
   <main id="mainContent">
     <header class="topbar">
       <button class="icon" id="toggleSidebar" title="Replier ou afficher l’historique" aria-label="Replier ou afficher l’historique" aria-controls="historyPanel" aria-expanded="false">☰</button>
-      <select class="select" id="model" aria-label="Modèle OpenRouter"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><button class="comparison-toggle" id="comparisonBtn" title="Comparer trois IA" aria-label="Comparer trois IA" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="9.25" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="16.5" y="4" width="5.5" height="16" rx="1.2"></rect></svg></button><button class="comparison-toggle" id="slmComparisonBtn" title="Comparer quatre IA économiques" aria-label="Comparer quatre IA économiques" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.2"></circle><circle cx="19" cy="5" r="2.2"></circle><circle cx="5" cy="19" r="2.2"></circle><circle cx="19" cy="19" r="2.2"></circle><path d="m13 4-5 9h4l-1 7 5-10h-4z"></path></svg></button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button type="button" class="quick-toggle" id="mistralBtn" aria-label="Mistral Small 4 par défaut en mode rapide" aria-pressed="false">M<span>istral</span></button><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button class="quick-toggle" id="expandAnswerBtn" title="Approfondir · 1 200 mots maximum" aria-label="Approfondir · 1 200 mots maximum" aria-pressed="false">📝</button><button class="quick-toggle" id="antiHallucinationBtn" title="Rigueur renforcée : projet, science et médecine" aria-label="Rigueur renforcée : projet, science et médecine" aria-pressed="false">🛡</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost cost-counters"><span class="cost-counter" id="dailyCost" title="Coût des réponses du jour">$0.00</span><span class="cost-counter" id="monthlyCost" title="Coût cumulé du mois en cours">$0.00</span></div><button class="icon" id="settingsBtn" title="Clés et réglages" aria-label="Clés et réglages">⚙</button>
+      <select class="select" id="model" aria-label="Modèle OpenRouter"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><button class="comparison-toggle" id="comparisonBtn" title="Comparer trois IA" aria-label="Comparer trois IA" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="9.25" y="4" width="5.5" height="16" rx="1.2"></rect><rect x="16.5" y="4" width="5.5" height="16" rx="1.2"></rect></svg></button><button class="comparison-toggle" id="slmComparisonBtn" title="Comparer quatre IA économiques" aria-label="Comparer quatre IA économiques" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.2"></circle><circle cx="19" cy="5" r="2.2"></circle><circle cx="5" cy="19" r="2.2"></circle><circle cx="19" cy="19" r="2.2"></circle><path d="m13 4-5 9h4l-1 7 5-10h-4z"></path></svg></button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button type="button" class="quick-toggle" id="haikuBtn" aria-label="Claude Haiku 5.5 par défaut en mode rapide" aria-pressed="false">H<span>aiku</span></button><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button class="quick-toggle" id="expandAnswerBtn" title="Approfondir · 1 200 mots maximum" aria-label="Approfondir · 1 200 mots maximum" aria-pressed="false">📝</button><button class="quick-toggle" id="antiHallucinationBtn" title="Rigueur renforcée : projet, science et médecine" aria-label="Rigueur renforcée : projet, science et médecine" aria-pressed="false">🛡</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost cost-counters"><span class="cost-counter" id="dailyCost" title="Coût des réponses du jour">$0.00</span><span class="cost-counter" id="monthlyCost" title="Coût cumulé du mois en cours">$0.00</span></div><button class="icon" id="settingsBtn" title="Clés et réglages" aria-label="Clés et réglages">⚙</button>
     </header>
     <section class="settings" id="settings">
       <div class="settings-head"><h2>Compte et paramètres</h2><button class="settings-close" id="closeSettings" title="Fermer les réglages" aria-label="Fermer les réglages">×</button></div><p>Les modèles sont accessibles par une passerelle sécurisée. Aucune clé API n’est conservée sur cet appareil.</p>
@@ -375,7 +375,7 @@
       <span id="studyMode"></span>
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v253</small></section>
+    </div><small class="brainshift-version">Brainshift v254</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -917,13 +917,14 @@ Sciences et médecine :
   function modelEntryFor(map,model){return map[model]||Object.entries(map).sort(([a],[b])=>b.length-a.length).find(([key])=>model.startsWith(key))?.[1]}
   function ratesFor(model,inputTokens=0){const tier=modelEntryFor(LONG_CONTEXT_PRICE,model);if(tier&&Number(inputTokens)>tier.above)return tier.rates;return modelEntryFor(PRICE,model)}
   function applyModelPrice(){const r=ratesFor(cfg.model);if(r){cfg.inputPrice=r[0];cfg.outputPrice=r[1];cfg.pricedModel=cfg.model}else if(isMistralDirectModel(cfg.model)){cfg.inputPrice=0;cfg.outputPrice=0;cfg.pricedModel=cfg.model}}
-  function quickModel(){return cfg.mistralQuick ? MISTRAL_DIRECT_MODEL : DEFAULT_CHAT_MODEL}
+  const HAIKU_MODEL='anthropic/claude-haiku-5.5';
+  function quickModel(){return cfg.haikuQuick ? HAIKU_MODEL : DEFAULT_CHAT_MODEL}
   function resetDefaultChatModel(){cfg.model=(cfg.agentMode||cfg.expandedAnswer)?STUDY_MODEL:quickModel();cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;applyModelPrice()}
   function normalizeConversationModel(model){let value=String(model||'').replace(/\s+·\s+recherche web\s*$/i,'').trim();if(!value||value==='GPT Image 2')return '';if(/^deepseek[ /]/i.test(value))return DEFAULT_CHAT_MODEL;if(DIRECT_MODEL_MIGRATIONS[value])value=DIRECT_MODEL_MIGRATIONS[value];if(value==='mistralai/mistral-small-2603')value=MISTRAL_DIRECT_MODEL;const list=modelList(),byId=list.find(item=>item.id===value);if(byId)return byId.id;const byLabel=list.find(item=>item.label===value||item.label.replace(/\s+·\s+API directe\s*$/i,'')===value);return byLabel?.id||''}
   function conversationModel(c){const remembered=normalizeConversationModel(c?.lastModel);if(remembered)return remembered;const messages=c?.messages||[];for(let i=messages.length-1;i>=0;i--){const message=messages[i];if(message.role!=='assistant'||message.pending||message.image||message.comparisonGroup)continue;const model=normalizeConversationModel(message.model);if(model)return model}return ''}
   function restoreConversationModel(c){
     const remembered=conversationModel(c);
-    const model=cfg.mistralQuick || !remembered || (cfg.mistralQuick===false && remembered===MISTRAL_DIRECT_MODEL) ? quickModel() : remembered;
+    const model=cfg.haikuQuick || !remembered || (cfg.haikuQuick===false && remembered===HAIKU_MODEL) ? quickModel() : remembered;
     cfg.model=model;cfg.provider=isMistralDirectModel(model)?'mistral':DEFAULT_CHAT_PROVIDER;resetChatInstructions();applyModelPrice();}
   function pricedUsage(u){if(u?.accountingVersion===1)return u;if(u?.model&&u.model!==cfg.model)return pricedUsageFor(u.model,u);const input=Number(u?.input)||0,tier=modelEntryFor(LONG_CONTEXT_PRICE,cfg.model),tierRates=tier&&input>tier.above?tier.rates:null,automatic=cfg.pricedModel===cfg.model,rates=tierRates&&automatic?tierRates:[Number(cfg.inputPrice),Number(cfg.outputPrice)];return resolveUsageCost(u,rates,Boolean(tierRates&&automatic))}
   function finiteCost(value){if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:null}
@@ -1084,10 +1085,11 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     button.setAttribute('aria-label',button.title);
   }
   function updateQuickToggles(){
-    const mistral=$('mistralBtn'),enabled=Boolean(cfg.mistralQuick);
-    mistral.classList.toggle('active',enabled);
-    mistral.setAttribute('aria-pressed',String(enabled));
-    mistral.title=enabled?'Mistral Small 4 · 300 mots maximum · Cliquer pour revenir à Sol':'Utiliser Mistral Small 4 par défaut en mode rapide · 300 mots maximum · API directe sans Web';
+    const haiku=$('haikuBtn'),enabled=Boolean(cfg.haikuQuick);
+    haiku.classList.toggle('active',enabled);
+    haiku.setAttribute('aria-pressed',String(enabled));
+    haiku.title=enabled?'Claude Haiku 5.5 · 300 mots maximum · Cliquer pour revenir à Sol':'Utiliser Claude Haiku 5.5 par défaut en mode rapide · 300 mots maximum · OpenRouter';
+    haiku.setAttribute('aria-label',haiku.title);
     updateStudyTools();const english=$('englishBtn'),expand=$('expandAnswerBtn'),anti=$('antiHallucinationBtn'),comparison=$('comparisonBtn'),slmComparison=$('slmComparisonBtn');english.classList.toggle('active',Boolean(cfg.english));english.setAttribute('aria-pressed',String(Boolean(cfg.english)));english.title=cfg.english?'English activé · réponses en anglais':'English désactivé';english.setAttribute('aria-label',english.title);expand.classList.toggle('active',cfg.expandedAnswer);
     expand.setAttribute('aria-pressed',String(cfg.expandedAnswer));
     expand.title=cfg.expandedAnswer?'Approfondir activé · 1 200 mots maximum':'Approfondir · 1 200 mots maximum';
@@ -2222,7 +2224,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('studySummary').onclick=()=>studyAction('summary');
   const SUMMARY_PROMPT = 'Rédige une fiche de révision structurée à partir de tout le fil, y compris les premières questions. Regroupe les notions clés par thème. Relie les acteurs moléculaires, mécanismes et conséquences par des liens de causalité explicites. Indique les conditions, exceptions, corrections, incertitudes et points de vigilance. Termine par les idées essentielles à retenir. Évite les répétitions. Ne prétends pas avoir consulté des documents absents. Utilise uniquement les éléments discutés.';
   const MISTRAL_BRIEF_PROMPT = 'Donne immédiatement l’idée essentielle. Développe brièvement le mécanisme si utile, sans dépasser 300 mots au total. Sans titre, introduction, résumé ni question finale. Pour une comparaison, souligne la différence décisive. Simplifie le mécanisme et omets les détails et exceptions secondaires. Garde les nuances nécessaires pour rester juste. Évite les sigles. Développe uniquement les sigles indispensables à leur première occurrence en anglais entre parenthèses et en italique Markdown. Ne traduis pas les autres termes.';
-  const QUICK_CHAT_PROMPT = 'Réponds directement et proportionne la longueur de ta réponse à la complexité de la question. Vise 100 à 300 mots, moins si une précision suffit. Préserve la précision scientifique, les enchaînements causaux et les nuances indispensables. Ne dépasse jamais 300 mots, titres compris.';
+  const QUICK_CHAT_PROMPT = 'Commence par répondre directement à la question. Pour expliquer un mécanisme ou une comparaison complexe, vise 220 à 300 mots. Décris les étapes essentielles en expliquant pour chacune comment elle provoque la suivante. Termine par la conséquence concrète et, si cela éclaire le point étudié, un exemple ou une nuance importante. Pour une définition simple ou une précision ciblée, reste plus bref. Respecte les demandes de concision. Évite les répétitions. Ne dépasse jamais 300 mots, titres compris.';
   const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Vise 500 à 1 200 mots pour un approfondissement, sans dépasser 1 200 mots, titres compris. Respecte une demande plus courte.';
   const CHEMISTRY_FORMAT = 'Pour les formules chimiques, utilise les indices et exposants Unicode.';
 
@@ -2544,8 +2546,8 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
     if(e.key==='Enter'&&!e.isComposing){e.preventDefault();applyHistorySearch()}
   };
   $('closeHistory').onclick=()=>{setMobileHistoryOpen(false)};
-  $('mistralBtn').onclick=()=>{
-    cfg.mistralQuick=!cfg.mistralQuick;
+  $('haikuBtn').onclick=()=>{
+    cfg.haikuQuick=!cfg.haikuQuick;
     cfg.comparisonMode=cfg.slmComparisonMode=cfg.expandedAnswer=false;
     setAgentMode(false);
     renderMessages();
@@ -2558,7 +2560,7 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
   $('mainContent').addEventListener('pointerdown',e=>{if(!mobileLayout()||e.target.closest('.topbar'))return;setMobileHistoryOpen(false);if(!e.target.closest('#settings'))$('settings').classList.remove('open')});
   $('toggleSidebar').onclick=()=>{if(mobileLayout()){setMobileHistoryOpen(!$('app').classList.contains('mobile-history-open'));return}cfg.sidebarCollapsed=!cfg.sidebarCollapsed;save();render()};
   $('webToggle').onclick=()=>$('deepResearch').click();
-  $('model').onchange=e=>{cfg.model=e.target.value;cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;updateResearchControl();applyModelPrice();save();setFields();renderMessages()};$('deepResearch').onchange=e=>{cfg.deepResearch=modelSupportsWebResearch(cfg.model)&&e.target.checked;save();updateResearchControl();updateAgentControl();updateParameterSupport()};$('reasoningEffort').onchange=e=>{cfg.reasoningEffort=e.target.value;saveConfig();updateReasoningControl();updateParameterSupport()};
+  $('model').onchange=e=>{cfg.model=e.target.value;if(cfg.haikuQuick&&cfg.model!==HAIKU_MODEL)cfg.haikuQuick=false;cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;updateResearchControl();applyModelPrice();save();setFields();renderMessages()};$('deepResearch').onchange=e=>{cfg.deepResearch=modelSupportsWebResearch(cfg.model)&&e.target.checked;save();updateResearchControl();updateAgentControl();updateParameterSupport()};$('reasoningEffort').onchange=e=>{cfg.reasoningEffort=e.target.value;saveConfig();updateReasoningControl();updateParameterSupport()};
   $('stop').onclick=()=>requestController?.abort();$('input').oninput=autoGrow;$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}};$('signIn').onclick=signIn;$('signUp').onclick=()=>signUp();$('syncNow').onclick=()=>activeUser&&loadedCloudUserId!==activeUser.id?updateAuthUI():pushToCloud().catch(e=>setSyncStatus(e.message,true));$('signOut').onclick=async()=>{await sb.auth.signOut();await updateAuthUI()};sb.auth.onAuthStateChange(()=>setTimeout(updateAuthUI,0));
   document.addEventListener('click',e=>{if(!e.target.closest('.chat-menu-wrap'))closeChatMenus();const send=e.target.closest('#send'),redo=e.target.closest('[data-redo]');if(send){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}else if(redo){e.preventDefault();redoResponse(Number(redo.dataset.redo))}});
   $('useSystemPrompt').onchange=e=>{cfg.useSystemPrompt=e.target.checked;saveConfig()};

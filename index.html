@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v258 — Sol et Terra -->
+<!-- SimpleBrain v259 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -402,14 +402,14 @@
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v258</small></section>
+    </div><small class="brainshift-version">Brainshift v259</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
 <aside class="notes-drawer" id="notesDrawer" aria-label="Carnet de notes" hidden><div class="notes-head"><h2>📓 Carnet de notes</h2><button class="notes-close" id="closeNotes" type="button" aria-label="Fermer le carnet">×</button></div><div class="notes-tools"><input id="notesSearch" type="search" placeholder="Rechercher dans les notes…" autocomplete="off"><button id="reloadNotes" type="button" title="Actualiser le carnet">↻</button><button class="primary" id="newBlankNote" type="button">＋ Note</button></div><div class="notes-list" id="notesList"></div><form class="note-editor" id="noteEditor" hidden><input id="noteId" type="hidden"><label><span>Extrait enregistré</span><div class="note-editor-quote" id="noteQuotePreview"></div></label><label><span>Note personnelle</span><textarea id="notePersonalText" placeholder="Ajoutez votre commentaire…"></textarea></label><label><span>Mots-clés séparés par des virgules</span><input id="noteTags" maxlength="500" placeholder="biologie, chromatine, révision"></label><label class="note-important-line"><input id="noteImportant" type="checkbox"> Marquer comme importante</label><div class="note-editor-actions"><button id="cancelNoteEdit" type="button">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form><div class="notes-status" id="notesStatus" role="status"></div></aside>
 <div class="selection-research" id="selectionResearch" role="dialog" aria-label="Actions sur le texte sélectionné" hidden><button id="selectionResearchBtn" type="button">⌕ Approfondir</button><span id="selectionNoteStatus" role="status" style="color:#abc5bc;padding:0 8px"></span></div>
 <div class="prompt-library" id="promptLibrary" role="dialog" aria-modal="true" aria-labelledby="promptLibraryTitle" hidden><section class="prompt-library-panel"><div class="prompt-library-head"><h2 id="promptLibraryTitle">Bibliothèque de prompts</h2><button class="prompt-library-close" id="closePromptLibrary" type="button" aria-label="Fermer">×</button></div><div class="prompt-library-tools"><select id="promptCategoryFilter" aria-label="Catégorie de prompts"></select><input id="promptSearch" type="search" placeholder="Rechercher un prompt…" autocomplete="off"><button class="primary" id="newPrompt" type="button">＋ Prompt</button></div><div class="prompt-library-actions"><button id="newPromptCategory" type="button">＋ Catégorie</button><button id="renamePromptCategory" type="button">Renommer la catégorie</button><button id="deletePromptCategory" type="button">Supprimer la catégorie</button></div><div class="prompt-library-list" id="promptLibraryList"></div><form class="prompt-editor" id="promptEditor" hidden><input id="promptId" type="hidden"><label><span>Titre du prompt</span><input id="promptTitle" required maxlength="140" autocomplete="off"></label><label><span>Catégorie</span><select id="promptCategory" required></select></label><label><span>Contenu</span><textarea id="promptContent" required spellcheck="true"></textarea></label><div class="prompt-editor-buttons"><button id="cancelPromptEdit" type="button">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form><div class="prompt-library-status" id="promptLibraryStatus" role="status"></div></section></div>
-<dialog id="toolsMenu" aria-labelledby="toolsTitle"><button type="button" id="toolsClose" aria-label="Fermer">×</button><h2 id="toolsTitle">Outils de lecture</h2><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6 M9 15l1-4 9-9 3 3-9 9z M17 4l3 3"/></svg><span class="tool-label">Notes</span></button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false"><span aria-hidden="true">📚</span><span class="tool-label">Prompts</span></button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l4 4v16H5z M14 2v5h5 M9 11h6 M9 15h6 M9 18h4"/></svg><span class="tool-label">Document<span class="long-label"> complet</span></span></button><button class="prompt-library-button" id="chapterBtn" type="button" title="Créer un chapitre illustré" aria-label="Créer un chapitre illustré"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6q3 0 3 3 0-3 3-3h6v15h-6q-3 0-3 2 0-2-3-2H3z M12 8v14 M6 10h3 M6 14h3 M15 10h3 M15 14h3"/></svg><span class="tool-label">Chapitre</span></button><button id="booksOpen">Rechercher dans Alberts · 7ᵉ édition</button><button id="labOpen">Laboratoire IA</button></dialog>
+<dialog id="toolsMenu" aria-labelledby="toolsTitle"><button type="button" id="toolsClose" aria-label="Fermer">×</button><h2 id="toolsTitle">Outils de lecture</h2><button class="prompt-library-button notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6 M9 15l1-4 9-9 3 3-9 9z M17 4l3 3"/></svg><span class="tool-label">Notes</span></button><button class="prompt-library-button" id="promptLibraryBtn" title="Bibliothèque de prompts et vérification" aria-label="Ouvrir la bibliothèque de prompts et vérification" aria-expanded="false"><span aria-hidden="true">📚</span><span class="tool-label">Prompts</span></button><button class="prompt-library-button global-document-button" id="globalDocumentBtn" title="Créer un document global de la conversation" aria-label="Créer un document global de la conversation"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l4 4v16H5z M14 2v5h5 M9 11h6 M9 15h6 M9 18h4"/></svg><span class="tool-label">Document<span class="long-label"> complet</span></span></button><button class="prompt-library-button" id="chapterBtn" type="button" title="Mes chapitres" aria-label="Mes chapitres"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6q3 0 3 3 0-3 3-3h6v15h-6q-3 0-3 2 0-2-3-2H3z M12 8v14 M6 10h3 M6 14h3 M15 10h3 M15 14h3"/></svg><span class="tool-label">Mes chapitres</span></button><button id="booksOpen">Rechercher dans Alberts · 7ᵉ édition</button><button id="labOpen">Laboratoire IA</button></dialog>
 <dialog id="booksDialog" aria-labelledby="booksTitle">
 <button class="icon" style="float:right" id="booksClose" aria-label="Fermer">×</button>
 <h2 id="booksTitle">Alberts · 7ᵉ édition</h2>
@@ -488,6 +488,28 @@
 <p class="drawing-help">Le modèle de texte sélectionné prépare le contenu, puis le générateur crée l’image. Deux appels sont facturés. Les détails scientifiques et les libellés de l’image restent à relire.</p></div>
 <p id="drawingReferenceInfo" class="drawing-help"></p><p id="drawingDialogError" role="alert"></p>
 <div class="drawing-actions"><button type="button" id="cancelDrawingDialog">Annuler</button><button type="submit" class="drawing-primary">Générer</button></div></form></dialog>
+<style>
+#chapterLibrary{width:min(760px,94vw);max-height:88dvh;background:#202323;color:#eee;border:1px solid #525858;border-radius:18px;padding:clamp(14px,3vw,26px);font:15px system-ui}
+#chapterLibrary::backdrop{background:#0009}
+#chapterLibrary h2{margin:0 0 16px;font-size:23px}
+#chapterLibrary article{padding:16px 0;border-top:1px solid #424848}
+#chapterLibrary h3{margin:0;line-height:1.4;font-size:16px;overflow-wrap:anywhere}
+#chapterLibrary p,#chapterSaved{color:#aac9c0;font:13px system-ui;margin:9px 0}
+#chapterLibrary .incomplete{color:#fbcc90}
+#chapterLibrary div:not(#shelfList){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#chapterLibrary input[type=search]{min-width:120px;flex:1;background:#151717;color:white;border:1px solid #505656;border-radius:9px;padding:10px;font:inherit}
+#chapterLibrary button{background:#323838;color:#eee;border:1px solid #525858;border-radius:9px;padding:9px 12px;font:inherit;cursor:pointer}
+#chapterLibrary article button:first-child,#chapterLibrary #shelfCreate{background:#166250;border-color:#308670}
+#chapterLibrary article button:last-child{color:#ffb6ad;margin-left:auto}
+#chapterLibrary button[aria-pressed=true]{color:#ffd880}
+#chapterLibrary button:hover{border-color:#90e0bf}
+#chapterLibrary #shelfClose{float:right}
+#chapterSaved{padding:0 12px}
+</style>
+<dialog id="chapterLibrary" aria-labelledby="shelfTitle">
+<button id="shelfClose" aria-label="Fermer">×</button><h2 id="shelfTitle">Mes chapitres</h2>
+<div><button id="shelfCreate">＋ Nouveau chapitre</button><input id="shelfSearch" type="search" placeholder="Rechercher un titre" aria-label="Rechercher un titre"><label><input id="shelfStars" type="checkbox"> Favoris</label><button id="shelfRefresh">Actualiser</button></div>
+<p id="shelfStatus" role="status"></p><div id="shelfList"></div></dialog>
 <dialog id="chapterDialog" aria-labelledby="chapterTitle">
   <header class="chapter-header"><h2 id="chapterTitle">Chapitre illustré</h2><button id="chapterClose" type="button" aria-label="Fermer">×</button></header>
   <form id="chapterForm">
@@ -503,12 +525,14 @@
     </fieldset>
     <div class="chapter-actions">
       <button class="primary" id="chapterCreate" type="submit">Créer le chapitre</button>
+      <button type="button" id="shelfBack">Mes chapitres</button><button id="shelfSave" type="button" hidden>Réessayer la sauvegarde</button>
       <button id="chapterNew" type="button" hidden>Nouveau chapitre</button>
       <button id="chapterStop" type="button" hidden>Mettre en pause</button>
       <button id="chapterResume" type="button" hidden>Reprendre</button>
       <button id="chapterWord" type="button" disabled>Télécharger Word</button>
     </div>
   </form>
+  <p id="chapterSaved" role="status"></p>
   <p id="chapterStatus" role="status" aria-live="polite"></p>
   <article id="chapterBody" hidden></article>
 </dialog>
@@ -2689,7 +2713,7 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
   $('toggleSidebar').onclick=()=>{if(mobileLayout()){setMobileHistoryOpen(!$('app').classList.contains('mobile-history-open'));return}cfg.sidebarCollapsed=!cfg.sidebarCollapsed;save();render()};
   $('webToggle').onclick=()=>$('deepResearch').click();
   $('model').onchange=e=>{cfg.model=e.target.value;if(cfg.haikuQuick&&cfg.model!==HAIKU_MODEL)cfg.haikuQuick=false;cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;updateResearchControl();applyModelPrice();save();setFields();renderMessages()};$('deepResearch').onchange=e=>{cfg.deepResearch=modelSupportsWebResearch(cfg.model)&&e.target.checked;save();updateResearchControl();updateAgentControl();updateParameterSupport()};$('reasoningEffort').onchange=e=>{cfg.reasoningEffort=e.target.value;saveConfig();updateReasoningControl();updateParameterSupport()};
-  $('stop').onclick=()=>requestController?.abort();$('input').oninput=autoGrow;$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}};$('signIn').onclick=signIn;$('signUp').onclick=()=>signUp();$('syncNow').onclick=async()=>{if(activeUser&&loadedCloudUserId!==activeUser.id)return updateAuthUI();try{await pushToCloud();if(activeUser)await loadCosts()}catch(e){setSyncStatus(e.message,true)}};$('signOut').onclick=async()=>{if(requestController||chapterController||rxJob)return alert('Arrête la génération avant de te déconnecter.');
+  $('stop').onclick=()=>requestController?.abort();$('input').oninput=autoGrow;$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}};$('signIn').onclick=signIn;$('signUp').onclick=()=>signUp();$('syncNow').onclick=async()=>{if(activeUser&&loadedCloudUserId!==activeUser.id)return updateAuthUI();try{await pushToCloud();if(activeUser)await loadCosts()}catch(e){setSyncStatus(e.message,true)}};$('signOut').onclick=async()=>{if(requestController||chapterController||rxJob||unsavedChapter)return alert('Arrête la génération avant de te déconnecter.');
     try{clearTimeout(syncTimer);await pushToCloud();await pushCosts()}catch(e){if(!confirm('Sauvegarde en attente. Quitter malgré tout ?'))return}
     const {error}=await sb.auth.signOut();if(error)return setSyncStatus(error.message,true);await updateAuthUI()};sb.auth.onAuthStateChange(()=>setTimeout(updateAuthUI,0));
   document.addEventListener('click',e=>{if(!e.target.closest('.chat-menu-wrap'))closeChatMenus();const send=e.target.closest('#send'),redo=e.target.closest('[data-redo]');if(send){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}else if(redo){e.preventDefault();redoResponse(Number(redo.dataset.redo))}});
@@ -2887,7 +2911,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     if(requestController||chapterController){alert('Attends la fin de la réponse en cours.');return}
     chapterForm.reset();
     $('chapterLanguage').value=archive?(archive.language==='anglais'?'anglais':'français'):(cfg.english?'anglais':'français');
-    chapter=archive;
+    chapter=archive;$('chapterSaved').textContent='';
     $('chapterStatus').textContent=archive?'Chapitre de l’historique.':'';
     closeArtifact();
     const models=modelList().filter(model=>!model.id.startsWith('perplexity/'));
@@ -2906,62 +2930,130 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     if(!chapterDialog.open)chapterDialog.showModal();
   }
 
-  function archiveChapter(draft) {
-    if(!draft?.sections.some(section=>section.before))return;
-    const now=Date.now();
-    let conversation=chats.find(item=>item.id===draft.archiveId);
-    if(!conversation){
-      draft.archiveId=crypto.randomUUID();
-      conversation={id:draft.archiveId,title:'Chapitre · '+draft.title,created:now,updated:now,lastModel:draft.writer,messages:[]};
-      chats.push(conversation);
-    }
-    const previous=conversation.messages.find(message=>message.chapterData);
-    const messageId=previous?.id||crypto.randomUUID();
-    const sections=draft.sections.map(({image,...section})=>{
-      if(!image)return section;
-      const saved=conversation.messages.find(message=>message.id===section.imageId);
-      if(!saved||saved.image!==image){
-        section.imageId=section.imageId||crypto.randomUUID();
-        const figure={id:section.imageId,role:'assistant',content:'Figure '+section.number,image,model:'Figure de chapitre',timestamp:saved?.timestamp||now};
-        conversation.messages=conversation.messages.filter(message=>message.id!==figure.id);
-        conversation.messages.push(figure);
-        syncedMessageIds.delete(figure.id);
-      }
-      return section;
-    });
-    draft.sections.forEach((section,index)=>{section.imageId=sections[index].imageId});
-    const {archiveId,...settings}=draft;
-    const chapterData={...settings,version:1,sections,charges:[...(draft.charges||[])]};
-    const currentImages=new Set(sections.map(section=>section.imageId).filter(Boolean));
-    conversation.messages=conversation.messages.filter(message=>message.id!==messageId&&(message.model!=='Figure de chapitre'||currentImages.has(message.id)));
-    conversation.messages.unshift({id:messageId,role:'assistant',content:'Chapitre illustré — '+draft.title,chapterData,model:draft.writer,timestamp:conversation.created});
-    conversation.updated=now;
-    syncedMessageIds.delete(messageId);
-    save();
-    renderHistory();
-  }
-
-  async function reopenChapter(conversation,message,button) {
-    const data={...message.chapterData,sections:message.chapterData.sections.map(section=>({...section})),charges:[...(message.chapterData.charges||[])]};
-    const images=new Map(conversation.messages.filter(item=>item.image).map(item=>[item.id,item.image]));
-    const needed=data.sections.filter(section=>section.imageId&&!images.has(section.imageId));
-    if(needed.length&&activeUser){
+  // The library owns its documents. No link to chat deletion or chat retention.
+  const shelf=$('chapterLibrary');
+  let shelfBooks=[],shelfEpoch=0,unsavedChapter=null;
+  function libraryButton(label,action){
+    const button=document.createElement('button');
+    button.type='button';button.textContent=label;
+    button.onclick=async()=>{
       button.disabled=true;
-      try{
-        const rows=await fetchAllCloudRows('messages','created_at',true,conversation.id);
-        for(const row of rows){const item=cloudMessage(row);if(item.image)images.set(item.id,item.image)}
-      }catch(error){alert('Les figures sont temporairement indisponibles. '+error.message);return}
+      try{await action()}catch(error){$('shelfStatus').textContent=error.message||'Opération impossible. Réessaie.'}
       finally{button.disabled=false}
+    };
+    return button
+  }
+  function showShelf(){
+    const list=$('shelfList'),term=normalizedSearchText($('shelfSearch').value.trim());
+    list.replaceChildren();
+    const books=shelfBooks.filter(row=>normalizedSearchText(row.title).includes(term)&&(!$('shelfStars').checked||row.favorite))
+      .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||Date.parse(b.updated_at)-Date.parse(a.updated_at));
+    $('shelfStatus').textContent=books.length?books.length+' chapitre'+(books.length===1?'':'s'):'Aucun chapitre trouvé.';
+    for(const row of books){
+      const card=document.createElement('article'),title=document.createElement('h3'),info=document.createElement('p'),actions=document.createElement('div');
+      title.textContent=row.title;
+      const doc=row.document,done=doc.sections.filter(s=>s.before).length,expected=doc.sections.filter(s=>s.number);
+      const found=expected.filter(s=>row.simplebrain_chapter_images?.some(i=>i.figure_no===s.number)).length;
+      info.textContent=new Date(row.updated_at).toLocaleDateString('fr-FR')+' · '+done+'/'+doc.sections.length+' sections · '+found+'/'+expected.length+' figures'+(found<expected.length?' · illustrations manquantes':'');
+      if(found<expected.length)info.className='incomplete';
+      const star=libraryButton(row.favorite?'★ Favori':'☆ Favori',async()=>{
+        const {data,error}=await sb.from('simplebrain_chapters').update({favorite:!row.favorite}).eq('id',row.id).eq('user_id',account).select('favorite').single();
+        if(error)throw Error('Favori non enregistré. Actualise la liste.');
+        row.favorite=data.favorite;showShelf()
+      });
+      star.setAttribute('aria-pressed',String(row.favorite));
+      actions.append(libraryButton('Ouvrir',()=>readBook(row.id)),star,libraryButton('Word',()=>readBook(row.id,true)),
+        libraryButton('Supprimer',async()=>{
+          if(!confirm('Supprimer « '+row.title+' » et ses illustrations de Mes chapitres ? Cette suppression est définitive. Les éventuels originaux de l’historique restent intacts.'))return;
+          const {error}=await sb.from('simplebrain_chapters').delete().eq('user_id',account).eq('id',row.id).eq('revision',row.revision).select('id').single();
+          if(error)throw Error('Suppression non confirmée. Actualise la liste.');
+          shelfBooks=shelfBooks.filter(item=>item.id!==row.id);showShelf()
+        }));
+      card.append(title,info,actions);list.append(card)
     }
-    if(current()?.id!==conversation.id)return;
-    data.archiveId=conversation.id;
-    data.sections.forEach(section=>{
-      section.image=images.get(section.imageId)||null;
-      if(section.imageId&&!section.image)section.figureError='L’image archivée est indisponible.';
-    });
-    openChapter(data);
+  }
+  async function loadShelf(){
+    const epoch=++shelfEpoch;
+    $('shelfStatus').textContent='Chargement…';shelfBooks=[];$('shelfList').replaceChildren();
+    if(!account){$('shelfStatus').textContent='Connecte-toi pour accéder à tes chapitres.';return}
+    try{
+      const {data,error}=await sb.from('simplebrain_chapters').select('id,title,updated_at,revision,favorite,document,simplebrain_chapter_images(figure_no)').eq('user_id',account).order('updated_at',{ascending:false});
+      if(epoch!==shelfEpoch)return;
+      if(error)throw error;
+      shelfBooks=data;showShelf()
+    }catch{if(epoch===shelfEpoch)$('shelfStatus').textContent='Bibliothèque indisponible. Vérifie la connexion puis actualise.'}
+  }
+  function openShelf(){
+    if(chapterController||requestController)return alert('Attends la fin de la demande en cours.');
+    if(unsavedChapter)return alert('Enregistre les changements en attente avant de quitter.');
+    if(chapterDialog.open)chapterDialog.close();
+    if(!shelf.open){$('shelfSearch').value='';$('shelfStars').checked=false;shelf.showModal()}
+    loadShelf()
+  }
+  async function readBook(id,word=false){
+    if(chapterController||requestController||unsavedChapter)return;
+    const epoch=++shelfEpoch;
+    $('shelfStatus').textContent='Vérification des illustrations…';
+    const {data:row,error}=await sb.from('simplebrain_chapters').select('id,document,revision,simplebrain_chapter_images(figure_no,image_data)').eq('id',id).eq('user_id',account).single();
+    if(error||!row)throw Error('Impossible de charger le chapitre. Actualise la bibliothèque.');
+    if(epoch!==shelfEpoch||requestController||chapterController)return;
+    const draft={...row.document,bookId:id,revision:row.revision};
+    for(const section of draft.sections){
+      if(!section.number)continue;
+      const image=row.simplebrain_chapter_images?.find(x=>x.figure_no===section.number)?.image_data;
+      section.image=null;
+      if(image&&DRAW_IMAGE_DATA.test(image)){
+        try{const img=new Image();img.src=image;await img.decode();section.image=image;section.figureError=''}catch{}
+      }
+      if(!section.image)section.figureError='Image absente ou illisible. Aucune régénération automatique.'
+    }
+    if(epoch!==shelfEpoch||chapterController||requestController)return;
+    if(shelf.open)shelf.close();
+    openChapter(draft);
+    const missing=draft.sections.filter(s=>s.number&&!s.image).length;
+    $('chapterStatus').textContent=missing?missing+' illustration(s) manquante(s). Export du texte disponible.':'Chapitre enregistré · illustrations vérifiées.';
+    if(word&&!$('chapterWord').disabled)$('chapterWord').click()
+  }
+  $('shelfSearch').oninput=showShelf;$('shelfStars').onchange=showShelf;
+  $('shelfRefresh').onclick=loadShelf;$('shelfClose').onclick=()=>shelf.close();
+  shelf.onclose=()=>{++shelfEpoch;shelfBooks=[];$('shelfList').replaceChildren()};
+  $('shelfCreate').onclick=()=>{shelf.close();openChapter()};
+  $('shelfBack').onclick=openShelf;
+  $('shelfSave').onclick=async()=>{
+    if(!unsavedChapter||chapterController)return;
+    const {draft,figure}=unsavedChapter;
+    await runChapter(async()=>{await saveBook(draft,figure);$('chapterStatus').textContent='Modifications enregistrées.'})
+  };
+  window.addEventListener('beforeunload',event=>{if(unsavedChapter||chapterController){event.preventDefault();event.returnValue=''}});
+  async function saveBook(draft,figure=null){
+    if(!draft?.sections?.length)return;
+    draft.bookId??=crypto.randomUUID();
+    unsavedChapter={draft,figure};
+    $('chapterSaved').textContent='Enregistrement…';
+    const {bookId,revision,archiveId,sections,...fields}=draft;
+    const book={...fields,version:1,sections:sections.map(({image,imageId,...item})=>item)};
+    try{
+      const {data,error}=await sb.rpc('sb_save_chapter_v259',{book_id:bookId,expected_revision:revision||0,book,fig_no:figure?.number??null,picture:figure?.image??null});
+      if(error||!Number.isInteger(data))throw error||Error('Révision non confirmée');
+      draft.revision=data;unsavedChapter=null;
+      $('chapterSaved').textContent='✓ Enregistré dans Mes chapitres · '+new Date().toLocaleTimeString('fr-FR');
+    }catch(error){
+      const conflict=error?.message?.includes('CHAPTER_CONFLICT')||error?.code==='23505';
+      $('chapterSaved').textContent=conflict?'Une autre version existe. Exporte ta copie avant de fermer.':'Enregistrement non confirmé. Garde cette fenêtre ouverte et réessaie.';
+      throw Error($('chapterSaved').textContent)
+    }
   }
 
+  async function reopenChapter(conversation,message,button){
+    button.disabled=true;
+    try{await readBook(conversation.id)}
+    catch{alert('Copie de la bibliothèque indisponible. Ouverture de l’original en lecture et export.');
+      const draft=structuredClone(message.chapterData);
+      draft.originalOnly=true;
+      for(const section of draft.sections)section.image=conversation.messages.find(m=>m.id===section.imageId)?.image||null;
+      openChapter(draft)}
+    finally{button.disabled=false}
+  }
   const renderBeforeChapterArchive=renderMessages;
   renderMessages=function(){
     renderBeforeChapterArchive();
@@ -3078,7 +3170,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     section.figureError='';
   }
 
-  async function runChapter(work,archive=true) {
+  async function runChapter(work) {
     if(chapterController||requestController)return;
     const controller=chapterController=new AbortController();
     try{await work(controller.signal)}
@@ -3086,11 +3178,12 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
       const status=$('chapterStatus'),stage=status.textContent.replace(/…$/,'');
       status.textContent=error.name==='AbortError'?'En pause. Tu peux reprendre.':[stage,error.message].filter(Boolean).join(' — ');
     }
-    finally{chapterController=null;if(archive)archiveChapter(chapter);renderChapter()}
+    finally{chapterController=null;renderChapter()}
   }
 
   function continueChapter() {
     const draft=chapter;
+    if(unsavedChapter||draft?.originalOnly)return;
     const sections=draft.sections.length?draft.sections.filter(s=>!s.before).length:draft.count;
     const figures=draft.sections.length?draft.sections.filter(s=>s.number&&!s.image).length:draft.figures;
     if(!confirm('Chapitre payant · '+(Number(sections)+(draft.sections.length?0:1))+' demande(s) de texte et '+figures+' image(s) prévues. Continuer ?'))return;
@@ -3099,7 +3192,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
         $('chapterStatus').textContent='Préparation du plan…';
         renderChapter();
         const ask='Sujet : '+draft.topic+'\nNiveau : '+draft.level+'\nPrépare '+draft.count+' sections dans l’ordre pédagogique, avec exactement '+draft.figures+' figures, au plus une par section. Répartis les figures selon les besoins du texte, en variant les formes (vue d’ensemble, comparaison, illustration de structure, schéma local). Prévois une ouverture, des explications et une synthèse. Schéma JSON attendu : {"title":"titre","sections":[{"title":"intitulé","aim":"notions et progression","figure":"idée de figure ou chaîne vide"}]}.';
-        Object.assign(draft,validateChapterPlan(await chapterText(draft,ask,signal),draft.count,draft.figures));
+        Object.assign(draft,validateChapterPlan(await chapterText(draft,ask,signal),draft.count,draft.figures));await saveBook(draft);
       }
       const outline=draft.sections.map(({title,aim,number,figureIdea})=>({title,aim,number,figureIdea}));
       for(const [index,section] of draft.sections.entries()){
@@ -3115,7 +3208,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
         const before=chapterString(result?.before,15000),after=chapterString(result?.after,12000);
         const prompt=chapterString(result?.prompt,3500),caption=chapterString(result?.caption,1000);
         if(!before||(section.number&&(!after||!prompt||!caption)))throw Error('Section '+(index+1)+' incomplète. Les sections précédentes sont disponibles.');
-        Object.assign(section,{before,after,prompt,caption});
+        Object.assign(section,{before,after,prompt,caption});await saveBook(draft);
       }
       for(const section of draft.sections.filter(s=>s.number&&!s.image)){
         signal.throwIfAborted();
@@ -3123,6 +3216,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
         renderChapter();
         try{await chapterFigure(draft,section,signal)}
         catch(error){if(signal.aborted)throw error;section.figureError=error.message}
+        await saveBook(draft,section.image?section:null);
       }
       $('chapterStatus').textContent=draft.sections.some(s=>s.number&&!s.image)
         ?'Texte terminé. Tu peux relancer les figures manquantes.'
@@ -3132,13 +3226,18 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
 
   function renderChapter() {
     const draft=chapter,busy=Boolean(chapterController),body=$('chapterBody');
-    $('chapterNew').hidden=busy||!draft;
+    const locked=busy||!!unsavedChapter||!!draft?.originalOnly;
+    $('shelfBack').disabled=busy||!!unsavedChapter;
+    $('shelfSave').hidden=busy||!unsavedChapter;
+    $('chapterCreate').hidden=!!draft;
+    $('chapterNew').hidden=busy||!!unsavedChapter||!draft;
     $('chapterStop').hidden=!busy;
-    $('chapterResume').hidden=busy||!draft||Boolean(draft.sections.length&&draft.sections.every(s=>s.before&&(!s.number||s.image)));
+    $('chapterResume').textContent=draft?.sections?.length&&draft.sections.every(s=>s.before)?'Créer les figures manquantes · payant':'Reprendre · payant';
+    $('chapterResume').hidden=locked||!draft||Boolean(draft.sections.length&&draft.sections.every(s=>s.before&&(!s.number||s.image)));
     $('chapterWord').disabled=busy||!draft?.sections.some(s=>s.before);
     $('chapterCreate').disabled=busy;
     $('chapterClose').disabled=busy;
-    $('chapterSettings').disabled=busy;
+    $('chapterSettings').disabled=busy||!!draft;$('chapterSettings').hidden=!!draft;
     body.hidden=!draft?.sections.length;
     body.replaceChildren();
     if(body.hidden)return;
@@ -3179,22 +3278,22 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
         }
         caption.textContent='Figure '+section.number+' — '+section.caption;
         figure.append(caption);
-        if(!busy){
+        if(!locked){
           const redo=document.createElement('button');
           redo.type='button';
           redo.textContent=section.image?'Refaire la figure':'Créer la figure';
-          redo.onclick=()=>runChapter(async signal=>{
+          redo.onclick=()=>{if(!confirm('Créer cette figure avec un appel payant ?'))return;return runChapter(async signal=>{
             $('chapterStatus').textContent='Création de la figure '+section.number+'…';
             renderChapter();
-            await chapterFigure(draft,section,signal);
+            await chapterFigure(draft,section,signal);await saveBook(draft,section);
             $('chapterStatus').textContent='Figure '+section.number+' mise à jour.';
-          });
+          })};
           figure.append(redo);
         }
         article.append(figure);
       }
       if(section.after)appendText(section.after);
-      if(!busy){
+      if(!locked){
         const edit=document.createElement('details'),label=document.createElement('summary');
         label.textContent='Modifier cette section';
         edit.append(label);
@@ -3212,8 +3311,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
         apply.textContent='Appliquer';
         apply.onclick=()=>{
           fields.forEach(([key],index)=>{section[key]=edit.querySelectorAll('textarea')[index].value.trim()||section[key]});
-          archiveChapter(draft);
-          renderChapter();
+          runChapter(async()=>{await saveBook(draft);$('chapterStatus').textContent='Section modifiée et enregistrée.'});
         };
         edit.append(apply);
         article.append(edit);
@@ -3324,6 +3422,7 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
           figures.set(marker,{base64:canvas.toDataURL('image/png').split(',')[1],ratio:canvas.width/canvas.height,index:figures.size+1,caption:section.caption});
           parts.push(marker);
         }
+        if(!section.image)parts.push('[Illustration indisponible]');
         parts.push('*Figure '+section.number+' — '+section.caption+'*');
       }
       if(section.after)await appendProse(section.after);
@@ -3376,11 +3475,16 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
   $('toolsOpen').onclick=()=>$('toolsMenu').showModal();
   $('toolsMenu').addEventListener('click',e=>{if(e.target.closest('button'))$('toolsMenu').close()},true);
   $('labOpen').onclick=()=>{$('settings').classList.add('open');const lab=$('comparisonBtn').closest('details');lab.open=true;lab.scrollIntoView({block:'center'})};
-  $('chapterBtn').onclick=()=>openChapter();
+  $('chapterBtn').onclick=openShelf;
   $('chapterNew').onclick=()=>openChapter();
   $('chapterStop').onclick=()=>chapterController?.abort();
-  $('chapterClose').onclick=()=>chapterDialog.close();
-  chapterDialog.oncancel=e=>{if(chapterController)e.preventDefault()};
+  function allowChapterClose(){
+    if(chapterController)return false;
+    if(unsavedChapter&&!confirm('Des changements ne sont pas enregistrés. Les abandonner ?'))return false;
+    unsavedChapter=null;return true
+  }
+  $('chapterClose').onclick=()=>{if(allowChapterClose())chapterDialog.close()};
+  chapterDialog.oncancel=e=>{if(!allowChapterClose())e.preventDefault()};
   $('chapterResume').onclick=continueChapter;
   $('chapterWord').onclick=()=>runChapter(async()=>{
     $('chapterStatus').textContent='Préparation du fichier Word…';
@@ -3388,10 +3492,11 @@ Ne recommence pas toute l’explication si elle est globalement correcte. N’in
     $('chapterStop').hidden=true;
     await chapterWord(chapter);
     $('chapterStatus').textContent='Document Word exporté.';
-  },false);
+  });
   chapterForm.onsubmit=e=>{
     e.preventDefault();
     if(chapterController||requestController)return;
+    if(chapter||!account)return alert('Connecte-toi et ouvre un nouveau chapitre.');
     const topic=$('chapterTopic').value.trim(),writer=$('chapterWriter').value;
     if(!topic||!writer)return;
     const pages=Number($('chapterPages').value),figures=Number($('chapterFigures').value);

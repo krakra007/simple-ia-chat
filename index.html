@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v252 — Sol et Terra -->
+<!-- SimpleBrain v253 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -375,7 +375,7 @@
       <span id="studyMode"></span>
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v252</small></section>
+    </div><small class="brainshift-version">Brainshift v253</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -1087,7 +1087,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const mistral=$('mistralBtn'),enabled=Boolean(cfg.mistralQuick);
     mistral.classList.toggle('active',enabled);
     mistral.setAttribute('aria-pressed',String(enabled));
-    mistral.title=enabled?'Mistral Small 4 · 150 mots maximum · Cliquer pour revenir à Sol':'Utiliser Mistral Small 4 par défaut en mode rapide · 150 mots maximum · API directe sans Web';
+    mistral.title=enabled?'Mistral Small 4 · 300 mots maximum · Cliquer pour revenir à Sol':'Utiliser Mistral Small 4 par défaut en mode rapide · 300 mots maximum · API directe sans Web';
     updateStudyTools();const english=$('englishBtn'),expand=$('expandAnswerBtn'),anti=$('antiHallucinationBtn'),comparison=$('comparisonBtn'),slmComparison=$('slmComparisonBtn');english.classList.toggle('active',Boolean(cfg.english));english.setAttribute('aria-pressed',String(Boolean(cfg.english)));english.title=cfg.english?'English activé · réponses en anglais':'English désactivé';english.setAttribute('aria-label',english.title);expand.classList.toggle('active',cfg.expandedAnswer);
     expand.setAttribute('aria-pressed',String(cfg.expandedAnswer));
     expand.title=cfg.expandedAnswer?'Approfondir activé · 1 200 mots maximum':'Approfondir · 1 200 mots maximum';
@@ -2221,7 +2221,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('deepenLast').onclick=()=>studyAction('expanded');
   $('studySummary').onclick=()=>studyAction('summary');
   const SUMMARY_PROMPT = 'Rédige une fiche de révision structurée à partir de tout le fil, y compris les premières questions. Regroupe les notions clés par thème. Relie les acteurs moléculaires, mécanismes et conséquences par des liens de causalité explicites. Indique les conditions, exceptions, corrections, incertitudes et points de vigilance. Termine par les idées essentielles à retenir. Évite les répétitions. Ne prétends pas avoir consulté des documents absents. Utilise uniquement les éléments discutés.';
-  const MISTRAL_BRIEF_PROMPT = 'Donne immédiatement l’idée essentielle. Développe brièvement le mécanisme si utile, sans dépasser 150 mots au total. Sans titre, introduction, résumé ni question finale. Pour une comparaison, souligne la différence décisive. Simplifie le mécanisme et omets les détails et exceptions secondaires. Garde les nuances nécessaires pour rester juste. Évite les sigles. Développe uniquement les sigles indispensables à leur première occurrence en anglais entre parenthèses et en italique Markdown. Ne traduis pas les autres termes.';
+  const MISTRAL_BRIEF_PROMPT = 'Donne immédiatement l’idée essentielle. Développe brièvement le mécanisme si utile, sans dépasser 300 mots au total. Sans titre, introduction, résumé ni question finale. Pour une comparaison, souligne la différence décisive. Simplifie le mécanisme et omets les détails et exceptions secondaires. Garde les nuances nécessaires pour rester juste. Évite les sigles. Développe uniquement les sigles indispensables à leur première occurrence en anglais entre parenthèses et en italique Markdown. Ne traduis pas les autres termes.';
   const QUICK_CHAT_PROMPT = 'Réponds directement et proportionne la longueur de ta réponse à la complexité de la question. Vise 100 à 300 mots, moins si une précision suffit. Préserve la précision scientifique, les enchaînements causaux et les nuances indispensables. Ne dépasse jamais 300 mots, titres compris.';
   const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Vise 500 à 1 200 mots pour un approfondissement, sans dépasser 1 200 mots, titres compris. Respecte une demande plus courte.';
   const CHEMISTRY_FORMAT = 'Pour les formules chimiques, utilise les indices et exposants Unicode.';

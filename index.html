@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v259 — Sol et Terra -->
+<!-- SimpleBrain v260 — Sol et Terra -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -375,6 +375,10 @@
       <div class="sync-box"><div class="sync-title">Synchronisation des conversations</div><div id="authLoggedOut"><label class="field"><span>E-mail</span><input id="authEmail" type="email" autocomplete="email" placeholder="vous@exemple.fr"></label><label class="field"><span>Mot de passe Supabase</span><input id="authPassword" type="password" autocomplete="current-password" placeholder="12 caractères ou plus"></label><div class="sync-actions"><button class="test-key" id="signIn">Se connecter</button><button class="test-key" id="signUp">Créer le compte</button></div></div><div id="authLoggedIn" hidden><div class="hint" id="authUser"></div><div class="sync-actions"><button class="test-key" id="syncNow">Synchroniser</button><button class="signout" id="signOut">Déconnexion</button></div></div><div class="sync-status" id="syncStatus"></div></div>
       <div class="hint" id="ledgerStatus">Registre des dépenses par compte</div>
       <label class="field">Seuil d’alerte mensuel en dollars (facultatif)<input type="number" min="0" step="0.01" id="budgetAlert" placeholder="Sans alerte"></label>
+      <label class="field">Plafond mensuel du compte en dollars<input id="hardBudget" type="number" step="0.01" min="0" max="100000" placeholder="Sans plafond"></label>
+      <small>Vide pour désactiver, 0 pour bloquer les appels payants. Réservation prudente avant chaque appel texte. Les images, le Web et les tarifs non vérifiables sont bloqués sous plafond. Une réservation incertaine reste comptée jusqu’à la fin du mois (Paris).</small>
+      <button type="button" id="applyBudget">Enregistrer le plafond</button>
+      <small id="guardInfo" role="status"></small>
       <div class="agent-settings"><label class="field"><span>Agent professeur-chercheur</span><div class="research-line"><span class="hint" id="agentHint">Applique le prompt pédagogique à cette conversation.</span><label class="switch"><input id="agentMode" type="checkbox"><span></span></label></div></label><label class="field"><span>Prompt système de l’agent</span><textarea id="agentPrompt" rows="18" spellcheck="false"></textarea></label><button class="agent-reset" id="resetAgentPrompt" type="button">Restaurer le prompt fourni</button></div>
       <label class="field" id="researchField"><span>Recherche Web</span><div class="research-line"><span class="hint" id="researchHint">Web et sources actuelles ; peut augmenter la durée et le coût.</span><label class="switch"><input id="deepResearch" type="checkbox"><span></span></label></div></label>
       <details class="sb-fold"><summary>Laboratoire IA</summary>
@@ -399,10 +403,12 @@
     <section class="messages" id="messages"></section>
     <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button type="button" class="draw-image" id="reactionBtn" title="Dessiner des molécules et des réactions" aria-label="Dessiner des molécules et des réactions"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6-3.5L15 8v7l-6 3.5L3 15zM6 9.5V14m9-6 4-2.5M15 15l4 2.5"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/></svg></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div id="comparisonLineup" aria-live="polite" hidden></div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
       <span id="studyMode"></span>
+      <button type="button" id="showContext" title="Aperçu local des instructions et des messages avant envoi">Contexte</button>
+      <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Terra en un appel">Approfondir</button>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v259</small></section>
+    </div><small class="brainshift-version">Brainshift v260</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -633,7 +639,7 @@ Avant de répondre, vérifie silencieusement le sens de chaque activation et inh
   );
   const PROFESSOR_GUIDE = `Rédige un sous-chapitre universitaire autonome pour accompagner la lecture d’Alberts, Lodish ou Weinberg. Sauf consigne explicite de longueur, vise 1 500 à 2 500 mots pour le cours, y compris après un échange court ou approfondi. Utilise les échanges précédents pour identifier la difficulté. Rappelle les acquis nécessaires puis approfondis ce qui restait implicite. Ne te limite pas à un complément de la réponse précédente. En cas de reprise après coupure, termine seulement la partie manquante.
 
-Commence par le problème biologique et le fonctionnement normal. Explique les bases physiques et chimiques utiles, la structure des acteurs et leurs interactions. Déroule le mécanisme étape par étape en justifiant chaque lien causal. Décris les régulations et rétroactions pertinentes. Montre comment un dysfonctionnement modifie la chaîne causale, avec un exemple en cancérologie si le lien est établi. Adapte les sections au sujet et évite le remplissage. Termine par une synthèse des idées essentielles. Distingue faits et hypothèses et ne prétends pas avoir consulté un ouvrage indisponible.`;
+Relie les bases physiques et chimiques utiles à la structure des acteurs et à leurs interactions. Illustre le dysfonctionnement par un exemple en cancérologie si le lien est établi. Termine par une synthèse. Ne prétends pas avoir consulté un ouvrage indisponible.`;
   const COMPARISON_MODELS=[
     {provider:'openrouter',model:'anthropic/claude-opus-5.5',label:'Claude Opus 5.5'},
     {provider:'openrouter',model:'openai/gpt-6.3-astra',label:'GPT-6.3 Astra'},
@@ -700,16 +706,36 @@ Commence par le problème biologique et le fonctionnement normal. Explique les b
   const retryDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   let nextAlert=0;
   async function proxyFetch(action,body={},signal){
+    if(['openrouter-chat','mistral-chat'].includes(action)&&!body.modalities?.includes('image')){
+      const caps=[body.max_tokens,body.max_completion_tokens].filter(v=>v!==undefined);
+      if(caps.length!==1||!Number.isInteger(caps[0])||caps[0]<1||caps[0]>(action==='mistral-chat'?8192:12000))
+        throw Error('Aucun plafond de sortie fiable. Requête bloquée avant envoi.');
+    }
     const limit=Number($('budgetAlert').value);
     if(limit>0&&!action.endsWith('-models')&&Date.now()>nextAlert&&conversationCosts().monthly>=limit){
       if(!confirm('Seuil mensuel atteint. Continuer cette opération payante ?'))throw Error('Dépense annulée.');
       nextAlert=Date.now()+1500
     }
-const {data:{session}}=await sb.auth.getSession();if(!session||session.user?.id!==account)throw Error('Connectez-vous à votre compte Supabase pour utiliser les modèles.');const options={method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({action,body}),signal},mistralDirect=action==='mistral-chat',retryableAction=!signal&&(action==='openrouter-chat'||mistralDirect),attempts=retryableAction?(mistralDirect?3:2):1;for(let attempt=0;attempt<attempts;attempt++){const response=await fetch(SUPABASE_URL+'/functions/v1/ai-proxy',options);if(response.ok||!retryableAction)return response;const retryAfter=Number(response.headers.get('retry-after')),raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw||response.statusText}}}const message=providerErrorMessage(data,response.statusText),rateLimited=response.status===429||/temporarily rate-limited upstream|rate.?limit(?:ed| exceeded)/i.test(message),transient=!rateLimited&&(response.status===408||response.status>=500||/provider returned error|overload|temporar|timeout/i.test(message)),shouldRetry=transient||(mistralDirect&&rateLimited);if(shouldRetry&&attempt<attempts-1){const wait=Number.isFinite(retryAfter)&&retryAfter>0?Math.min(10000,retryAfter*1000):1500*(attempt+1);await retryDelay(wait);continue}return new Response(JSON.stringify({...data,error:{...(data.error||{}),message}}),{status:response.status,statusText:response.statusText,headers:{'Content-Type':'application/json'}})}throw Error('Le fournisseur ne répond pas après plusieurs tentatives.')}
+const {data:{session}}=await sb.auth.getSession();if(!session||session.user?.id!==account)throw Error('Connectez-vous à votre compte Supabase pour utiliser les modèles.');const options={method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({action,body,budgetRates:boundedRates(body.model),monthly:action.endsWith("-models")?0:conversationCosts().monthly}),signal},mistralDirect=action==='mistral-chat',retryableAction=!signal&&(action==='openrouter-chat'||mistralDirect),attempts=retryableAction?(mistralDirect?3:2):1;for(let attempt=0;attempt<attempts;attempt++){const response=await fetch(SUPABASE_URL+'/functions/v1/ai-proxy',options);if(response.ok||!retryableAction)return response;const retryAfter=Number(response.headers.get('retry-after')),raw=await response.text();let data={};try{data=JSON.parse(raw)}catch{data={error:{message:raw||response.statusText}}}const message=providerErrorMessage(data,response.statusText),rateLimited=response.status===429||/temporarily rate-limited upstream|rate.?limit(?:ed| exceeded)/i.test(message),transient=!rateLimited&&(response.status===408||response.status>=500||/provider returned error|overload|temporar|timeout/i.test(message)),shouldRetry=transient||(mistralDirect&&rateLimited);if(shouldRetry&&attempt<attempts-1){const wait=Number.isFinite(retryAfter)&&retryAfter>0?Math.min(10000,retryAfter*1000):1500*(attempt+1);await retryDelay(wait);continue}return new Response(JSON.stringify({...data,error:{...(data.error||{}),message}}),{status:response.status,statusText:response.statusText,headers:{'Content-Type':'application/json'}})}throw Error('Le fournisseur ne répond pas après plusieurs tentatives.')}
   const LEGACY_AGENT_SETTINGS_TITLE='[[SIMPLEBRAIN_SETTINGS:biology-agent]]',LEGACY_AGENT_TITLE_MARKER=' [[SIMPLEBRAIN_AGENT:';
   function cleanLegacyAgentTitle(value){let title=String(value||'Nouvelle conversation'),marker=title.lastIndexOf(LEGACY_AGENT_TITLE_MARKER);if(marker>=0){const end=title.indexOf(']]',marker);if(end>=0)title=(title.slice(0,marker)+title.slice(end+2)).trim()}return title||'Nouvelle conversation'}
   function agentIdFromTitle(value){const title=String(value||''),marker=title.lastIndexOf(LEGACY_AGENT_TITLE_MARKER);if(marker<0)return '';const end=title.indexOf(']]',marker);if(end<0)return '';const encoded=title.slice(marker+LEGACY_AGENT_TITLE_MARKER.length,end);try{return decodeURIComponent(encoded)}catch{return encoded}}
   const account=(await sb.auth.getSession()).data.session?.user?.id||'';
+  async function budgetStatus(save=false){
+    const status=$('guardInfo'),field=$('hardBudget'),button=$('applyBudget');
+    if(!account){status.textContent='Connexion nécessaire.';return}
+    if(save&&!field.checkValidity()){field.reportValidity();return}
+    const cap=field.value.trim()===''?null:Number(field.value);
+    button.disabled=true;
+    try{
+      const {data,error}=await sb.rpc('sb_guard_v260',save?{op:'set',amount:cap,local_floor:conversationCosts().monthly}:{op:'read'});
+      if(error||!data)throw Error();
+      if(save||document.activeElement!==field)field.value=data.active?String(data.cap):'';
+      status.textContent=data.active?'Plafond '+formatCost(data.cap)+' · comptabilisé '+formatCost(data.booked)+' · réservé '+formatCost(data.held):'Plafond désactivé';
+    }catch{status.textContent='Impossible de confirmer le plafond. Vérifie la connexion.'}
+    finally{button.disabled=false}
+  }
+  $('applyBudget').onclick=()=>budgetStatus(true);
   const privateKeys=new Set(['chats','active','cfg','dailyLedger','notebookNotes','deletedNotebookNoteIds','promptCategories','savedPrompts','promptLibrarySeeded','drawingSettings','hasLaunched'].map(x=>'simpleIA.'+x));
   const guest=new Map(),rawStore={...store}, scope=k=>'simpleIA.user.'+account+'.'+k;
   // Claim the previous device cache only if its chat IDs agree with this account.
@@ -819,12 +845,12 @@ Sciences et médecine :
   function dbConversation(c){const agentMarker=c.agentId?' '+LEGACY_AGENT_TITLE_MARKER.trimStart()+encodeURIComponent(c.agentId)+']]':'';return {id:c.id,user_id:activeUser.id,title:(c.important?IMPORTANT_TITLE_PREFIX:'')+c.title+agentMarker,created_at:new Date(c.created||Date.now()).toISOString(),updated_at:new Date(c.updated||Date.now()).toISOString()}}
   const CHAPTER_MARKER='[[SIMPLEBRAIN_CHAPTER:';
   const IMAGE_MARKER='[[SIMPLEBRAIN_IMAGE:',COMPARISON_MARKER='[[SIMPLEBRAIN_COMPARE:',GLOBAL_DOCUMENT_MARKER='[[SIMPLEBRAIN_GLOBAL_DOCUMENT]]';
-  function cloudContent(m){let content=normalizeModelMarkdown(String(m.content||''));if(m.comparisonGroup)content+='\n\n'+COMPARISON_MARKER+encodeURIComponent(m.comparisonGroup)+'|'+encodeURIComponent(m.modelLabel||m.model||'Modèle IA')+']]';if(m.image)content+='\n\n'+IMAGE_MARKER+m.image+']]';if(m.chapterData)content+='\n\n'+CHAPTER_MARKER+encodeURIComponent(JSON.stringify(m.chapterData))+']]';if(m.globalDocument)content+='\n\n'+GLOBAL_DOCUMENT_MARKER;if(m.usage?.accountingVersion===1)content+='\n\n[[SIMPLEBRAIN_USAGE:'+encodeURIComponent(JSON.stringify(m.usage))+']]';return content||'Image générée.'}
-  function unpackCloudMessage(m){let content=String(m.content||''),image,comparisonGroup,modelLabel,usage,chapterData,globalDocument=false;const chapterStart=content.lastIndexOf(CHAPTER_MARKER);if(chapterStart>=0){const end=content.indexOf(']]',chapterStart);if(end>=0){try{const data=JSON.parse(decodeURIComponent(content.slice(chapterStart+CHAPTER_MARKER.length,end)));if(data?.version===1&&Array.isArray(data.sections)){chapterData=data;content=(content.slice(0,chapterStart)+content.slice(end+2)).trim()}}catch{}}}const globalStart=content.lastIndexOf(GLOBAL_DOCUMENT_MARKER);if(globalStart>=0){globalDocument=true;content=(content.slice(0,globalStart)+content.slice(globalStart+GLOBAL_DOCUMENT_MARKER.length)).trim()}const usageStart=content.lastIndexOf('[[SIMPLEBRAIN_USAGE:');if(usageStart>=0){const end=content.indexOf(']]',usageStart);if(end>=0){try{const parsed=JSON.parse(decodeURIComponent(content.slice(usageStart+20,end)));if(parsed?.accountingVersion===1)usage=parsed}catch{}content=(content.slice(0,usageStart)+content.slice(end+2)).trim()}}const imageStart=content.lastIndexOf(IMAGE_MARKER);if(imageStart>=0){const end=content.indexOf(']]',imageStart);if(end>=0){image=content.slice(imageStart+IMAGE_MARKER.length,end);content=(content.slice(0,imageStart)+content.slice(end+2)).trim()}}const compareStart=content.lastIndexOf(COMPARISON_MARKER);if(compareStart>=0){const end=content.indexOf(']]',compareStart);if(end>=0){const [group,label]=content.slice(compareStart+COMPARISON_MARKER.length,end).split('|');try{comparisonGroup=decodeURIComponent(group||'');modelLabel=decodeURIComponent(label||'')}catch{}content=(content.slice(0,compareStart)+content.slice(end+2)).trim()}}return {content:normalizeModelMarkdown(content||'Image générée.'),image,comparisonGroup,modelLabel,usage,chapterData,globalDocument}}
+  function cloudContent(m){let content=normalizeModelMarkdown(String(m.content||''));if(m.comparisonGroup)content+='\n\n'+COMPARISON_MARKER+encodeURIComponent(m.comparisonGroup)+'|'+encodeURIComponent(m.modelLabel||m.model||'Modèle IA')+']]';if(m.image)content+='\n\n'+IMAGE_MARKER+m.image+']]';if(m.chapterData)content+='\n\n'+CHAPTER_MARKER+encodeURIComponent(JSON.stringify(m.chapterData))+']]';if(m.globalDocument)content+='\n\n'+GLOBAL_DOCUMENT_MARKER;if(m.failed||m.studyTask)content+='\n\n[[BS_STATE:'+encodeURIComponent(JSON.stringify({failed:!!m.failed,studyTask:m.studyTask}))+']]';if(m.usage)content+='\n\n[[SIMPLEBRAIN_USAGE:'+encodeURIComponent(JSON.stringify({...m.usage,bsVersion:260}))+']]';return content||'Image générée.'}
+  function unpackCloudMessage(m){let content=String(m.content||''),image,comparisonGroup,modelLabel,usage,chapterData,globalDocument=false;let state={};const marker=content.match(/\n\n\[\[BS_STATE:([^\]]+)\]\](?=\s*(?:\[\[SIMPLEBRAIN_USAGE:[^\]]+\]\])?\s*$)/);if(marker&&m.role==='assistant'){try{state=JSON.parse(decodeURIComponent(marker[1]))||{};content=content.replace(marker[0],'')}catch{}}const chapterStart=content.lastIndexOf(CHAPTER_MARKER);if(chapterStart>=0){const end=content.indexOf(']]',chapterStart);if(end>=0){try{const data=JSON.parse(decodeURIComponent(content.slice(chapterStart+CHAPTER_MARKER.length,end)));if(data?.version===1&&Array.isArray(data.sections)){chapterData=data;content=(content.slice(0,chapterStart)+content.slice(end+2)).trim()}}catch{}}}const globalStart=content.lastIndexOf(GLOBAL_DOCUMENT_MARKER);if(globalStart>=0){globalDocument=true;content=(content.slice(0,globalStart)+content.slice(globalStart+GLOBAL_DOCUMENT_MARKER.length)).trim()}const usageStart=content.lastIndexOf('[[SIMPLEBRAIN_USAGE:');if(usageStart>=0){const end=content.indexOf(']]',usageStart);if(end>=0){try{const parsed=JSON.parse(decodeURIComponent(content.slice(usageStart+20,end)));if(parsed?.accountingVersion===1||parsed?.bsVersion===260)usage=parsed}catch{}content=(content.slice(0,usageStart)+content.slice(end+2)).trim()}}const imageStart=content.lastIndexOf(IMAGE_MARKER);if(imageStart>=0){const end=content.indexOf(']]',imageStart);if(end>=0){image=content.slice(imageStart+IMAGE_MARKER.length,end);content=(content.slice(0,imageStart)+content.slice(end+2)).trim()}}const compareStart=content.lastIndexOf(COMPARISON_MARKER);if(compareStart>=0){const end=content.indexOf(']]',compareStart);if(end>=0){const [group,label]=content.slice(compareStart+COMPARISON_MARKER.length,end).split('|');try{comparisonGroup=decodeURIComponent(group||'');modelLabel=decodeURIComponent(label||'')}catch{}content=(content.slice(0,compareStart)+content.slice(end+2)).trim()}}return {failed:state.failed===true||(m.role==='assistant'&&/^(Erreur : |Réponse interrompue\.$)/.test(content)),studyTask:['summary','expanded'].includes(state.studyTask)?state.studyTask:undefined,content:normalizeModelMarkdown(content||'Image générée.'),image,comparisonGroup,modelLabel,usage,chapterData,globalDocument}}
   function syncBatches(rows,maxRows,maxChars){const batches=[];let batch=[],size=0;for(const row of rows){const rowSize=JSON.stringify(row).length;if(batch.length&&(batch.length>=maxRows||size+rowSize>maxChars)){batches.push(batch);batch=[];size=0}batch.push(row);size+=rowSize}if(batch.length)batches.push(batch);return batches}
   async function performCloudPush(){if(!activeUser)return;const conversations=chats.filter(c=>(c.messages||[]).some(m=>!m.pending));if(!conversations.length){setSyncStatus('✓ Rien de nouveau à synchroniser.');return}setSyncStatus('Synchronisation…');for(const batch of syncBatches(conversations.map(dbConversation),75,500000)){const {error}=await sb.from('conversations').upsert(batch);if(error)throw error}const chapterMessages=new Map(conversations.flatMap(c=>c.messages).filter(m=>m.chapterData||m.model==='Figure de chapitre').map(m=>[m.id,m]));const rows=conversations.flatMap(c=>c.messages.filter(m=>!m.pending).map((m,index)=>({id:m.id||(m.id=crypto.randomUUID()),conversation_id:c.id,user_id:activeUser.id,role:m.role,content:cloudContent(m),provider:m.provider||cfg.provider,model:m.model||null,input_tokens:m.usage?.input||null,output_tokens:m.usage?.output||null,estimated_cost:m.usage?.cost??null,created_at:new Date(m.timestamp||c.created||Date.now()+index).toISOString()}))).filter(row=>!syncedMessageIds.has(row.id));for(const batch of syncBatches(rows,20,750000)){const {error}=await sb.from('messages').upsert(batch);if(error)throw error;for(const row of batch){if(!chapterMessages.has(row.id)||chats.find(c=>c.id===row.conversation_id)?.messages.find(m=>m.id===row.id)===chapterMessages.get(row.id))syncedMessageIds.add(row.id)}}if(rows.length)persistLocalHistory();setSyncStatus(rows.length?'✓ Nouveaux messages synchronisés.':'✓ Synchronisation à jour.');}
   async function pushToCloud(){if(!activeUser)return;if(syncInFlight){syncQueued=true;return syncInFlight}syncInFlight=(async()=>{do{syncQueued=false;await performCloudPush()}while(syncQueued)})();try{return await syncInFlight}finally{syncInFlight=null}}
-  function cloudMessage(m){const saved=unpackCloudMessage(m),usage=saved.usage||(m.input_tokens!==null||m.output_tokens!==null||m.estimated_cost!==null?{input:m.input_tokens||0,output:m.output_tokens||0,cost:Number(m.estimated_cost||0)}:undefined);if(usage&&m.model==='GPT Image 2'){usage.kind='image';usage.size='1024 × 1024'}return {id:m.id,role:m.role,content:saved.content,image:saved.image,comparisonGroup:saved.comparisonGroup,modelLabel:saved.modelLabel,globalDocument:saved.globalDocument,chapterData:saved.chapterData,provider:m.provider,model:m.model,timestamp:new Date(m.created_at).getTime(),usage}}
+  function cloudMessage(m){const saved=unpackCloudMessage(m),usage=saved.usage||(m.input_tokens!==null||m.output_tokens!==null||m.estimated_cost!==null?{input:m.input_tokens||0,output:m.output_tokens||0,cost:Number(m.estimated_cost||0)}:undefined);if(usage&&m.model==='GPT Image 2'){usage.kind='image';usage.size='1024 × 1024'}return {id:m.id,role:m.role,failed:saved.failed,studyTask:saved.studyTask,content:saved.content,image:saved.image,comparisonGroup:saved.comparisonGroup,modelLabel:saved.modelLabel,globalDocument:saved.globalDocument,chapterData:saved.chapterData,provider:m.provider,model:m.model,timestamp:new Date(m.created_at).getTime(),usage}}
   function mergeCloudMessage(cloud,local){if(!cloud)return local;if(local.pending&&!cloud.pending)return cloud;const merged={...cloud,...local};if(!local.image&&cloud.image)merged.image=cloud.image;if(merged.image)delete merged.imageInCloud;return merged}
   function mergeConversationMessages(remoteMessages,localMessages){const remote=remoteMessages||[],local=localMessages||[],remoteById=new Map(remote.filter(message=>message.id).map(message=>[message.id,message]));if(local.some(message=>message.pending)){const localIds=new Set(local.map(message=>message.id).filter(Boolean)),merged=local.map(message=>mergeCloudMessage(message.id&&remoteById.get(message.id),message));for(const message of remote)if(!message.id||!localIds.has(message.id))merged.push(message);return merged}const merged=new Map();for(const message of remote)merged.set(message.id||crypto.randomUUID(),message);for(const message of local){const key=message.id||crypto.randomUUID(),cloud=merged.get(key);merged.set(key,mergeCloudMessage(cloud,message))}return [...merged.values()].sort((a,b)=>(a.timestamp||0)-(b.timestamp||0))}
   function mergeCloudConversation(remote,local){if(!local)return remote;const localIsNewer=Number(local.updated||0)>=Number(remote.updated||0),createdValues=[local.created,remote.created].map(Number).filter(Number.isFinite);local.title=localIsNewer?local.title:remote.title;local.important=localIsNewer?Boolean(local.important):Boolean(remote.important);local.agentId=localIsNewer?(local.agentId||remote.agentId):(remote.agentId||local.agentId);local.created=createdValues.length?Math.min(...createdValues):Date.now();local.updated=Math.max(Number(local.updated)||0,Number(remote.updated)||0);local.messages=mergeConversationMessages(remote.messages,local.messages);return local}
@@ -946,7 +972,7 @@ Sciences et médecine :
     }await cloudLoadPromise;if(!costReady)void loadCosts();await loadPromptLibraryFromCloud();await loadNotesFromCloud();if(!openRouterCataloguePromise)openRouterCataloguePromise=fetchOpenRouterPrices().finally(()=>{openRouterCataloguePromise=null});Promise.allSettled([openRouterCataloguePromise,fetchMistralModels()]).then(()=>{saveConfig();render()})}catch(e){setSyncStatus('Erreur de synchronisation : '+e.message,true)}}
   async function signIn(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password)return setSyncStatus('Saisissez votre e-mail et votre mot de passe.',true);setSyncStatus('Connexion…');const {error}=await sb.auth.signInWithPassword({email,password});if(error)return setSyncStatus(error.message,true);await updateAuthUI()}
   async function signUp(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<12)return setSyncStatus('Utilisez un e-mail et un mot de passe d’au moins 12 caractères.',true);setSyncStatus('Création du compte…');const {data,error}=await sb.auth.signUp({email,password});if(error)return setSyncStatus(error.message,true);if(!data.session)return setSyncStatus('Compte créé. Vérifiez votre e-mail puis revenez vous connecter.');await updateAuthUI()}
-  function newChat(){resetChatInstructions();openingChat=null;if(dictationRequested)stopDictation(true);resetDefaultChatModel();chats=chats.filter(c=>(c.messages||[]).length);const now=Date.now(),c={id:crypto.randomUUID(),title:'Nouvelle conversation',messages:[],lastModel:cfg.model,agentId:cfg.agentMode?BIOLOGY_AGENT_ID:undefined,created:now,updated:now};chats.unshift(c);activeId=c.id;$('input').value='';autoGrow();if(typeof closePromptLibrary==='function')closePromptLibrary();setMobileHistoryOpen(false);save();render()}
+  function newChat(){pendingFiles=[];activeAttachments=[];$('fileInput').value='';renderAttachments();resetChatInstructions();openingChat=null;if(dictationRequested)stopDictation(true);resetDefaultChatModel();chats=chats.filter(c=>(c.messages||[]).length);const now=Date.now(),c={id:crypto.randomUUID(),title:'Nouvelle conversation',messages:[],lastModel:cfg.model,agentId:cfg.agentMode?BIOLOGY_AGENT_ID:undefined,created:now,updated:now};chats.unshift(c);activeId=c.id;$('input').value='';autoGrow();if(typeof closePromptLibrary==='function')closePromptLibrary();setMobileHistoryOpen(false);save();render()}
   function historyPeriod(timestamp){const now=new Date(),date=new Date(timestamp||0),startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate()),startYesterday=new Date(startToday);startYesterday.setDate(startYesterday.getDate()-1);const startWeek=new Date(startToday);startWeek.setDate(startWeek.getDate()-(startWeek.getDay()+6)%7);const startMonth=new Date(now.getFullYear(),now.getMonth(),1);if(date>=startToday)return 'Aujourd’hui';if(date>=startYesterday)return 'Hier';if(date>=startWeek)return 'Cette semaine';if(date>=startMonth)return 'Ce mois';return 'Avant'}
   let historyQuery='';
   function normalizedSearchText(text){return String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr')}
@@ -974,6 +1000,13 @@ Sciences et médecine :
     h.querySelectorAll('[data-rename]').forEach(button=>button.onclick=e=>{e.stopPropagation();const c=chats.find(x=>x.id===button.dataset.rename);if(!c)return;const title=prompt('Nouveau nom de la conversation :',c.title);if(title===null)return;const clean=title.trim();if(!clean)return;c.title=clean.slice(0,120);c.updated=Date.now();save();renderHistory()});
     h.querySelectorAll('[data-del]').forEach(button=>button.onclick=e=>{e.stopPropagation();const id=button.dataset.del,c=chats.find(x=>x.id===id);if(!c||!confirm(`Effacer la conversation « ${c.title} » ?`))return;cloudTitles=cloudTitles.filter(x=>x.id!==id);if(activeUser){const key=historyTitleCacheKey(activeUser.id),cached=store.get(key,[]);if(Array.isArray(cached))store.set(key,cached.filter(x=>x.id!==id))}chats=chats.filter(x=>x.id!==id);if(activeId===id){activeId=chats[0]?.id||null;restoreConversationModel(current())}deleteRemoteConversation(id);save();render()})}
   function modelEntryFor(map,model){return map[model]||Object.entries(map).sort(([a],[b])=>b.length-a.length).find(([key])=>model.startsWith(key))?.[1]}
+  function boundedRates(model){
+    if(!model)return null;
+    const rates=openRouterCapabilities.get(model)?.liveRates;
+    if(!rates?.every(n=>Number.isFinite(n)&&n>0))return null;
+    const high=ratesFor(model,Number.MAX_SAFE_INTEGER)||rates;
+    return rates.map((r,i)=>Math.max(r,high[i]));
+  }
   function ratesFor(model,inputTokens=0){const tier=modelEntryFor(LONG_CONTEXT_PRICE,model);if(tier&&Number(inputTokens)>tier.above)return tier.rates;return modelEntryFor(PRICE,model)}
   function applyModelPrice(){const r=ratesFor(cfg.model);if(r){cfg.inputPrice=r[0];cfg.outputPrice=r[1];cfg.pricedModel=cfg.model}else if(isMistralDirectModel(cfg.model)){cfg.inputPrice=0;cfg.outputPrice=0;cfg.pricedModel=cfg.model}}
   const HAIKU_MODEL='anthropic/claude-haiku-5.5';
@@ -989,11 +1022,12 @@ Sciences et médecine :
   function finiteCost(value){if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:null}
   function openRouterUsage(raw={},context={}){raw=raw||{};const detail=raw.cost_details||{},promptCost=finiteCost(detail.upstream_inference_prompt_cost),completionCost=finiteCost(detail.upstream_inference_completions_cost),providerCost=finiteCost(detail.upstream_inference_cost)??(promptCost!==null&&completionCost!==null?promptCost+completionCost:null);return {input:Number(raw.prompt_tokens)||0,output:Number(raw.completion_tokens)||0,routerCost:finiteCost(raw.cost),providerCost,isByok:raw.is_byok===true,routeKnown:typeof raw.is_byok==='boolean',cachedInput:Number(raw.prompt_tokens_details?.cached_tokens)||0,reasoningOutput:Number(raw.completion_tokens_details?.reasoning_tokens)||0,model:context.model,generationIds:context.generationId?[context.generationId]:[]}}
   function mistralDirectUsage(raw={},context={}){return {input:Number(raw?.prompt_tokens)||0,output:Number(raw?.completion_tokens)||0,routerCost:null,providerCost:null,isByok:false,routeKnown:true,directProvider:'Mistral',model:context.model,generationIds:context.generationId?[context.generationId]:[]}}
-  function resolveUsageCost(u={},rates=[0,0],longContext=false){const input=Number(u.input)||0,output=Number(u.output)||0,estimate=(input*rates[0]+output*rates[1])/1000000,routerCost=finiteCost(u.routerCost??u.cost),isByok=u.isByok===true,reportedProvider=finiteCost(u.providerCost),providerCost=isByok?(reportedProvider??estimate):null,costEstimated=routerCost===null||(isByok&&reportedProvider===null)||u.routeKnown===false,cost=isByok?(routerCost??0)+providerCost:(routerCost??estimate);return {...u,input,output,cost,routerCost,providerCost,isByok,costEstimated,rates,longContext,accountingVersion:1}}
-  function mergePricedUsage(a,b){const sum=(x,y)=>x===null&&y===null?null:Number(x||0)+Number(y||0);return {...a,input:a.input+b.input,output:a.output+b.output,cost:a.cost+b.cost,routerCost:sum(a.routerCost,b.routerCost),providerCost:sum(a.providerCost,b.providerCost),isByok:a.isByok&&b.isByok,hasByok:Boolean(a.isByok||b.isByok||a.hasByok||b.hasByok),costEstimated:Boolean(a.costEstimated||b.costEstimated),generationIds:[...(a.generationIds||[]),...(b.generationIds||[])],accountingVersion:1}}
+  function resolveUsageCost(u={},rates=[0,0],longContext=false){const input=Number(u.input)||0,output=Number(u.output)||0,estimate=(input*rates[0]+output*rates[1])/1000000,routerCost=finiteCost(u.routerCost??u.cost),isByok=u.isByok===true,reportedProvider=finiteCost(u.providerCost),providerCost=isByok?(reportedProvider??estimate):null,costEstimated=routerCost===null||(isByok&&reportedProvider===null)||u.routeKnown===false,cost=isByok?(routerCost??0)+providerCost:(routerCost??estimate);const unknown=(routerCost===0&&u.routeKnown===false)||(routerCost===null||isByok&&reportedProvider===null)&&(!estimate||!input&&!output||u.interrupted);
+    return {...u,input,output,cost:unknown?null:cost,costUnavailable:unknown,routerCost,providerCost,isByok,costEstimated:unknown||costEstimated,rates,longContext,accountingVersion:1}}
+  function mergePricedUsage(a,b){const sum=(x,y)=>x===null&&y===null?null:Number(x||0)+Number(y||0);return {...a,input:a.input+b.input,output:a.output+b.output,cost:a.costUnavailable||b.costUnavailable?null:a.cost+b.cost,costUnavailable:!!(a.costUnavailable||b.costUnavailable),routerCost:sum(a.routerCost,b.routerCost),providerCost:sum(a.providerCost,b.providerCost),isByok:a.isByok&&b.isByok,hasByok:Boolean(a.isByok||b.isByok||a.hasByok||b.hasByok),costEstimated:Boolean(a.costEstimated||b.costEstimated),generationIds:[...(a.generationIds||[]),...(b.generationIds||[])],accountingVersion:1}}
   function formatCost(n){return '$'+Number(n||0).toFixed(5)}
   function formatDailyCost(n){return '$'+Number(n||0).toFixed(2)}
-function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size||'1024 × 1024'} · ${u.estimated?'≈ ':''}${u.cost==null?'coût indisponible':formatCost(u.cost)}`;let t=`${u.input||0} entrée · ${u.output||0} sortie`;if(u.cost!==undefined)t+=` · ${u.accountingVersion===1&&!u.costEstimated&&!u.isByok&&!u.hasByok?'':'≈ '}${formatCost(u.cost)}`;if(u.directProvider)t+=` · API ${u.directProvider} directe`;if(u.isByok||u.hasByok){t+=` · clé personnelle : ≈ ${u.providerCost===null?'coût indisponible':formatCost(u.providerCost)} · OpenRouter : ${u.routerCost===null?'coût indisponible':formatCost(u.routerCost)}`}if(u.costEstimated)t+=' · estimation';if(u.routeKnown===false)t+=' · usage de la clé non confirmé';if(u.longContext)t+=' · tarif contexte long';if(u.searchCost!=null)t+=' · dont recherche Mistral ≈ '+formatCost(u.searchCost);return t}
+function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size||'1024 × 1024'} · ${u.estimated?'≈ ':''}${u.cost==null?'coût indisponible':formatCost(u.cost)}`;let t=`${u.input||0} entrée · ${u.output||0} sortie`;if(u.limit)t+=' · '+Math.round(100*(u.output||0)/u.limit)+' % du plafond';if(u.costUnavailable||u.cost===null)return t+' · coût inconnu';if(u.cost!==undefined)t+=` · ${u.accountingVersion===1&&!u.costEstimated&&!u.isByok&&!u.hasByok?'':'≈ '}${formatCost(u.cost)}`;if(u.directProvider)t+=` · API ${u.directProvider} directe`;if(u.isByok||u.hasByok){t+=` · clé personnelle : ≈ ${u.providerCost===null?'coût indisponible':formatCost(u.providerCost)} · OpenRouter : ${u.routerCost===null?'coût indisponible':formatCost(u.routerCost)}`}if(u.costEstimated)t+=' · estimation';if(u.routeKnown===false)t+=' · usage de la clé non confirmé';if(u.longContext)t+=' · tarif contexte long';if(u.searchCost!=null)t+=' · dont recherche Mistral ≈ '+formatCost(u.searchCost);return t}
   function dayKey(timestamp){return new Date(timestamp).toDateString()}
   function recordDailyCost(conversationId,timestamp,cost){const key=conversationId+':'+timestamp;if(dailyLedger.recorded[key])return;const day=dayKey(timestamp);dailyLedger.recorded[key]=true;dailyLedger.totals[day]=(Number(dailyLedger.totals[day])||0)+Number(cost||0);store.set('simpleIA.dailyLedger',dailyLedger)}
   function registerKnownCosts(){for(const c of chats)for(const m of c.messages)if(m.role==='assistant'&&m.usage)recordDailyCost(c.id,m.timestamp||c.created,Number(m.usage.cost||0))}
@@ -1029,11 +1063,11 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     try{
       const rows=await fetchAllCloudRows('simplebrain_costs','occurred_at');
       for(const row of rows){confirmedCosts.add(row.id);charges.set(row.id,row)}
-      costReady=true;costWarning='';store.set(costKey,[...charges.values()]);updateDailyCost();await pushCosts()
+      costReady=true;costWarning='';void budgetStatus();store.set(costKey,[...charges.values()]);updateDailyCost();await pushCosts()
     }catch{costWarning='Registre local · synchronisation en attente';showCostStatus()}
   }
   function conversationCosts(now=new Date()){
-    let changed=false,daily=0,monthly=0,monthlyEstimated=false;
+    let changed=false,daily=0,monthly=0,monthlyEstimated=false,monthlyUnknown=false;
     const dailyUsages=[],detail=new Map();
     function collect(id,timestamp,usage,model){
       if(!usage||!id||!Number.isFinite(timestamp))return;
@@ -1057,19 +1091,19 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     for(const r of charges.values()){
       const t=new Date(r.occurred_at);
       if(t.getFullYear()!==now.getFullYear()||t.getMonth()!==now.getMonth())continue;
-      monthly+=Number(r.cost_usd)||0;monthlyEstimated||=r.estimated;
+      monthlyUnknown||=r.cost_usd==null;monthly+=Number(r.cost_usd)||0;monthlyEstimated||=r.estimated;
       if(t.getDate()===now.getDate()){
         daily+=Number(r.cost_usd)||0;
         dailyUsages.push(detail.get(r.id)||{accountingVersion:1,costEstimated:r.estimated,costUnavailable:r.cost_usd==null})
       }
     }
-    return {daily,monthly,dailyUsages,monthlyEstimated}
+    return {daily,monthly,dailyUsages,monthlyEstimated,monthlyUnknown}
   }
   function updateDailyCost(){
-    const now=new Date(),{daily,monthly,dailyUsages,monthlyEstimated}=conversationCosts(now);
+    const now=new Date(),{daily,monthly,dailyUsages,monthlyEstimated,monthlyUnknown}=conversationCosts(now);
     const dayCounter=$('dailyCost'),monthCounter=$('monthlyCost');
-    dayCounter.textContent=formatDailyCost(daily);
-    monthCounter.textContent=formatDailyCost(monthly)+(costWarning?' ⚠':'');
+    dayCounter.textContent=formatDailyCost(daily)+(dailyUsages.some(u=>u.costUnavailable)?' + ?':'');
+    monthCounter.textContent=formatDailyCost(monthly)+(monthlyUnknown?' + ?':'')+(costWarning?' ⚠':'');
     const estimated=dailyUsages.some(usage=>usage.costEstimated||usage.costUnavailable||usage.isByok||usage.hasByok||usage.accountingVersion!==1);
     const router=dailyUsages.reduce((sum,usage)=>sum+Number(usage.routerCost||0),0);
     const provider=dailyUsages.reduce((sum,usage)=>sum+Number(usage.providerCost||0),0);
@@ -1079,13 +1113,13 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       +(dailyUsages.some(usage=>usage.costUnavailable)?' · Certains coûts sont indisponibles':'')
       +' · USD, hors taxes et conversion bancaire';
     const monthName=now.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-    monthCounter.title=(monthlyEstimated?'Estimation · ':'')+'Coût cumulé en '+monthName+' : '+formatCost(monthly)+' · USD, hors taxes et conversion bancaire';
+    monthCounter.title=(monthlyUnknown?'Certains coûts sont inconnus · ':'')+(monthlyEstimated?'Estimation · ':'')+'Coût cumulé en '+monthName+' : '+formatCost(monthly)+' · USD, hors taxes et conversion bancaire';
   }
   function scheduleDailyCostReset(){clearTimeout(dailyCostResetTimer);const now=new Date(),nextMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);dailyCostResetTimer=setTimeout(()=>{updateDailyCost();scheduleDailyCostReset()},Math.max(1000,nextMidnight.getTime()-Date.now()+1000))}
   function refreshDailyCostClock(){updateDailyCost();scheduleDailyCostReset()}
   async function copyRich(i,button){const m=current().messages[i],formatted=clipboardText(m),html='<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.5;color:#111">'+markdown(formatted)+'</div>';try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([formatted],{type:'text/plain'})})])}else await navigator.clipboard.writeText(formatted);button.textContent='✓';setTimeout(()=>button.textContent='📄',1000)}catch{button.textContent='!';setTimeout(()=>button.textContent='📄',1000)}}
-  function renderMessages(){updateStudyTools();const box=$('messages'),c=current();updateDailyCost();if(!c||!c.messages.length){box.innerHTML='<div class="empty welcome"><div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 14v36"/><path d="M31 16c-8-7-20-2-20 10 0 2 .5 4 1.6 5.8-4 7 1.5 15 9.2 14.1 3.7 6.6 12.2 5.6 14.1 0"/><path d="M33 16c8-7 20-2 20 10 0 2-.5 4-1.6 5.8 4 7-1.5 15-9.2 14.1-3.7 6.6-12.2 5.6-14.1 0"/><path d="M16 26c5-2 8 1 9 5M15 37c5-2 9 1 10 5M48 26c-5-2-8 1-9 5M49 37c-5-2-9 1-10 5"/></svg></div><h1>SImpleBr<span class="accent">AI</span>n</h1></div>';return}const resumed=new Set(c.messages.map(m=>m.usage?.continuedFrom).filter(Boolean));box.innerHTML=c.messages.map((m,i)=>{if(m.pending){const partial=m.content||'';return `<div class="row assistant" data-message-index="${i}"><div><div class="thinking"><span class="thinking-brain" aria-hidden="true">🧠</span><span>${partial?'Réponse en cours…':'Réflexion en cours…'}</span></div>${partial?`<div class="bubble">${markdown(scientificText(partial))}</div>`:''}</div></div>`}const copy=`<button class="copy-msg" data-copy="${i}" title="Copier le texte">⧉</button>`,rich=`<button class="copy-msg" data-rich="${i}" title="Copier avec mise en forme pour Word">📄</button>`,redo=i===c.messages.length-1?`<button class="copy-msg" data-redo="${i}" title="Refaire cette réponse">↻</button>`:'',model=m.role==='assistant'?`<div class="model-tag">${esc(m.model||'Modèle IA')}</div>`:'',body=`${model}<div class="bubble">${m.role==='assistant'?markdown(scientificText(m.content)):esc(displayUserMessage(m.content))}</div>${m.usage?`<div class="usage">${usageText(m.usage)}</div>`:''}`,actions=m.role==='assistant'?`<div class="message-actions">${copy}${rich}${redo}</div>`:`<div class="message-actions">${copy}</div>`;return `<div class="row ${m.role}" data-message-index="${i}"><div>${body}${continuationControl(m,i,resumed)}${actions}</div></div>`}).join('');box.querySelectorAll('[data-continue]').forEach(button => {
-      button.onclick = () => continueResponse(Number(button.dataset.continue));
+  function renderMessages(){updateStudyTools();const box=$('messages'),c=current();updateDailyCost();if(!c||!c.messages.length){box.innerHTML='<div class="empty welcome"><div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 14v36"/><path d="M31 16c-8-7-20-2-20 10 0 2 .5 4 1.6 5.8-4 7 1.5 15 9.2 14.1 3.7 6.6 12.2 5.6 14.1 0"/><path d="M33 16c8-7 20-2 20 10 0 2-.5 4-1.6 5.8 4 7-1.5 15-9.2 14.1-3.7 6.6-12.2 5.6-14.1 0"/><path d="M16 26c5-2 8 1 9 5M15 37c5-2 9 1 10 5M48 26c-5-2-8 1-9 5M49 37c-5-2-9 1-10 5"/></svg></div><h1>SImpleBr<span class="accent">AI</span>n</h1></div>';return}const resumed=new Set(c.messages.map(m=>m.usage?.continuedFrom).filter(Boolean));box.innerHTML=c.messages.map((m,i)=>{if(m.pending){const partial=m.content||'';return `<div class="row assistant" data-message-index="${i}"><div><div class="thinking"><span class="thinking-brain" aria-hidden="true">🧠</span><span>${partial?'Réponse en cours…':'Réflexion en cours…'}</span></div>${partial?`<div class="bubble">${markdown(scientificText(partial))}</div>`:''}</div></div>`}const copy=`<button class="copy-msg" data-copy="${i}" title="Copier le texte">⧉</button>`,rich=`<button class="copy-msg" data-rich="${i}" title="Copier avec mise en forme pour Word">📄</button>`,redo=i===c.messages.length-1?`<button class="copy-msg" data-redo="${i}" title="Refaire cette réponse">↻</button>`:'',model=m.role==='assistant'?`<div class="model-tag">${esc(m.model||'Modèle IA')}</div>`:'',body=`${model}<div class="bubble">${m.role==='assistant'?markdown(scientificText(m.content)):esc(displayUserMessage(m.content))}</div>${m.usage?`<div class="usage">${esc(usageText(m.usage))} · ${String(m.content||'').trim().split(/\s+/).filter(Boolean).length} mots</div>`:''}`,actions=m.role==='assistant'?`<div class="message-actions">${copy}${rich}${redo}</div>`:`<div class="message-actions">${copy}</div>`;return `<div class="row ${m.role}" data-message-index="${i}"><div>${body}${continuationControl(m,i,resumed)}${actions}</div></div>`}).join('');box.querySelectorAll('[data-continue]').forEach(button => {
+      button.onclick = () => continueResponse(Number(button.dataset.continue),button.hasAttribute('data-current'));
     });
     box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(clipboardText(c.messages[Number(b.dataset.copy)]));b.textContent='✓';setTimeout(()=>b.textContent='⧉',1000)});box.querySelectorAll('[data-rich]').forEach(b=>b.onclick=()=>copyRich(Number(b.dataset.rich),b));if(!c.messages.some(m=>m.pending)&&window.MathJax?.typesetPromise){MathJax.typesetClear?.([box]);MathJax.typesetPromise([box]).catch(()=>{})}box.scrollTop=box.scrollHeight}
   function modelList(){
@@ -1164,7 +1198,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
   function applyOpenRouterGenerationParameters(body,model,options={}){const capability=openRouterCapabilities.get(model)||{},supported=supportedParameters(model),requestedMax=Math.max(32,finiteSetting(options.maxTokens??cfg.maxTokens,4096)),providerMax=Number(capability.maxCompletionTokens),effectiveMax=Number.isFinite(providerMax)&&providerMax>0?Math.min(requestedMax,providerMax):requestedMax,tokenParameter=supported.has('max_completion_tokens')?'max_completion_tokens':supported.has('max_tokens')?'max_tokens':'';if(tokenParameter)body[tokenParameter]=effectiveMax;if(options.sampling!==false){const values={temperature:finiteSetting(options.temperature??cfg.temperature,.2),top_p:finiteSetting(cfg.topP,1),top_k:cfg.topK===''?null:finiteSetting(cfg.topK,null),frequency_penalty:finiteSetting(cfg.frequencyPenalty,0),presence_penalty:finiteSetting(cfg.presencePenalty,0),seed:cfg.seed===''?null:finiteSetting(cfg.seed,null)};for(const [parameter,value] of Object.entries(values))if(value!==null&&supported.has(parameter))body[parameter]=value;applyReasoningEffort(body,model)}body.provider={...(body.provider||{}),require_parameters:true};return body}
   function applyMistralGenerationParameters(body){body.max_tokens=Math.min(8192,Math.max(32,finiteSetting(cfg.maxTokens,4096)));body.temperature=finiteSetting(cfg.temperature,.2);body.top_p=finiteSetting(cfg.topP,1);if(cfg.topK!=='')body.top_k=finiteSetting(cfg.topK,1);body.frequency_penalty=finiteSetting(cfg.frequencyPenalty,0);body.presence_penalty=finiteSetting(cfg.presencePenalty,0);if(cfg.seed!=='')body.random_seed=finiteSetting(cfg.seed,0);return body}
-  function updateParameterSupport(){
+  function updateParameterSupport(){queuePreview();
     $('autoTokens').checked = cfg.autoTokens;
     $('maxTokens').readOnly = cfg.autoTokens;
     if (cfg.autoTokens) $('maxTokens').value = chatTokenLimit();
@@ -1204,9 +1238,9 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function setSidebarWidth(value,persist=false){const bounds=sidebarWidthBounds(),width=Math.round(Math.max(bounds.min,Math.min(bounds.max,Number(value)||270)));cfg.sidebarWidth=width;$('app').style.setProperty('--sidebar-width',width+'px');const handle=$('sidebarResizer');handle.setAttribute('aria-valuemin',String(bounds.min));handle.setAttribute('aria-valuemax',String(bounds.max));handle.setAttribute('aria-valuenow',String(width));if(persist)saveConfig()}
   function render(){fillModels();$('useSystemPrompt').checked=cfg.useSystemPrompt;updateAgentControl();setSidebarWidth(cfg.sidebarWidth);$('app').classList.toggle('sidebar-collapsed',Boolean(cfg.sidebarCollapsed));updateResearchControl();updateReasoningControl();updateParameterSupport();updateQuickToggles();renderHistory();renderMessages()}
   function setFields(){$("useSystemPrompt").checked=cfg.useSystemPrompt;for(const k of ['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed','inputPrice','outputPrice','systemPrompt','agentPrompt'])$(k).value=cfg[k]??'';updateResearchControl();updateAgentControl();updateReasoningControl();updateParameterSupport()}
-  function autoGrow(){const t=$('input');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,180)+'px'}
-  function renderAttachments(){const list=$('attachmentList');list.innerHTML=pendingFiles.map((f,i)=>`<div class="attachment-chip"><span>${f.isImage?'🖼️':'📎'} ${esc(f.name)}${esc(f.pagesInfo||'')}</span><button data-remove-file="${i}" title="Retirer">×</button></div>`).join('');list.querySelectorAll('[data-remove-file]').forEach(b=>b.onclick=()=>{pendingFiles.splice(Number(b.dataset.removeFile),1);renderAttachments()})}
-  async function addFiles(files){for(const file of files){if(file.size>5*1024*1024){alert(file.name+' dépasse 5 Mo.');continue}const isImage=file.type.startsWith('image/');const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=no;r.readAsDataURL(file)});let text='',pagesInfo='',ext=file.name.split('.').pop().toLowerCase();try{if(!isImage&&(/^(text\/|application\/json)/.test(file.type)||/\.(txt|csv|md)$/i.test(file.name)))text=await file.text();else if(ext==='docx'&&window.mammoth){const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value||''}else if((ext==='xlsx'||ext==='xls')&&window.XLSX){const book=XLSX.read(await file.arrayBuffer(),{type:'array'});text=book.SheetNames.map(name=>'--- Feuille : '+name+' ---\n'+XLSX.utils.sheet_to_csv(book.Sheets[name])).join('\n\n')}else if(ext==='pptx'&&window.JSZip){const zip=await JSZip.loadAsync(await file.arrayBuffer()),slides=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/i.test(n)).sort((a,b)=>Number(a.match(/slide(\d+)/i)[1])-Number(b.match(/slide(\d+)/i)[1]));const all=[];for(const slide of slides){const xml=await zip.files[slide].async('text'),words=[...xml.matchAll(/<a:t[^>]*>([^<]*)<\/a:t>/g)].map(m=>m[1]).filter(Boolean);if(words.length)all.push('--- Diapositive '+slide.match(/slide(\d+)/i)[1]+' ---\n'+words.join(' '))}text=all.join('\n\n')}else if(ext==='pdf'){const pdfjsLib=await getPdfJs(),pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise,pages=[];let start=1,end=pdf.numPages;
+  function autoGrow(){queuePreview();const t=$('input');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,180)+'px'}
+  function renderAttachments(){queuePreview();const list=$('attachmentList');list.innerHTML=pendingFiles.map((f,i)=>`<div class="attachment-chip"><span>${f.isImage?'🖼️':'📎'} ${esc(f.name)}${esc(f.pagesInfo||'')}</span><button data-remove-file="${i}" title="Retirer">×</button></div>`).join('');list.querySelectorAll('[data-remove-file]').forEach(b=>b.onclick=()=>{pendingFiles.splice(Number(b.dataset.removeFile),1);renderAttachments()})}
+  async function addFiles(files){const origin=activeId;for(const file of files){if(file.size>5*1024*1024){alert(file.name+' dépasse 5 Mo.');continue}const isImage=file.type.startsWith('image/');const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=no;r.readAsDataURL(file)});let text='',pagesInfo='',ext=file.name.split('.').pop().toLowerCase();try{if(!isImage&&(/^(text\/|application\/json)/.test(file.type)||/\.(txt|csv|md)$/i.test(file.name)))text=await file.text();else if(ext==='docx'&&window.mammoth){const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value||''}else if((ext==='xlsx'||ext==='xls')&&window.XLSX){const book=XLSX.read(await file.arrayBuffer(),{type:'array'});text=book.SheetNames.map(name=>'--- Feuille : '+name+' ---\n'+XLSX.utils.sheet_to_csv(book.Sheets[name])).join('\n\n')}else if(ext==='pptx'&&window.JSZip){const zip=await JSZip.loadAsync(await file.arrayBuffer()),slides=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/i.test(n)).sort((a,b)=>Number(a.match(/slide(\d+)/i)[1])-Number(b.match(/slide(\d+)/i)[1]));const all=[];for(const slide of slides){const xml=await zip.files[slide].async('text'),words=[...xml.matchAll(/<a:t[^>]*>([^<]*)<\/a:t>/g)].map(m=>m[1]).filter(Boolean);if(words.length)all.push('--- Diapositive '+slide.match(/slide(\d+)/i)[1]+' ---\n'+words.join(' '))}text=all.join('\n\n')}else if(ext==='pdf'){const pdfjsLib=await getPdfJs(),pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise,pages=[];let start=1,end=pdf.numPages;
         if(end>1){
           const range=prompt('Pages PDF de '+file.name+' (1 à '+end+'). Indique une page ou une plage.', '1-'+end);
           if(range===null)continue;
@@ -1220,7 +1254,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       if(isImage&&!/^data:image\/(png|jpeg|webp);/i.test(data)){alert('Image non prise en charge. Utilise PNG, JPEG ou WebP.');continue}
       if(!isImage&&!text.trim()){alert(file.name+' illisible ou sans texte. Pour un scan, joins une image de la page.');continue}
       if(text.length>120000){alert(file.name+' dépasse 120 000 caractères. Sélectionne moins de pages ou divise le document. Aucun texte envoyé.');continue}
-      pendingFiles.push({pagesInfo,name:file.name,type:file.type||'application/octet-stream',isImage,data,text})}renderAttachments()}
+      if(origin!==activeId)return;pendingFiles.push({pagesInfo,name:file.name,type:file.type||'application/octet-stream',isImage,data,text})}renderAttachments()}
   function setFavicon(rotation=0){const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=canvas.height=64;ctx.translate(32,32);ctx.rotate(rotation*Math.PI/180);ctx.font='52px "Apple Color Emoji","Segoe UI Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🧠',0,2);$('favicon').href=canvas.toDataURL('image/png')}
   function startFaviconSpin(){if(faviconSpinTimer)return;let rotation=0;setFavicon(rotation);faviconSpinTimer=setInterval(()=>setFavicon(rotation=(rotation+24)%360),120)}
   function stopFaviconSpin(){clearInterval(faviconSpinTimer);faviconSpinTimer=null;setFavicon()}
@@ -2151,7 +2185,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const model=cfg.model,direct=isMistralDirectModel(model);
     const body={model:direct?mistralApiModel(model):model,messages:[{role:'system',content:instruction},{role:'user',content:userContent}],stream:false};
     if(direct){applyMistralGenerationParameters(body);if(maxTokens)body.max_tokens=Math.min(8192,maxTokens)}else{if(!await ensureOpenRouterCapabilities(model))throw Error('Paramètres du modèle de préparation indisponibles. Réessayez.');applyOpenRouterGenerationParameters(body,model,maxTokens?{maxTokens}:{})}
-    const data=await requestDrawingJson(direct?'mistral-chat':'openrouter-chat',body,continuation ? signal : undefined);
+    const data=await requestDrawingJson(direct?'mistral-chat':'openrouter-chat',body,signal);
     const choice=data.choices?.[0]||{},message=choice.message||{},content=message.content,raw=Array.isArray(content)?content.map(item=>typeof item==='string'?item:typeof item?.text==='string'?item.text:typeof item?.text?.value==='string'?item.text.value:'').filter(Boolean).join(''):typeof content==='string'?content:'';
     const usage=direct?mistralDirectUsage(data.usage,{model,generationId:data.id}):openRouterUsage(data.usage,{model,generationId:data.id});
     return {raw,finishReason:choice.finish_reason,refusal:message.refusal,usage:pricedUsageFor(model,usage),model};
@@ -2337,7 +2371,38 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       ...recent.slice(from),...history.slice(i+1)]
   }
   $('compactContext').onclick=()=>{compactChat=compactChat===activeId?null:activeId;updateStudyTools()};
+  let previewTimer;
+  function refreshPreview(){
+    const c=current();if(!c||!$('showContext'))return;
+    const profile=teachingProfile(),comparing=cfg.comparisonMode||cfg.slmComparisonMode;
+    const targets=cfg.comparisonMode?COMPARISON_MODELS:cfg.slmComparisonMode?ECONOMY_COMPARISON_MODELS:[{model:cfg.model}];
+    const draft=$('input').value.trim()+pendingFiles.map(f=>f.text?'\n\n--- '+f.name+' ---\n'+f.text:'\n\n[Fichier joint : '+f.name+' (image à analyser)]').join('');
+    const list=[...c.messages,{role:'user',content:draft}];
+    const msgs=comparing?chatMessagesWithOptions(comparisonHistory(list),false,profile):apiMessages({id:c.id,messages:list},profile);
+    const count=Math.ceil(JSON.stringify(msgs).length/3.5)+4*msgs.length;
+    const limit=chatTokenLimit(profile),unknown=profile.web||pendingFiles.some(f=>f.isImage);
+    let sum=0,priced=!unknown;
+    for(const {model} of targets){
+      const rates=ratesFor(model,count);
+      if(!rates||model.startsWith('perplexity/')){priced=false;continue}
+      sum+=(rates[0]*count+rates[1]*limit)/1e6;
+    }
+    $('showContext').textContent='Contexte ≈ '+count.toLocaleString('fr-FR')+' tokens · '+(priced?'≈ '+formatCost(sum)+' à pleine sortie':'coût variable');
+    $('tokenWarning').textContent=!cfg.autoTokens&&limit<({adaptive:600,expanded:2400,professor:4800})[profile.mode]?'Plafond manuel bas · '+limit+' tokens, coupure possible':'';
+    return {msgs,targets,limit};
+  }
+  function queuePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(refreshPreview,200)}
+  $('showContext').onclick=()=>{
+    const result=refreshPreview();if(!result)return;
+    const dialog=document.createElement('dialog'),close=document.createElement('button'),pre=document.createElement('pre');
+    dialog.style.cssText='max-width:min(90vw,850px);max-height:80vh;color:#eee;background:#202529;border:1px solid #576968;border-radius:14px;padding:20px';
+    close.textContent='Fermer';close.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();
+    pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 system-ui';
+    pre.textContent='Aperçu local avant envoi · '+result.targets.map(t=>t.model).join(', ')+'\nSortie demandée par modèle · '+result.limit+' tokens\nEstimation indicative sur le texte, hors images, frais annexes et remises.\n\n'+result.msgs.map(m=>m.role.toUpperCase()+'\n'+m.content).join('\n\n');
+    dialog.append(close,pre);document.body.appendChild(dialog);dialog.showModal();
+  };
   function updateStudyTools(){
+    refreshPreview();
     const c=current(),previous=c?messagesForAPI(c):[];
     $('reuseImage').hidden=!c||!lastImages.has(c.id);
     $('reuseImage').disabled=!!requestController;
@@ -2371,7 +2436,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   const MISTRAL_BRIEF_PROMPT = 'Donne immédiatement l’idée essentielle. Développe brièvement le mécanisme si utile, sans dépasser 300 mots au total. Sans titre, introduction, résumé ni question finale. Pour une comparaison, souligne la différence décisive. Simplifie le mécanisme et omets les détails et exceptions secondaires. Garde les nuances nécessaires pour rester juste. Évite les sigles. Développe uniquement les sigles indispensables à leur première occurrence en anglais entre parenthèses et en italique Markdown. Ne traduis pas les autres termes.';
   const QUICK_CHAT_PROMPT = 'Commence par répondre directement à la question. Pour expliquer un mécanisme ou une comparaison complexe, vise 220 à 300 mots. Décris les étapes essentielles en expliquant pour chacune comment elle provoque la suivante. Termine par la conséquence concrète et, si cela éclaire le point étudié, un exemple ou une nuance importante. Pour une définition simple ou une précision ciblée, reste plus bref. Respecte les demandes de concision. Évite les répétitions. Ne dépasse jamais 300 mots, titres compris.';
   const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Vise 500 à 1 200 mots pour un approfondissement, sans dépasser 1 200 mots, titres compris. Respecte une demande plus courte.';
-  const CHEMISTRY_FORMAT = 'Pour les formules chimiques, utilise les indices et exposants Unicode.';
+  const CHEMISTRY_FORMAT = 'Écris les formules chimiques uniquement avec indices et exposants Unicode (NH₃, Ca²⁺, OH⁻). Ni LaTeX, ni HTML, ni indices ou charges en caractères ASCII.';
 
   const ABBREVIATION_GUIDE = 'À la première apparition de chaque sigle ou abréviation scientifique dans chaque réponse, même en relance, ajoute immédiatement son nom complet anglais entre parenthèses et en italique Markdown, par exemple E2F (*E2 promoter binding factor*). Ensuite, utilise le sigle seul. Respecte le sens dans le contexte. Ne développe pas les unités ni les formules chimiques. Pour un symbole sans développement reconnu ou incertain, ne devine jamais.';
   const READING_GUIDE = 'Pour une question de biologie ou de chimie, aide à comprendre le passage étudié (Alberts, Lodish, Weinberg). Cible la difficulté précise. En relance, reprends la dernière étape utile sans répéter le cours. Relie, si pertinent, structure, interaction, modification moléculaire et effet cellulaire. Distingue faits, modèles simplifiés et hypothèses. Ne prétends pas avoir lu une source indisponible.';
@@ -2393,7 +2458,23 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if (!instructions.length) return history;
     return [{role:'system',content:instructions.join('\n\n')}, ...history];
   }
-  function messagesForAPI(c){return (c.retryMessages||c.messages).filter(x=>!x.failed&&!x.pending&&x.role!=='status')}
+  function validExchanges(messages){
+    const out=[];
+    let question=-1,failed=false,answered=false;
+    for(const m of messages){
+      if(m.role==='status'||m.pending)continue;
+      if(m.role==='user'){
+        if(failed&&!answered&&question>=0)out.splice(question);
+        question=out.length;failed=false;answered=false;
+      }
+      if(m.failed){failed=true;continue}
+      if(m.role==='assistant')answered=true;
+      out.push(m);
+    }
+    if(failed&&!answered&&question>=0)out.splice(question);
+    return out;
+  }
+  function messagesForAPI(c){return validExchanges(c.retryMessages||c.messages)}
   function apiMessages(c,profile){
     const whole=messagesForAPI(c);
     const useCompact=compactChat===c.id&&!c.retryMessages&&profile.mode!=='summary'&&whole.at(-1)?.content!==GLOBAL_DOCUMENT_PROMPT;
@@ -2418,11 +2499,11 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(requestController)return;
     const profile=continuation?.usage?.teaching || teachingProfile();
     if(task)Object.assign(profile,{mode:task,task,web:task==='summary'?false:profile.web});
-    const model=profile.task?STUDY_MODEL:cfg.model;
+    const model=continuation?resumeModel(continuation):profile.task?STUDY_MODEL:cfg.model;
     const c=current(),text=task?retryText:retry?(retryText||[...(c?.messages||[])].reverse().find(m=>m.role==='user')?.content||''):$('input').value.trim();if(!text||!c)return;if(!profile.task){if(cfg.agentMode)c.agentId=BIOLOGY_AGENT_ID;c.lastModel=model;}const now=Date.now();if(!retry){c.messages.push({id:crypto.randomUUID(),role:'user',content:text,timestamp:now});if(c.title==='Nouvelle conversation')c.title=fallbackTitle(text);if(!task){$('input').value='';autoGrow()}}if(retry&&retryMessages)c.retryMessages=retryMessages;c.messages.push({id:crypto.randomUUID(),role:'assistant',content:'',pending:true,timestamp:now});const pendingIndex=c.messages.length-1;c.updated=now;render();save();$('send').disabled=true;$('stop').classList.add('active');requestController=new AbortController();renderMessages();
     try{
       const researchUsed=!continuation&&profile.web&&!isMistralDirectModel(model),result=await chatCompletion(c,continuation,profile,model);
-      if (result.usage.truncated || profile.task) result.usage.teaching = profile;
+      result.usage.teaching={...profile,model};
       if (continuation && !result.empty) result.usage.continuedFrom = continuation.id;
       const timestamp=Date.now(),usage=pricedUsage(result.usage),messageId=c.messages[pendingIndex]?.id||crypto.randomUUID(),directMistral=isMistralDirectModel(model),responseModel=result.usage.model||model;c.updated=timestamp;c.messages[pendingIndex]={id:messageId,role:'assistant',failed:Boolean(result.empty),content:result.answer||'Réponse vide.',usage,provider:directMistral?'mistral':DEFAULT_CHAT_PROVIDER,model:(directMistral?modelLabel(responseModel):responseModel)+(researchUsed?' · recherche web':''),timestamp};recordDailyCost(c.id,timestamp,usage.cost)}catch(e){
       const failedAt=Date.now();
@@ -2433,16 +2514,20 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     return usage?.truncated ?? (usage?.output === 4096 && !message.content.startsWith('Erreur'));
   }
 
+  function resumeModel(m){
+    return m.usage?.teaching?.model||m.usage?.model||normalizeConversationModel(m.model)||(m.usage?.teaching?.task?STUDY_MODEL:cfg.model)
+  }
   function continuationControl(message, index, resumed) {
     if (!hasCutoff(message) || resumed.has(message.id)) return '';
-    const status = message.usage.truncated ? 'Limite de génération atteinte.' : 'Réponse possiblement coupée à 4 096 tokens.';
+    const status = message.usage.interrupted ? 'Transmission interrompue · réponse incomplète.' : message.usage.truncated ? 'Limite de génération atteinte.' : 'Réponse possiblement coupée à 4 096 tokens.';
     return `<div class="continue-answer">${status}
       <button type="button" data-continue="${index}" ${requestController ? 'disabled' : ''}>Continuer la réponse</button>
-      <small>Nouvel appel facturé · ${esc(modelLabel(message.usage.teaching?.task?STUDY_MODEL:cfg.model))} · ${chatTokenLimit(message.usage.teaching)} tokens demandés</small>
+      ${cfg.model===resumeModel(message)||message.usage.teaching?.task?'':'<button type="button" data-current data-continue="'+index+'" '+(requestController?'disabled':'')+'>Continuer avec '+esc(modelLabel(cfg.model))+' (payant)</button>'}
+      <small>Nouvel appel facturé · ${esc(modelLabel(resumeModel(message)))} · ${chatTokenLimit(message.usage.teaching)} tokens demandés</small>
     </div>`;
   }
 
-  function continueResponse(index) {
+  function continueResponse(index,useCurrent=false) {
     const conversation = current();
     const source = conversation?.messages[index];
     if (requestController || !source || !hasCutoff(source)) return;
@@ -2453,7 +2538,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const messages = comparisonHistory(history);
     const instruction = 'Continue la dernière réponse exactement au point de coupure, dans la même langue et le même style. Termine la phrase interrompue puis les parties restantes, sans répéter le début ni ajouter de préambule.';
     messages.push({role:'user', content:instruction});
-    return ask(true, instruction, messages, source);
+    return ask(true, instruction, messages, useCurrent?{...source,usage:{...source.usage,model:cfg.model,teaching:{...(source.usage.teaching||teachingProfile()),model:cfg.model}}}:source);
   }
 
   function redoResponse(index){
@@ -2482,7 +2567,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function checkedReply(text,usage,reason,web,annotations=[],citations=[],inlineOnly=false){
     const answer=String(text||'').trim();
     if(answer){
-      usage.truncated = ['length','max_tokens','max_output_tokens'].includes(String(reason).toLowerCase());
+      if(String(reason).toLowerCase()==='error')usage.interrupted=true;
+      usage.truncated = !!usage.interrupted || ['length','max_tokens','max_output_tokens'].includes(String(reason).toLowerCase());
       return {answer:web?answerWithCitations(answer,annotations,citations,{inlineOnly}):answer,usage};
     }
     const details=[];
@@ -2521,12 +2607,12 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(last>=0&&activeAttachments.length)messages[last].content=[{type:'text',text:textMessageContent(messages[last].content)},...activeAttachments.map(file=>isMistralDirect?{type:'image_url',image_url:file.data}:{type:'image_url',image_url:{url:file.data}})];
     const body={model:isMistralDirect?mistralApiModel(model):model,messages,stream:!isMistralDirect};
     applyChatParameters(body, model, isMistralDirect, limit);
-    if([DEFAULT_CHAT_MODEL,STUDY_MODEL].includes(model) && !body.max_tokens && !body.max_completion_tokens)throw Error('Plafond de sortie non vérifiable pour ce modèle. Aucun appel envoyé.');
+    if(!body.max_tokens && !body.max_completion_tokens)throw Error('Plafond de sortie non vérifiable pour ce modèle. Aucun appel envoyé.');
     if(webEnabled&&!isPerplexity&&!isMistralDirect)body.tools=[{type:'openrouter:web_search'}];
     if(!isMistralDirect)body.stream_options={include_usage:true};
     const r=await proxyFetch(isMistralDirect?'mistral-chat':'openrouter-chat',body,signal);
     if(!r.ok){const d=await readJsonResponse(r,'OpenRouter');throw Error(providerErrorMessage(d,r.statusText))}
-    if(isMistralDirect){const d=await readJsonResponse(r,'Mistral'),content=d.choices?.[0]?.message?.content,answer=String(Array.isArray(content)?content.map(x=>x.text||x.content||'').join(''):content||'').trim(),usage=mistralDirectUsage(d.usage,{model:model,generationId:d.id});return checkedReply(answer,usage,d.choices?.[0]?.finish_reason||d.choices?.[0]?.native_finish_reason,false)}
+    if(isMistralDirect){const d=await readJsonResponse(r,'Mistral'),content=d.choices?.[0]?.message?.content,answer=String(Array.isArray(content)?content.map(x=>x.text||x.content||'').join(''):content||'').trim(),usage=mistralDirectUsage(d.usage,{model:model,generationId:d.id});usage.limit=body.max_tokens;return checkedReply(answer,usage,d.choices?.[0]?.finish_reason||d.choices?.[0]?.native_finish_reason,false)}
     let answer='',finishReason='',usage=openRouterUsage(null,{model:body.model}),generationId='',annotations=[],citations=[];
     const collect=d=>{
       if(d.error)throw Error(providerErrorMessage(d));
@@ -2541,9 +2627,15 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(r.headers.get('content-type')?.includes('application/json')){
       collect(await readJsonResponse(r,'OpenRouter'));
     }else{
-      await readSSE(r,collect);
+      try{await readSSE(r,collect)}
+      catch(e){if(!answer.trim()||e.name==='AbortError')throw e;finishReason='interrupted'}
+      if(!finishReason)finishReason='interrupted';
+      if(['interrupted','error'].includes(finishReason)){
+        if(!answer.trim())throw Error('Transmission interrompue avant réception du texte.');
+        usage.interrupted=true;
+      }
     }
-    return checkedReply(answer,usage,finishReason,citedResponse,annotations,citations,isPerplexity)
+    usage.limit=body.max_tokens??body.max_completion_tokens;return checkedReply(answer,usage,finishReason,citedResponse,annotations,citations,isPerplexity)
   }
   async function fetchOpenRouterPrices(){
     const response=await nativeFetch('https://openrouter.ai/api/v1/models?output_modalities=text',{headers:{Accept:'application/json'}});
@@ -2567,6 +2659,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     for(const model of data){
       if(typeof model?.id!=='string')continue;
       openRouterCapabilities.set(model.id,{
+        liveRates:[Number(model.pricing?.prompt)*1e6,Number(model.pricing?.completion)*1e6],
         supportedParameters:Array.isArray(model.supported_parameters)?model.supported_parameters:[],
         reasoning:model.reasoning||null,
         maxCompletionTokens:Number(model.top_provider?.max_completion_tokens)||null
@@ -2592,11 +2685,11 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function mistralDirectPrice(id){id=String(id||'').toLowerCase();if(id.startsWith('mistral-large-4'))return [.68,2.09];if(id.startsWith('mistral-large-3'))return [.5,1.5];if(id.startsWith('mistral-medium-3'))return [1.5,7.5];if(id.startsWith('mistral-small-26'))return [.15,.6];if(id.startsWith('ministral-3-14b'))return [.2,.2];if(id.startsWith('ministral-3-8b'))return [.15,.15];if(id.startsWith('ministral-3-3b'))return [.1,.1];return null}
   async function fetchMistralModels(){const r=await proxyFetch('mistral-models',{}),d=await r.json();if(!r.ok)throw Error(providerErrorMessage(d,r.statusText));const catalogue=Array.isArray(d?.data)?d.data:Array.isArray(d)?d:[],seen=new Set();mistralDirectModels=catalogue.filter(model=>model&&model.archived!==true&&model.capabilities?.completion_chat===true&&typeof model.id==='string'&&model.id!==mistralApiModel(MISTRAL_DIRECT_MODEL)).sort((a,b)=>Number(b.created||0)-Number(a.created||0)||a.id.localeCompare(b.id)).filter(model=>!seen.has(model.id)&&seen.add(model.id)).map(model=>{const id=MISTRAL_DIRECT_PREFIX+model.id,price=mistralDirectPrice(model.id);if(price)PRICE[id]=price;return {id,label:mistralModelLabel(model.id),direct:true,maxContext:Number(model.max_context_length)||null,vision:model.capabilities?.vision===true}});return mistralDirectModels}
   function pricedUsageFor(model,u){if(u?.accountingVersion===1)return u;const input=Number(u?.input)||0,tier=modelEntryFor(LONG_CONTEXT_PRICE,model);return resolveUsageCost(u,ratesFor(model,input)||[0,0],Boolean(tier&&input>tier.above))}
-  function comparisonHistory(messages){const normalized=[];for(const m of messages.filter(x=>!x.failed&&!x.pending&&x.role!=='status'&&(x.role==='user'||x.role==='assistant'))){const label=m.comparisonGroup&&m.role==='assistant'?`[${m.modelLabel||m.model||'Modèle IA'}]\n`:'';const content=label+String(m.content||'');if(!content.trim())continue;const previous=normalized[normalized.length-1];if(previous&&previous.role===m.role)previous.content+='\n\n'+content;else normalized.push({role:m.role,content})}return normalized}
+  function comparisonHistory(messages){const normalized=[];for(const m of validExchanges(messages).filter(x=>!x.failed&&!x.pending&&x.role!=='status'&&(x.role==='user'||x.role==='assistant'))){const label=m.comparisonGroup&&m.role==='assistant'?`[${m.modelLabel||m.model||'Modèle IA'}]\n`:'';const content=label+String(m.content||'');if(!content.trim())continue;const previous=normalized[normalized.length-1];if(previous&&previous.role===m.role)previous.content+='\n\n'+content;else normalized.push({role:m.role,content})}return normalized}
 async function comparisonRequest(target,history,signal){const profile=teachingProfile(),isMistralDirect=isMistralDirectModel(target.model),isPerplexity=target.model.startsWith('perplexity/'),chatMessages=chatMessagesWithOptions(comparisonHistory(history),false,profile),last=[...chatMessages.keys()].reverse().find(index=>chatMessages[index].role==='user');if(!isMistralDirect&&!await ensureOpenRouterCapabilities(target.model))throw Error('Paramètres compatibles indisponibles pour '+target.label+'.');if(last>=0&&activeAttachments.length)chatMessages[last].content=[{type:'text',text:textMessageContent(chatMessages[last].content)},...activeAttachments.map(file=>isMistralDirect?{type:'image_url',image_url:file.data}:{type:'image_url',image_url:{url:file.data}})];const body={model:isMistralDirect?mistralApiModel(target.model):target.model,messages:chatMessages};applyChatParameters(body, target.model, isMistralDirect, chatTokenLimit(profile));if(cfg.deepResearch&&!isPerplexity&&!isMistralDirect)body.tools=[{type:'openrouter:web_search'}];signal?.throwIfAborted();const r=await proxyFetch(isMistralDirect?'mistral-chat':'openrouter-chat',body,signal),d=await r.json();if(!r.ok)throw Error(providerErrorMessage(d,r.statusText));const message=d.choices?.[0]?.message||{},raw=message.content,plain=String(Array.isArray(raw)?raw.map(item=>item.text||item.content||'').join(''):raw||'').trim();
     const usage=isMistralDirect?mistralDirectUsage(d.usage,{model:target.model,generationId:d.id}):openRouterUsage(d.usage,{model:body.model,generationId:d.id});
-    const result = checkedReply(plain,usage,d.choices?.[0]?.finish_reason||d.choices?.[0]?.native_finish_reason,Boolean(body.tools)||isPerplexity,message.annotations,d.citations||d.search_results,isPerplexity);
-    if (usage.truncated) usage.teaching = profile;
+    usage.limit=body.max_tokens??body.max_completion_tokens;const result = checkedReply(plain,usage,d.choices?.[0]?.finish_reason||d.choices?.[0]?.native_finish_reason,Boolean(body.tools)||isPerplexity,message.annotations,d.citations||d.search_results,isPerplexity);
+    usage.teaching={...profile,model:target.model};
     return result;
   }
 async function askComparison(models){const c=current(),text=$('input').value.trim();if(!text||!c)return;if(!activeUser){alert('Connectez-vous à votre compte Supabase pour utiliser le mode de comparaison multi-IA.');return}if(cfg.agentMode)c.agentId=BIOLOGY_AGENT_ID;const now=Date.now(),group=crypto.randomUUID();c.messages.push({id:crypto.randomUUID(),role:'user',content:text,timestamp:now});if(c.title==='Nouvelle conversation')c.title=fallbackTitle(text);$('input').value='';autoGrow();const history=c.messages.filter(m=>!m.pending),requests=models.map((target,index)=>{const id=crypto.randomUUID();c.messages.push({id,role:'assistant',content:'',pending:true,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp:now+index+1});return {target,id}});c.updated=now;requestController=new AbortController();$('send').disabled=true;$('drawImage').disabled=true;$('stop').classList.add('active');render();save();await Promise.all(requests.map(async({target,id})=>{let message;try{const result=await comparisonRequest(target,history,requestController.signal),timestamp=Date.now(),usage=pricedUsageFor(target.model,result.usage);message={id,role:'assistant',failed:Boolean(result.empty),content:result.answer,usage,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp};recordDailyCost(c.id,timestamp,usage.cost)}catch(e){message={id,role:'assistant',failed:true,content:e.name==='AbortError'?'Réponse interrompue.':'Erreur : '+e.message,provider:target.provider,model:target.model,modelLabel:target.label,comparisonGroup:group,timestamp:Date.now()}}const index=c.messages.findIndex(m=>m.id===id);if(index>=0)c.messages[index]=message;c.updated=Date.now();save();render()}));requestController=null;$('stop').classList.remove('active');$('send').disabled=false;$('drawImage').disabled=false;save();render()}
@@ -2684,7 +2777,7 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
   const toggleComparisonOption=key=>{const enable=!Boolean(cfg[key]);cfg.comparisonMode=false;cfg.slmComparisonMode=false;cfg[key]=enable;saveConfig();updateQuickToggles();updateReasoningControl();updateParameterSupport()};
   $('newChat').onclick=newChat;$('topNewChat').onclick=newChat;$('attachBtn').onclick=()=>$('fileInput').click();$('drawImage').onclick=()=>openDrawingDialog();$('drawGemini').onclick=()=>openDrawingDialog('gemini');
   $('fileInput').onchange=async e=>{await addFiles([...e.target.files]);e.target.value=''};
-  $('settingsBtn').onclick=()=>{$('settings').classList.toggle('open');setFields()};$('closeSettings').onclick=()=>{$('settings').classList.remove('open')};
+  $('settingsBtn').onclick=()=>{$('settings').classList.toggle('open');setFields();if($('settings').classList.contains('open'))void budgetStatus()};$('closeSettings').onclick=()=>{$('settings').classList.remove('open')};
   function setHistorySearchOpen(open){const wrap=$('historySearchWrap'),button=$('historySearchBtn'),input=$('historySearch');wrap.classList.toggle('open',open);button.classList.toggle('active',open);button.setAttribute('aria-expanded',String(open));input.disabled=!open;if(open){input.value='';historyQuery='';renderHistory();requestAnimationFrame(()=>input.focus())}else{input.value='';historyQuery='';renderHistory()}}
   $('historySearchBtn').onclick=()=>setHistorySearchOpen(!$('historySearchWrap').classList.contains('open'));
   function applyHistorySearch() {
@@ -2760,7 +2853,7 @@ Produis directement le contenu complet et structuré du document.`;
   async function compileGlobalDocument(){
     if(requestController)return;
     const c=current();if(!c)return;
-    const source=(c.messages||[]).filter(message=>!message.pending&&!message.globalDocument&&!message.image&&(message.role==='user'||message.role==='assistant')&&!/^Erreur\s*:|^Réponse interrompue\.?$/i.test(String(message.content||'')));
+    const source=validExchanges(c.messages||[]).filter(message=>!message.pending&&!message.globalDocument&&!message.image&&(message.role==='user'||message.role==='assistant')&&!/^Erreur\s*:|^Réponse interrompue\.?$/i.test(String(message.content||'')));
     if(!source.some(message=>message.role==='user')||!source.some(message=>message.role==='assistant')){alert('Cette conversation ne contient pas encore assez d’échanges pour créer un document global.');return}
     const requestMessages=source.map(message=>({role:message.role,content:String(message.content||'')}));requestMessages.push({role:'user',content:GLOBAL_DOCUMENT_PROMPT});
     const before=new Set((c.messages||[]).map(message=>message.id)),button=$('globalDocumentBtn'),previous={deepResearch:cfg.deepResearch};button.disabled=true;cfg.deepResearch=false;startFaviconSpin();

@@ -83,6 +83,36 @@ if(typeof $('solBtn').onclick==='function'&&sHasSol){
 }
 check(resolveUsageCost({routerCost:.002,isByok:true,providerCost:.004}).cost===.006,'clé personnelle');
 check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
+{
+ const sample=Array.from({length:6},(_,i)=>(i+1)+'. **Étape** '+(i+1)).join('\n\n');
+ const h=markdown(scientificText(sample));
+ check((h.match(/<ol>/g)||[]).length===1&&(h.match(/<li>/g)||[]).length===6,'six étapes espacées');
+ check(markdown(prepareWordContent(sample))===h,'aperçu Word');
+ const txt=clipboardText({role:'assistant',content:sample});
+ check(txt===sample&&markdown(txt)===h,'copie simple et enrichie');
+ for(const sep of ['\n','\n\n']){
+   check(markdown('1. A'+sep+'1. B')==='<ol><li>A</li><li>B</li></ol>','marqueurs répétés');
+ }
+ check(markdown('4) A\n5) B')==='<ol start="4"><li>A</li><li>B</li></ol>','départ et parenthèses');
+ check(markdown('1. A\n3. B').includes('<li value="3">B'),'saut explicite');
+ check(markdown('1. A\n   suite\n2. B').includes('A<br>suite</li><li>B'),'suite');
+ check(markdown('1. A\n   - B\n2. C').includes('<ul><li>B</li></ul></li><li>C'),'liste mixte');
+ check(markdown('1. A\n   1. a\n   2. b\n2. B').includes('<ol><li>a</li><li>b</li></ol></li><li>B'),'sous-liste');
+ check(markdown('1. A\n\n## Titre\n\n1. B').includes('</ol><h2>Titre</h2><ol>'),'reprise');
+ for(const fence of ['~~~','\x60\x60\x60']){
+  check(markdown('1. A\n\n'+fence+'\n1. B\n1. C\n'+fence).includes('<code>1. B\n1. C</code>'),'bloc de code');
+ }
+ const oldCreate=document.createElement;
+ const item=(value=null)=>({tagName:'LI',childNodes:[{nodeType:3,textContent:'A'}],hasAttribute:()=>value!==null,getAttribute:()=>value});
+ const ol=(start,children)=>({tagName:'OL',getAttribute:()=>start,children});
+ try{
+   document.createElement=()=>({children:[ol(null,[item(),item()]),ol('4',[item(),item('7')])]});
+   const doc=buildWordDocument('1. A');
+   check(doc.numbering.length===3&&doc.numbering.every((n,i)=>n.includes('w:startOverride w:val="'+[1,4,7][i]+'"')),'départs Word');
+   check([...doc.document.matchAll(/w:numId w:val="(\d+)"/g)].map(m=>m[1]).join()==='2,2,3,4','listes indépendantes Word');
+ }finally{document.createElement=oldCreate}
+}
+
 `;
 s=s.split('const launchNewConversation=')[0]+tests
 vm.runInNewContext(init+'; (async function bootSimpleBrain(){'+s+'})()',ctx)

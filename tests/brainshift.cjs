@@ -9,10 +9,10 @@ ctx.window=ctx
 let passed=0
 ctx.check=(condition,name)=>{if(!condition)throw Error(name);passed++}
 const tests=String.raw`newChat();
-for (const m of MODELS.openrouter) openRouterCapabilities.set(m.id,{supportedParameters:['max_tokens','temperature','tools'],liveRates:[2,10]});
+for (const m of MODELS.openrouter) openRouterCapabilities.set(m.id,{supportedParameters:['max_tokens','temperature','tools','reasoning'],reasoning:{supported_efforts:['minimal','low','high']},liveRates:[2,10]});
 const send=async(question='PTEN')=>{$('input').value=question;await ask();return current().messages.at(-1)};
 const last=()=>calls.at(-1);
-for(const [button,model,limit,goal] of [[null,DEFAULT_CHAT_MODEL,2048,'300 mots'],['expandAnswerBtn',STUDY_MODEL,3584,'1 200 mots'],['agentBtn',STUDY_MODEL,6144,'2 500 mots']]){
+for(const [button,model,limit,goal] of [[null,DEFAULT_CHAT_MODEL,2048,'300 mots'],['expandAnswerBtn',typeof EXPANDED_MODEL==='undefined'?STUDY_MODEL:EXPANDED_MODEL,3584,'1 200 mots'],['agentBtn',STUDY_MODEL,6144,'2 500 mots']]){
   newChat();if(button)$(button).onclick();await send();
   check(last().model===model&&last().max_tokens===limit,'mode '+limit);
   check(last().messages[0].content.includes(goal)&&last().messages[0].content.includes('Unicode'),'consignes '+limit);
@@ -55,6 +55,21 @@ activeUser={id:'mock'};cfg.slmComparisonMode=true;await send();
 check(calls.length===count+3&&calls.slice(count).every(b=>b.max_tokens===2048),'comparaison partiellement bloquée');
 cfg.slmComparisonMode=false;cfg.comparisonMode=true;await send();
 check(calls.length===count+6,'comparaison de trois modèles');
+if(typeof EXPANDED_MODEL!=='undefined'){
+ check(calls.slice(-3).map(b=>b.model).join(',')==='openai/gpt-6.1-terra,meta/muse-spark-1.3,meta/muse-ember-1.1','comparaison scientifique');
+ check(calls.slice(-2).every(b=>b.reasoning.effort==='minimal'),'raisonnement des deux Muse');
+ cfg.haikuQuick=false;newChat();await send();
+ check(last().model==='meta/muse-ember-1.1'&&last().reasoning.effort==='minimal','Ember adaptatif');
+ await studyAction('expanded');check(last().model==='meta/muse-spark-1.3'&&last().reasoning.effort==='minimal'&&last().max_tokens===3584,'approfondir la réponse');
+ await studyAction('verify');check(last().model==='openai/gpt-6.2-sol'&&last().max_tokens===2048&&!last().tools&&last().messages.at(-1).content.includes('Vérifie'),'vérification Sol');
+ check(cfg.model===DEFAULT_CHAT_MODEL,'pas de bascule après vérification');
+ $('ecoProfessor').onclick();await send();
+ check(last().model===DEFAULT_CHAT_MODEL&&last().max_tokens===6144&&last().messages[0].content.includes('2 500 mots'),'professeur éco');
+ $('agentBtn').onclick();await send();check(last().model===STUDY_MODEL&&!last().reasoning,'retour Terra');
+ newChat();cfg.reasoningEffort='low';await send();check(last().reasoning.effort==='low','réglage manuel');
+ cfg.reasoningEffort='auto';$('expandAnswerBtn').onclick();reason='length';await send();$('agentBtn').onclick();reason='stop';await continueResponse(current().messages.length-1);
+ check(last().model===EXPANDED_MODEL&&last().reasoning.effort==='minimal','reprise Spark');
+}
 check(resolveUsageCost({routerCost:.002,isByok:true,providerCost:.004}).cost===.006,'clé personnelle');
 check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
 `;

@@ -175,6 +175,45 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
 }
 check(!ids.includes('mechBtn')&&!ids.includes('mechDialog')&&!sourceCode.includes('data-mechanism')&&typeof mechGenerate==='undefined','retrait de la fiole et des raccourcis');
 check(['drawImage','drawGemini','reactionBtn'].every(id=>ids.includes(id)),'conservation des trois autres outils de dessin');
+{
+ const initial={rpc:sb.rpc,requestDrawingJson,user:activeUser,confirm:window.confirm};
+ const sent=[],subject='Montre-moi le surenroulement de l’ADN',dataUrl='data:image/jpeg;base64,AAAA';
+ let capped=false,accept=false,fail='',ok=false;
+ try{
+   activeUser={id:'mock'};
+   window.confirm=()=>accept;
+   sb.rpc=async()=>({data:{active:capped}});
+   requestDrawingJson=async(action,body,signal)=>{
+     sent.push({action,body,signal});
+     if(fail==='stop')$('dsStop').onclick();
+     if(fail===action)throw Error('Échec simulé');
+     if(action.startsWith('openai-image'))return {data:[{b64_json:action==='openai-image'?'AAAA':'BBBB'}],usage:{input_tokens:100,output_tokens:1449}};
+     const review=body.model.endsWith('astra');
+     if(review&&fail==='review')throw Error('Relecture indisponible');
+     return {usage:{cost:0.01,is_byok:false},choices:[{finish_reason:'stop',message:{content:review?JSON.stringify({ok,issues:ok?[]:['Extrémité libre'],correction:ok?'':'Fermer la boucle'}):'Illustrer les trois états.'}}]};
+   };
+   $('input').value=subject;$('dsBtn').onclick();
+   check($('dsPrompt').value===subject&&!sent.length,'saisie du chat sans envoi');
+   await $('dsGo').onclick();check(!sent.length,'refus sans frais');
+   accept=true;capped=true;await dsRun(false);check(!sent.length&&$('dsStatus').textContent.includes('plafond'),'plafond avant Sol');
+   capped=false;await Promise.all([dsRun(false),dsRun(false)]);
+   check(sent.length===3&&sent.every(e=>e.signal instanceof AbortController||e.signal?.aborted===false),'trois appels sans doublon');
+   check(sent[0].body.model==='openai/gpt-6.2-sol'&&sent[0].body.messages[1].content===subject,'Sol sur le sujet seul');
+   check(sent[1].action==='openai-image'&&sent[1].body.model===dsModel&&sent[1].body.prompt.includes('trois états')&&sent[1].body.size==='1536x1024','Sunburst reçoit le brief');
+   check(sent[2].body.model==='openai/gpt-6.3-astra'&&sent[2].body.messages[1].content[1].image_url.url===dataUrl,'Astra examine la véritable image');
+   check($('dsSave').href===dataUrl&&$('dsNotes').value==='Fermer la boucle'&&$('dsReview').textContent.includes('Extrémité'),'avis et export');
+   check($('dsStatus').textContent.includes('0.06397'),'estimation cumulée '+$('dsStatus').textContent);
+   accept=false;await $('dsFix').onclick();check(sent.length===3,'correction sur confirmation');
+   accept=true;ok=true;await $('dsFix').onclick();
+   check(sent.length===5&&sent[3].action==='openai-image-edit'&&sent[3].body.images[0].image_url===dataUrl&&sent[3].body.prompt.includes('Fermer la boucle'),'retouche réelle');
+   check(sent[4].body.messages[1].content[1].image_url.url.endsWith('BBBB')&&!$('dsNotes').value,'seconde relecture');
+   $('dsBack').onclick();check($('dsSave').href===dataUrl&&sent.length===5,'retour sans frais');
+   fail='openai-image-edit';await dsRun(true);check(sent.length===6&&dsCurrent.url===dataUrl,'échec de correction');
+   dsOpen('Nucléosome');fail='review';await dsRun(false);
+   check(dsCurrent.url===dataUrl&&$('dsReview').textContent.includes('non vérifiée'),'image disponible sans relecture');
+   dsOpen('Sillons');fail='stop';await dsRun(false);check(sent.length===10&&!dsJob&&!dsCurrent,'arrêt avant dessin');
+ }finally{sb.rpc=initial.rpc;requestDrawingJson=initial.requestDrawingJson;activeUser=initial.user;window.confirm=initial.confirm}
+}
 
 `;
 s=s.split('const launchNewConversation=')[0]+tests

@@ -112,6 +112,36 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
    check([...doc.document.matchAll(/w:numId w:val="(\d+)"/g)].map(m=>m[1]).join()==='2,2,3,4','listes indépendantes Word');
  }finally{document.createElement=oldCreate}
 }
+{
+ const previous=calls.length;
+ const prompt='Pourquoi à ph alcaliln l’ARN est hydrolisé ?';
+ check(matchesRnaMechanism(prompt),'question ARN avec faute');
+ check(matchesRnaMechanism('RNA alkaline hydrolysis'),'anglais');
+ check(!matchesRnaMechanism('hydrolyse de l’ATP')&&!matchesRnaMechanism('Transcription de l’ARN'),'autres sujets');
+ $('rxArt').firstElementChild={setAttribute(){},viewBox:{baseVal:{width:1060,height:584}}};
+ $('input').value=prompt;
+ $('reactionBtn').onclick();
+ check(!$('rnaSteps').hidden&&$('rxLocal').hidden===false,'accès depuis la saisie');
+ for(let i=0;i<4;i++){
+   $('rnaSteps').onclick({target:{closest:()=>({dataset:{rnaStep:String(i)}})}});
+   const svg=$('rxArt').innerHTML;
+   check(svg.startsWith('<svg')&&svg.includes(rnaSteps[i][1])&&svg.includes(rnaSteps[i][9]),'planche '+i);
+   check(decodeURIComponent($('rxSave').href.split(',')[1])===svg&&$('rxSave').download==='arn-alcalin-'+(i+1)+'.svg','export '+i);
+ }
+ check(rnaPlate(1).includes('P–O5′')&&rnaPlate(1).includes('⁻O–CH₂–R₂')&&rnaPlate(1).includes('5′-OH'),'groupe partant');
+ check(rnaPlate(2).includes('phosphate en 2′')&&rnaPlate(2).includes('phosphate en 3′'),'produits');
+ check(rnaPlate(3).includes('>H</text>')&&rnaPlate(3).includes('Pas de 2′-OH'),'ADN');
+ $('rxFree').onclick();
+ check($('rnaSteps').hidden&&$('rnaReference').hidden&&!$('rxForm').hidden,'retour au formulaire');
+ $('rxEngine').value='local';$('rxSubject').value=prompt+' '.repeat(2600)+'<script>';
+ $('rxForm').onsubmit({preventDefault(){}});
+ check(!$('rnaSteps').hidden&&!$('rxArt').innerHTML.includes('<script>'),'passage long sans injection');
+ $('rxT').onclick();
+ check($('rnaSteps').hidden&&$('rxSave').download==='dimere-thymines.svg','retour aux schémas classiques');
+ $('rxRna').onclick();
+ check(!$('rnaSteps').hidden,'raccourci manuel');
+ check(calls.length===previous,'aucun appel IA');
+}
 
 `;
 s=s.split('const launchNewConversation=')[0]+tests

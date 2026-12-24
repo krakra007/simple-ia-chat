@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v264 — Numérotation des listes -->
+<!-- SimpleBrain v265 — Visualisation de la coupure alcaline de l’ARN -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -291,6 +291,12 @@
   .study-tools button:disabled {opacity:.55;cursor:default}
   #reactionBtn {color:#81dfcf;display:inline-grid;place-items:center;padding:0}
   #reactionDialog {box-sizing:border-box;width:min(820px,96vw);max-height:90dvh;overflow:auto;background:#202427;color:#f5f7f8;border:1px solid #495459;border-radius:18px;padding:clamp(12px,3vw,24px);margin:auto;box-shadow:0 12px 50px #0006}
+  #reactionDialog #rxRna,.copy-msg[data-rna]{color:#87e6d4;border:1px solid #477c76;padding:7px 11px;border-radius:10px}
+  #reactionDialog #rxRna[aria-pressed=true]{color:#122e28;background:#92e6d4}
+  #rnaSteps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  #rnaSteps button{flex:1 1 auto}
+  #reactionDialog #rnaReference{display:inline-block;margin-bottom:12px;font-size:13px}
+  @media(max-width:600px){#rnaSteps button{flex:1 1 43%}#rnaSteps:not([hidden]) ~ #rxArt svg{min-width:655px}}
   #reactionDialog::backdrop {background:#080b0ec4}
   #reactionDialog [hidden]{display:none!important}
   #reactionDialog h2 {font:600 19px system-ui;margin:0}
@@ -403,7 +409,7 @@
     </section>
     <div class="chat-workspace" id="chatWorkspace"><div class="conversation-surface">
     <section class="messages" id="messages"></section>
-    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button type="button" class="draw-image" id="reactionBtn" title="Dessiner des molécules et des réactions" aria-label="Dessiner des molécules et des réactions"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6-3.5L15 8v7l-6 3.5L3 15zM6 9.5V14m9-6 4-2.5M15 15l4 2.5"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/></svg></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div id="comparisonLineup" aria-live="polite" hidden></div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
+    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button type="button" class="draw-image" id="reactionBtn" title="Molécules et réactions · Mécanisme ARN / ADN" aria-label="Molécules et réactions · Mécanisme ARN / ADN"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6-3.5L15 8v7l-6 3.5L3 15zM6 9.5V14m9-6 4-2.5M15 15l4 2.5"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/></svg></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div id="comparisonLineup" aria-live="polite" hidden></div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
       <span id="studyMode"></span>
       <button type="button" id="ecoProfessor" aria-pressed="false" title="Cours de 1 500 à 2 500 mots avec Muse Ember 1.1">Professeur éco</button>
       <button type="button" id="verifyLast" hidden title="Relire la dernière réponse scientifique avec GPT-6.2 Sol · un appel payant">Vérifier avec Sol</button>
@@ -412,7 +418,7 @@
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Muse Spark 1.3 en un appel">Approfondir</button>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v264</small></section>
+    </div><small class="brainshift-version">Brainshift v265</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -431,6 +437,7 @@
   <div class="rx-head"><h2 id="reactionTitle">Molécules et réactions</h2><button id="rxClose" type="button" aria-label="Fermer">×</button></div>
   <div class="rx-options">
     <button type="button" id="rxFree">Créer une planche</button>
+    <button type="button" id="rxRna">ARN / ADN · 4 étapes gratuites</button>
     <button type="button" id="rxBrowse">Bibliothèque · 100 fiches gratuites</button>
     <button type="button" id="rxC">Cytosine → Uracile · Gratuit</button>
     <button type="button" id="rxT">Dimère de thymines · Gratuit</button>
@@ -444,8 +451,10 @@
     <div id="rxViewport"><h3 id="rxTitleLocal"></h3>
       <div id="rxScale"><button id="rxMinus" aria-label="Réduire le schéma">−</button><button id="rxFit" title="Ajuster à la largeur">100 %</button><button id="rxPlus" aria-label="Agrandir le schéma">+</button></div>
     </div>
+    <div id="rnaSteps" role="group" aria-label="Étapes du mécanisme" hidden></div>
     <div id="rxArt" tabindex="0" aria-label="Schéma de la réaction"></div>
-    <p id="rxKey"></p><p id="rxLegend"></p>
+    <p id="rxKey" aria-live="polite"></p><p id="rxLegend"></p>
+    <a hidden id="rnaReference" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5905247/" target="_blank" rel="noopener noreferrer">Source scientifique · Phosphodiester models for cleavage of nucleic acids, schéma 3 ↗</a>
     <div class="rx-actions"><button type="button" id="rxNameToggle" hidden>Masquer les noms</button><span id="rxPrice">Schéma intégré · Gratuit</span><a id="rxSave">Télécharger le SVG</a><button type="button" id="rxZoom">Agrandir</button></div>
     <div id="rxNav" hidden><button type="button" id="rxReturn">Bibliothèque</button><button type="button" id="rxPrev">← Précédent</button><button type="button" id="rxNext">Suivant →</button></div>
   </section>
@@ -457,6 +466,7 @@
     <select id="rxExample" aria-label="Insérer un exemple">
       <option value="">Insérer un exemple…</option>
       <optgroup label="Disponibles gratuitement">
+      <option>Hydrolyse alcaline de l’ARN et comparaison avec l’ADN</option>
       <option>Formation d’une liaison peptidique entre deux acides aminés</option>
       <option>Formation d’une liaison peptidique entre glycine et alanine pour former la glycylalanine, bilan simplifié</option>
       <option>Formation d’un pont disulfure entre deux résidus de cystéine</option>
@@ -1178,7 +1188,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function scheduleDailyCostReset(){clearTimeout(dailyCostResetTimer);const now=new Date(),nextMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);dailyCostResetTimer=setTimeout(()=>{updateDailyCost();scheduleDailyCostReset()},Math.max(1000,nextMidnight.getTime()-Date.now()+1000))}
   function refreshDailyCostClock(){updateDailyCost();scheduleDailyCostReset()}
   async function copyRich(i,button){const m=current().messages[i],formatted=clipboardText(m),html='<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.5;color:#111">'+markdown(formatted)+'</div>';try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([formatted],{type:'text/plain'})})])}else await navigator.clipboard.writeText(formatted);button.textContent='✓';setTimeout(()=>button.textContent='📄',1000)}catch{button.textContent='!';setTimeout(()=>button.textContent='📄',1000)}}
-  function renderMessages(){updateStudyTools();const box=$('messages'),c=current();updateDailyCost();if(!c||!c.messages.length){box.innerHTML='<div class="empty welcome"><div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 14v36"/><path d="M31 16c-8-7-20-2-20 10 0 2 .5 4 1.6 5.8-4 7 1.5 15 9.2 14.1 3.7 6.6 12.2 5.6 14.1 0"/><path d="M33 16c8-7 20-2 20 10 0 2-.5 4-1.6 5.8 4 7-1.5 15-9.2 14.1-3.7 6.6-12.2 5.6-14.1 0"/><path d="M16 26c5-2 8 1 9 5M15 37c5-2 9 1 10 5M48 26c-5-2-8 1-9 5M49 37c-5-2-9 1-10 5"/></svg></div><h1>SImpleBr<span class="accent">AI</span>n</h1></div>';return}const resumed=new Set(c.messages.map(m=>m.usage?.continuedFrom).filter(Boolean));box.innerHTML=c.messages.map((m,i)=>{if(m.pending){const partial=m.content||'';return `<div class="row assistant" data-message-index="${i}"><div><div class="thinking"><span class="thinking-brain" aria-hidden="true">🧠</span><span>${partial?'Réponse en cours…':'Réflexion en cours…'}</span></div>${partial?`<div class="bubble">${markdown(scientificText(partial))}</div>`:''}</div></div>`}const copy=`<button class="copy-msg" data-copy="${i}" title="Copier le texte">⧉</button>`,rich=`<button class="copy-msg" data-rich="${i}" title="Copier avec mise en forme pour Word">📄</button>`,redo=i===c.messages.length-1?`<button class="copy-msg" data-redo="${i}" title="Refaire cette réponse">↻</button>`:'',model=m.role==='assistant'?`<div class="model-tag">${esc(m.model||'Modèle IA')}</div>`:'',body=`${model}<div class="bubble">${m.role==='assistant'?markdown(scientificText(m.content)):esc(displayUserMessage(m.content))}</div>${m.usage?`<div class="usage">${esc(usageText(m.usage))} · ${String(m.content||'').trim().split(/\s+/).filter(Boolean).length} mots</div>`:''}`,actions=m.role==='assistant'?`<div class="message-actions">${copy}${rich}${redo}</div>`:`<div class="message-actions">${copy}</div>`;return `<div class="row ${m.role}" data-message-index="${i}"><div>${body}${continuationControl(m,i,resumed)}${actions}</div></div>`}).join('');box.querySelectorAll('[data-continue]').forEach(button => {
+  function renderMessages(){updateStudyTools();const box=$('messages'),c=current();updateDailyCost();if(!c||!c.messages.length){box.innerHTML='<div class="empty welcome"><div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 14v36"/><path d="M31 16c-8-7-20-2-20 10 0 2 .5 4 1.6 5.8-4 7 1.5 15 9.2 14.1 3.7 6.6 12.2 5.6 14.1 0"/><path d="M33 16c8-7 20-2 20 10 0 2-.5 4-1.6 5.8 4 7-1.5 15-9.2 14.1-3.7 6.6-12.2 5.6-14.1 0"/><path d="M16 26c5-2 8 1 9 5M15 37c5-2 9 1 10 5M48 26c-5-2-8 1-9 5M49 37c-5-2-9 1-10 5"/></svg></div><h1>SImpleBr<span class="accent">AI</span>n</h1></div>';return}const resumed=new Set(c.messages.map(m=>m.usage?.continuedFrom).filter(Boolean));box.innerHTML=c.messages.map((m,i)=>{if(m.pending){const partial=m.content||'';return `<div class="row assistant" data-message-index="${i}"><div><div class="thinking"><span class="thinking-brain" aria-hidden="true">🧠</span><span>${partial?'Réponse en cours…':'Réflexion en cours…'}</span></div>${partial?`<div class="bubble">${markdown(scientificText(partial))}</div>`:''}</div></div>`}const copy=`<button class="copy-msg" data-copy="${i}" title="Copier le texte">⧉</button>`,rich=`<button class="copy-msg" data-rich="${i}" title="Copier avec mise en forme pour Word">📄</button>`,redo=i===c.messages.length-1?`<button class="copy-msg" data-redo="${i}" title="Refaire cette réponse">↻</button>`:'',model=m.role==='assistant'?`<div class="model-tag">${esc(m.model||'Modèle IA')}</div>`:'',body=`${model}<div class="bubble">${m.role==='assistant'?markdown(scientificText(m.content)):esc(displayUserMessage(m.content))}</div>${m.usage?`<div class="usage">${esc(usageText(m.usage))} · ${String(m.content||'').trim().split(/\s+/).filter(Boolean).length} mots</div>`:''}`,actions=m.role==='assistant'?`<div class="message-actions">${copy}${rich}${redo}${matchesRnaMechanism(m.content)?'<button type="button" class="copy-msg" data-rna>Voir le mécanisme ARN / ADN</button>':''}</div>`:`<div class="message-actions">${copy}</div>`;return `<div class="row ${m.role}" data-message-index="${i}"><div>${body}${continuationControl(m,i,resumed)}${actions}</div></div>`}).join('');box.querySelectorAll('[data-rna]').forEach(btn=>btn.onclick=()=>showRna());box.querySelectorAll('[data-continue]').forEach(button => {
       button.onclick = () => continueResponse(Number(button.dataset.continue),button.hasAttribute('data-current'));
     });
     box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(clipboardText(c.messages[Number(b.dataset.copy)]));b.textContent='✓';setTimeout(()=>b.textContent='⧉',1000)});box.querySelectorAll('[data-rich]').forEach(b=>b.onclick=()=>copyRich(Number(b.dataset.rich),b));if(!c.messages.some(m=>m.pending)&&window.MathJax?.typesetPromise){MathJax.typesetClear?.([box]);MathJax.typesetPromise([box]).catch(()=>{})}box.scrollTop=box.scrollHeight}
@@ -1570,7 +1580,89 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       before:{xy:[[0,1],[1,1],[1,0],[1,2],[2,1],[2,0],[3,1],[4,1],[6,1],[7,1],[7,2],[8,1],[8,0],[8,2],[9,1],[9,0],[10,1],[11,1]],bonds:[...fixed,[4,6,1],[8,9,1]]},
       after:{xy:[[0,1],[1,1],[1,0],[1,2],[2,1],[2,0],[10,1],[11,1],[9,1],[3,1],[3,2],[4,1],[4,0],[4,2],[5,1],[5,0],[6,1],[7,1]],bonds:[...fixed,[4,9,1],[8,6,1]]}};
   }
+  // Fixed, local mechanism plates. Never render user or model text as SVG.
+  function matchesRnaMechanism(value){
+    const q=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    return /\b(?:arn|rna)\b/.test(q)&&(/alcal|alkali|ph\s*(?:basique|eleve)|naoh|soude/.test(q)||/phosphate cyclique|cyclic phosphate/.test(q)&&/hydroly|cliv|coupure|cleavage/.test(q));
+  }
+  const rnaSteps=[
+    ['Activation','Activation du 2′-OH par OH⁻','arn','actif','ARN · phosphodiester intact','Ribose activé','⇌','OH⁻','H₂O','OH⁻ capte le proton du 2′-OH. Une fraction des riboses porte alors un 2′-O⁻ capable d’attaquer le phosphore voisin. Le squelette reste intact.'],
+    ['Coupure','Le 2′-O⁻ attaque le phosphore','attaque','cycle','Attaque intramoléculaire','Phosphate cyclique 2′,3′','→','Transfert','interne','Le 2′-O⁻ forme une liaison avec P. La liaison P–O5′ du nucléotide suivant se rompt. O3′ reste lié au phosphore. Le groupe 5′-O⁻ libéré se protone dans l’eau et donne une extrémité 5′-OH. Le passage par une géométrie pentacoordonnée est condensé ici.'],
+    ['Ouverture','Ouverture du cycle par OH⁻','p2','p3','Produit A · phosphate en 2′','Produit B · phosphate en 3′','ou','Deux','issues','OH⁻ attaque le phosphate cyclique de l’étape 2. La rupture de P–O3′ laisse le phosphate en 2′. La rupture de P–O2′ le laisse en 3′. Les deux produits sont des possibilités pour une même extrémité, sans proportion imposée.'],
+    ['ARN / ADN','Pourquoi l’ADN résiste mieux','arn','adn','ARN · ribose','ADN · 2′-désoxyribose','≠','Position','2′','Dans l’ADN, un H remplace le 2′-OH. La coupure intramoléculaire représentée ici est impossible. L’ADN peut toutefois se dénaturer en milieu alcalin, sans rupture équivalente du squelette.']
+  ];
+  function rnaPlate(index){
+    const [,title,left,right,a,b,symbol,above,below,description]=rnaSteps[index];
+    const ink='#15324a',teal='#007c70',orange='#b94721',purple='#6842ab',muted='#49637a';
+    const t=(x,y,label,size=20,color=ink,weight=600,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'" font-weight="'+weight+'">'+label+'</text>';
+    const path=(d,c=ink,w=3,attrs='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linecap="round" stroke-linejoin="round" '+attrs+'/>';
+    const halo=(x,y,c,r=25)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" fill-opacity=".10"/>';
+    const arrow=(d,c,id)=>path(d,c,3,'marker-end="url(#rna-'+id+')"');
+    const marker=(id,c)=>'<marker id="rna-'+id+'" markerWidth="12" markerHeight="12" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path fill="'+c+'" d="M0 0L8 4L0 8Z"/></marker>';
+    function molecule(kind,label,x){
+      const dna=kind==='adn',attack=kind==='attaque',active=attack||kind==='actif',cyclic=kind==='cycle',p2=kind==='p2',p3=kind==='p3';
+      const target=p2?302:188;
+      let g='<g transform="translate('+x+' 78)"><rect width="454" height="434" rx="18" fill="#f3f7fa"/>'+t(227,35,label,21);
+      // Haworth-style local connectivity, distal residues abbreviated.
+      g+=path('M145 145 L230 111 M260 111 L345 145 L302 205 L188 205 L145 145')+
+        path('M188 205 H302',ink,6)+t(245,117,'O',25)+path('M145 145 V101 M345 145 V101')+
+        t(145,91,'CH₂',22)+path('M115 83 H80')+t(57,91,'R₁',22)+t(345,91,'Base',21)+
+        t(180,88,'5′',15,muted,500,'start')+t(122,153,'4′',16,muted)+t(368,153,'1′',16,muted)+
+        t(164,211,'3′',17,muted)+t(326,211,'2′',17,teal);
+      g+=path('M188 205 V240')+path('M302 205 V240',dna?muted:teal);
+      if(!p2&&!p3&&!cyclic)g+=halo(302,256,dna?orange:teal);
+      g+=t(188,264,p2?'OH':'O',24)+t(302,264,dna?'H':active?'O⁻':cyclic||p2?'O':'OH',24,dna?orange:teal);
+      if(cyclic){
+        g+=path('M188 272 L233 307')+path('M302 272 L257 307',teal,5)+t(245,326,'P',26,purple)+
+          path('M232 330 L196 365 M238 336 L202 371 M257 333 L293 369')+t(187,392,'O',23)+t(306,392,'O⁻',23);
+        g+=t(227,422,'+  ⁻O–CH₂–R₂   (avant protonation)',17,orange);
+      }else{
+        g+=path('M'+target+' 272 V295',p2?teal:ink)+t(target,322,'P',25,purple)+
+          path('M'+(target-4)+' 332 v36 M'+(target+4)+' 332 v36')+t(target,393,'O',23);
+        if(p2||p3){
+          g+=path('M'+(target-16)+' 313 h-55 M'+(target+16)+' 313 h55')+t(target-92,322,'⁻O',23)+t(target+92,322,'O⁻',23);
+        }else{
+          g+=path('M204 323 L250 346')+t(270,363,'O⁻',22)+path('M106 313 H171',attack?orange:ink,attack?5:3)+
+            t(91,321,'O',24,attack?orange:ink)+t(65,305,'5′',16,orange)+path('M91 331 V351 M91 382 V396')+t(91,374,'CH₂',21)+t(91,420,'R₂',21);
+          if(attack){
+            g+=arrow('M299 277 Q289 313 207 311',teal,'in')+arrow('M139 307 Q121 275 96 296',orange,'out');
+            g+=t(353,307,'Attaque',16,teal)+t(129,268,'Départ',15,orange);
+          }
+          if(dna)g+=t(333,317,'Pas de 2′-OH',17,orange);
+        }
+      }
+      return g+'</g>';
+    }
+    const note=['Équilibre acido-basique','Vert · liaison formée     Orange · liaison rompue','Après hydrolyse du phosphate cyclique 2′,3′','Même liaison phosphodiester, sucres différents'][index];
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="584" viewBox="0 0 1060 584" role="img" font-family="DejaVu Sans, Arial, sans-serif"><title>'+title+'</title><desc>'+description+'</desc><defs>'+marker('in',teal)+marker('out',orange)+'</defs><rect width="1060" height="584" fill="white"/>'+
+      t(22,29,'BRAINSHIFT    /    ARN EN MILIEU ALCALIN     •     0'+(index+1)+'   /   04',14,teal,700,'start')+
+      t(22,61,title,26,ink,700,'start')+molecule(left,a,16)+molecule(right,b,590)+
+      t(530,270,above,17,muted)+t(530,316,symbol,36,purple)+t(530,351,below,17,muted)+
+      t(530,540,note,18,ink)+t(530,568,'R₁ · chaîne côté 5′     /     R₂ · reste du brin côté 3′     /     Schéma de connectivité simplifié',16,muted,500)+'</svg>';
+  }
+  function resetRnaView(){
+    $('rnaSteps').hidden=true;$('rnaReference').hidden=true;
+    $('rxRna').setAttribute('aria-pressed','false');
+  }
+  function showRna(index=0){
+    if(rxJob||!rnaSteps[index])return;
+    if(!rx.open)rx.showModal();
+    const step=rnaSteps[index];
+    rxPresent(rnaPlate(index),'arn-alcalin-'+(index+1),step[9],'Planche locale · Gratuit');
+    for(const id of ['rxC','rxT','rxRna'])$(id).setAttribute('aria-pressed',String(id==='rxRna'));
+    $('rnaSteps').hidden=false;$('rnaReference').hidden=false;
+    $('rnaSteps').querySelectorAll('button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
+    $('rxTitleLocal').textContent='ARN en milieu alcalin · '+(index+1)+' / 4';
+    $('rxLegend').textContent='R₁ et R₂ abrègent le reste du brin. Les transferts de protons sont simplifiés. La couleur violette repère le phosphore.';
+  }
+  $('rnaSteps').innerHTML=rnaSteps.map(([name],i)=>'<button type="button" data-rna-step="'+i+'">'+(i+1)+' · '+name+'</button>').join('');
+  $('rnaSteps').onclick=e=>{
+    const button=e.target.closest('button[data-rna-step]');
+    if(button)showRna(Number(button.dataset.rnaStep));
+  };
+  $('rxRna').onclick=()=>showRna();
   function rxPresent(svg,file,key,price){
+    resetRnaView();
     $('rxNameToggle').hidden=true;
     $('rxError').textContent='';$('rxAtlas').hidden=true;$('rxBrowse').setAttribute('aria-pressed','false');
     $('rxNav').hidden=true;$('rxTitleLocal').textContent='';$('rxLegend').textContent='';
@@ -2010,6 +2102,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('rxFamily').onchange=atlasList;$('rxFilter').oninput=atlasList;
   $('rxList').onclick=e=>{const b=e.target.closest('button[data-atlas]');if(b)atlasDraw(Number(b.dataset.atlas))};
   function showAtlas(){
+    resetRnaView();
     $('rxLocal').hidden=true;$('rxForm').hidden=true;$('rxAtlas').hidden=false;
     $('rxError').textContent='';
     for(const id of ['rxC','rxT','rxFree','rxBrowse'])$(id).setAttribute('aria-pressed',String(id==='rxBrowse'));
@@ -2045,6 +2138,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
 
   function rxLocalSubject(subject){
+    if(matchesRnaMechanism(subject))return showRna();
     const idx=atlasFind(subject);
     if(idx>=0)return atlasDraw(idx);
     const q=subject.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -2096,6 +2190,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('rxEngine').onchange=e=>rxMode(e.target.value);
   rx.addEventListener('close',()=>rxJob?.abort());
   function chooseReaction(id){
+    resetRnaView();
     $('rxBrowse').setAttribute('aria-pressed','false');$('rxAtlas').hidden=true;
     $('rxNav').hidden=true;$('rxTitleLocal').textContent='';$('rxLegend').textContent='';
     const local=id!=='rxFree',dimer=id==='rxT';
@@ -2118,6 +2213,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('reactionBtn').onclick=()=>{
     $('rxFilter').value='';$('rxFamily').value='';rxMode('local');$('rxSubject').value=$('input').value.trim();
     $('rxStyle').value='chem';
+    if(matchesRnaMechanism($('rxSubject').value))return showRna();
     chooseReaction('rxFree');
     rx.showModal();
   };
@@ -2142,6 +2238,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('rxForm').onsubmit=e=>{
     e.preventDefault();
     const subject=$('rxSubject').value.trim(),error=$('rxError');
+    if($('rxEngine').value==='local'&&matchesRnaMechanism(subject))return showRna();
     if(subject.length>2400)return error.textContent='Sélectionne un passage plus court ('+subject.length+' / 2 400 caractères).';
     if(!subject)return error.textContent='Indique ce que tu veux visualiser.';
     if(rxJob)return;

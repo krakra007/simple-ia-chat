@@ -8,6 +8,7 @@ ctx.window=ctx;ctx.sHasSol=s.includes("$(\x27solBtn\x27).onclick")
 
 const ids=[...fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8').split('<script>\n(async function bootSimpleBrain(){')[0].matchAll(/\bid="([a-zA-Z][\w-]*)"/g)].map(m=>m[1]);
 if(new Set(ids).size!==ids.length)throw Error('Identifiant HTML dupliqué');
+ctx.ids=ids;ctx.sourceCode=s
 let passed=0
 ctx.check=(condition,name)=>{if(!condition)throw Error(name);passed++}
 const tests=String.raw`newChat();
@@ -172,91 +173,8 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
  $('rxRna').onclick();check($('labPanel').hidden&&!$('rnaSteps').hidden,'retour ARN');
  check(previous===calls.length,'bilans sans API');
 }
-{
- const count=calls.length;
- mechOpen('pourquoi à ph alcaliln l’ARN est hydrolisé ?');
- check(!$('mechCustom').hidden&&$('mechArt').hidden&&$('mechText').value.includes('ARN'),'réponse éditable sans planche');
- $('input').value='Phosphorylation de la sérine';
- $('mechBtn').onclick();
- check(!$('mechText').value&&$('mechArt').hidden&&$('mechPaid').disabled,'ouverture vide même avec un brouillon');
- $('mechDraft').onclick();
- check($('mechText').value===$('input').value&&$('mechArt').hidden,'import du brouillon sans dessin');
-  const mechEster={title:'Hydrolyse basique du méthanoate de méthyle',atoms:[['CH',0,202,152],['O',0,202,49],['O',0,322,211],['CH₃',0,395,127],['O',-1,73,211],['H',0,200,312]],bonds:[[0,1,2],[0,2,1],[2,3,1],[4,5,1]],steps:[
-    {label:'Addition nucléophile',moves:[[[4],[4,0],-1],[[0,1],[1],1]],caption:'OH⁻ attaque le carbone du carbonyle.',note:'Le doublet π passe sur l’oxygène.',names:'Méthanoate de méthyle + hydroxyde'},
-    {label:'Élimination',moves:[[[1],[1,0],1],[[0,2],[2],1]],caption:'La double liaison C=O se reforme.',note:'Le méthanolate est libéré.',names:'Intermédiaire tétraédrique'},
-    {label:'Transfert de proton',moves:[[[2],[2,5],-1],[[4,5],[4],-1]],caption:'Le méthanolate capte le proton acide.',note:'Le doublet O–H reste sur le carboxylate.',names:'Acide méthanoïque + méthanolate'}],
-    products:'Méthanoate + méthanol',summary:'Le carboxylate est stabilisé par résonance.',detail:'Une seule forme mésomère est représentée.'};
-  const mechSn={title:'Substitution nucléophile bimoléculaire',atoms:[['OH',-1,64,174],['CH₃',0,225,174],['Br',0,389,174]],bonds:[[1,2,1]],steps:[
-    {label:'Attaque et départ simultanés',moves:[[[0],[0,1],-1],[[1,2],[2],-1]],caption:'OH⁻ attaque le carbone du côté opposé au brome.',note:'Les deux déplacements sont concertés.',names:'Hydroxyde + bromométhane'}],products:'Méthanol + bromure',summary:'La liaison C–O remplace la liaison C–Br.',detail:'Le bromure emporte le doublet de la liaison rompue.'};
- const phosphate={atoms:[['P',0,225,171],['O',0,225,55],['O',-1,145,250],['O',-1,300,250],['O',0,315,171],['R₁',0,400,171],['O',-1,135,171],['R₂',0,45,171]],bonds:[[0,1,2],[0,2,1],[0,3,1],[0,4,1],[4,5,1],[6,7,1]],steps:[{moves:[[[6],[6,0],-1],[[0,4],[4],-1]]}]};
- check(mechStates(phosphate).at(-1).q[4]===-1,'transfert avec phosphore et groupes spectateurs');
- for(const plan of [mechSn,mechEster]){
-   const states=mechStates(plan),svg=mechDraw(plan,states);
-   check(states.length===plan.steps.length+1&&svg.includes(plan.products),'produits');
-   check(states.every(s=>s.q.reduce((a,b)=>a+b,0)===-1),'charge à chaque étape');
-   check(svg.includes(mechBlue)&&svg.includes(mechGreen)&&svg.includes(mechRed),'code couleur');
- }
- check(mechStates(mechEster).at(-1).q.join()==='0,0,0,0,-1,0','carboxylate');
- const bad=mutate=>{const p=structuredClone(mechSn);mutate(p);try{mechDraw(p,mechStates(p));return false}catch{return true}};
- check(bad(p=>p.steps[0].moves.pop()),'carbone surchargé');
- check(bad(p=>p.steps[0].moves[0][0]=[1]),'absence de doublet');
- check(bad(p=>p.title='<script>'),'rejet du balisage');
- check(bad(p=>p.bonds.push([1,2,1])),'liaison répétée');
- check(bad(p=>p.atoms[1][2]=64),'chevauchement');
- check(bad(p=>p.steps[0].moves[0][1]=[0,8]),'référence absente');
- mechOpen('autre réaction');check(!$('mechCustom').hidden&&$('mechArt').hidden,'absence de fausse correspondance');
- check(calls.length===count,'aucun appel automatique');
- const oldUser=activeUser,askModel=requestDrawingJson,verify=mechRdkit,oldConfirm=window.confirm;
- let requests=0,review=true,invalid=false;const sent=[];
- try{
-   activeUser={id:'mock'};
-   window.confirm=()=>false;
-   requestDrawingJson=async(_,body)=>{
-     requests++;sent.push(body.messages);
-     return {choices:[{finish_reason:'stop',message:{content:JSON.stringify(body.max_tokens===3000?(invalid?{}:mechSn):{ok:review})}}]};
-   };
-   mechRdkit=async()=>{};
-   await mechGenerate();check(requests===0,'annulation avant facturation');
-   window.confirm=()=>true;
-   mechOpen('Illustrer la substitution du bromométhane par hydroxyde');
-   await mechGenerate();check(requests===2&&$('mechArt').innerHTML.includes('PROPOSITION IA'),'création et relecture simulées');
-   check(decodeURIComponent($('mechSave').href.split(',')[1])===$('mechArt').innerHTML,'export du plan calculé');
-   $('mechEdit').onclick();check($('mechArt').hidden&&$('mechText').value.includes('bromométhane'),'retour au texte');
-   review=false;mechOpen('réaction inconnue');$('mechMode').value='vector';await mechGenerate();
-   check(requests===4&&$('mechArt').hidden,'relecture défavorable');
-   invalid=true;await mechGenerate();check(requests===5&&!mechJob,'sans relance sur échec');
-   for(const [subject,kind] of [['ARN en milieu alcalin','reaction'],['Phosphorylation de la sérine','reaction'],['Hydrolyse basique du méthanoate de méthyle','vector'],['bromométhane et hydroxyde','vector'],['Comparer les structures ADN et ARN','compare'],['Signalisation de l’insuline, compartiments','pathway'],['Mécanisme SN₂','vector'],['Structure des protéines','structure'],['Cellule animale','general']]){
-    check(mechRoute(subject).kind===kind,'orientation '+subject);
-   }
-   const dna='ADN B en coupe transversale, liaisons hydrogène, grand sillon et petit sillon. Deux vues, carré ou vertical. Prompt négatif : sillons de taille égale';
-   mechOpen(dna);
-   check(mechSelection().kind==='structure'&&mechSelection().ratio==='1:1'&&requests===5,'orientation locale ADN');
-   check(mechRoute('ADN vertical').ratio==='2:3'&&mechRoute(dna,'general','3:2').ratio==='3:2','formats');
-   const pics=[],url='data:image/png;base64,AAAA';
-   let fail='',ok=false;
-   requestDrawingJson=async(_,body)=>{
-     pics.push(body);
-     if(body.modalities)return {usage:{cost:0.02},choices:[{message:{images:[{image_url:{url:fail==='image'?'bad':url}}]}}]};
-     if(fail==='review')throw Error('interruption');
-     return {usage:{cost:0.001,is_byok:false},choices:[{finish_reason:'stop',message:{content:JSON.stringify({ok,issues:ok?[]:['légende inversée'],correction:ok?'':'Inverser les légendes'})}}]};
-   };
-   await $('mechPaid').onclick();
-   check(pics.length===2&&pics[0].model===REFERENCE_IMAGE_MODEL&&pics[0].messages[0].content[0].text.includes(dna)&&pics[0].image_config.aspect_ratio==='1:1','demande ADN intégrale sans mécanisme');
-   check(pics[1].model===mechModel&&pics[1].messages[1].content[1].image_url.url===url&&$('mechSave').href===url,'relecture de la véritable image et export');
-   check($('mechNotes').value.includes('Inverser')&&!$('mechFix').hidden&&$('mechStatus').textContent.includes('0.021'),'suggestion et cumul '+$('mechStatus').textContent);
-   window.confirm=()=>false;await $('mechCorrect').onclick();check(pics.length===2,'confirmation obligatoire');
-   window.confirm=()=>true;ok=true;await $('mechCorrect').onclick();
-   check(pics.length===4&&pics[2].messages[0].content[1].image_url.url===url&&pics[2].messages[0].content[0].text.includes('Inverser')&&!$('mechNotes').value,'correction avec référence et seconde relecture');
-   fail='image';$('mechNotes').value='Décaler la légende';await mechGenerate(true);
-   check(pics.length===5&&$('mechSave').href===url&&$('mechStatus').textContent.includes('conservée'),'échec de correction');
-   fail='review';await mechGenerate(true);
-   check(pics.length===7&&!$('mechArt').hidden&&$('mechStatus').textContent.includes('non vérifiée'),'relecture indisponible sans relance');
-   mechOpen(dna);
-   requestDrawingJson=async()=>{pics.push({});$('mechStop').onclick();return {}};
-   await mechGenerate();check(pics.length===8&&!mechJob&&$('mechArt').hidden&&$('mechStatus').textContent.includes('Arrêt'),'arrêt sans relecture');
-   mechOpen();check(!mechPicture&&$('mechFix').hidden&&$('mechArt').hidden,'nouvelle demande vierge');
- }finally{activeUser=oldUser;requestDrawingJson=askModel;mechRdkit=verify;window.confirm=oldConfirm}
-}
+check(!ids.includes('mechBtn')&&!ids.includes('mechDialog')&&!sourceCode.includes('data-mechanism')&&typeof mechGenerate==='undefined','retrait de la fiole et des raccourcis');
+check(['drawImage','drawGemini','reactionBtn'].every(id=>ids.includes(id)),'conservation des trois autres outils de dessin');
 
 `;
 s=s.split('const launchNewConversation=')[0]+tests

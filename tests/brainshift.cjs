@@ -169,6 +169,52 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
  $('rxRna').onclick();check($('labPanel').hidden&&!$('rnaSteps').hidden,'retour ARN');
  check(previous===calls.length,'bilans sans API');
 }
+{
+ const count=calls.length;
+ mechOpen('pourquoi à ph alcaliln l’ARN est hydrolisé ?');
+ const plate=$('mechArt').innerHTML;
+ check(plate.includes('Déprotonation')&&plate.includes('Comparaison avec l’ADN')&&plate.includes('P–O5′'),'six vues ARN');
+ check((plate.match(/marker-end=/g)||[]).length===6&&!plate.includes('url(#rna-'),'flèches ARN');
+ check(decodeURIComponent($('mechSave').href.split(',')[1])===plate,'export complet');
+ for(const plan of [mechSn,mechEster]){
+   const states=mechStates(plan),svg=mechDraw(plan,states);
+   check(states.length===plan.steps.length+1&&svg.includes(plan.products),'produits');
+   check(states.every(s=>s.q.reduce((a,b)=>a+b,0)===-1),'charge à chaque étape');
+   check(svg.includes(mechBlue)&&svg.includes(mechGreen)&&svg.includes(mechRed),'code couleur');
+ }
+ check(mechStates(mechEster).at(-1).q.join()==='0,0,0,0,-1,0','carboxylate');
+ const bad=mutate=>{const p=structuredClone(mechSn);mutate(p);try{mechDraw(p,mechStates(p));return false}catch{return true}};
+ check(bad(p=>p.steps[0].moves.pop()),'carbone surchargé');
+ check(bad(p=>p.steps[0].moves[0][0]=[1]),'absence de doublet');
+ check(bad(p=>p.title='<script>'),'rejet du balisage');
+ check(bad(p=>p.bonds.push([1,2,1])),'liaison répétée');
+ check(bad(p=>p.atoms[1][2]=64),'chevauchement');
+ check(bad(p=>p.steps[0].moves[0][1]=[0,8]),'référence absente');
+ mechOpen('autre réaction');check(!$('mechCustom').hidden&&$('mechArt').hidden,'absence de fausse correspondance');
+ for(const [i,residue] of ['sérine','thréonine','tyrosine'].entries()){
+   const id=mechLocal('phosphorylation de la '+residue);
+   check(id==='kin'+i&&mechKinase(id).includes('ADP³⁻'),'kinase '+i);
+ }
+ check(!mechLocal('déphosphorylation de la sérine'),'sens de la réaction');
+ check(calls.length===count,'aucun appel automatique');
+ const oldUser=activeUser,askModel=requestDrawingJson,verify=mechRdkit,oldConfirm=window.confirm;
+ let requests=0,review=true,invalid=false;
+ try{
+   activeUser={id:'mock'};
+   window.confirm=()=>false;
+   requestDrawingJson=async(_,body)=>{
+     requests++;
+     return {choices:[{finish_reason:'stop',message:{content:JSON.stringify(body.max_tokens===3000?(invalid?{}:mechSn):{ok:review})}}]};
+   };
+   mechRdkit=async()=>{};
+   await mechGenerate();check(requests===0,'annulation avant facturation');
+   window.confirm=()=>true;
+   await mechGenerate();check(requests===2&&$('mechArt').innerHTML.includes('PROPOSITION IA'),'création et relecture simulées');
+   review=false;mechOpen('réaction inconnue');await mechGenerate();
+   check(requests===4&&$('mechArt').hidden,'relecture défavorable');
+   invalid=true;await mechGenerate();check(requests===5&&!mechJob,'sans relance sur échec');
+ }finally{activeUser=oldUser;requestDrawingJson=askModel;mechRdkit=verify;window.confirm=oldConfirm}
+}
 
 `;
 s=s.split('const launchNewConversation=')[0]+tests

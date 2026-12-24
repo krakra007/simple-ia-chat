@@ -6,6 +6,8 @@ const el=()=>new Proxy({style:{setProperty(){}},dataset:{},classList:{add(){},re
 let nodes={},ctx={innerWidth:1000,console,crypto,URLSearchParams,URL,AbortController,Response,TextDecoder,structuredClone,document:Object.assign(el(),{body:el(),documentElement:el(),createElement:el,getElementById:id=>nodes[id]??=el()}),navigator:{},location:{search:'',href:'https://audit.test/'},localStorage:el(),history:el(),matchMedia:el,addEventListener(){},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},requestAnimationFrame(){},cancelAnimationFrame(){},Option:function(){return el()},Image:function(){return el()},ResizeObserver:function(){return el()}}
 ctx.window=ctx;ctx.sHasSol=s.includes("$(\x27solBtn\x27).onclick")
 
+const ids=[...fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8').split('<script>\n(async function bootSimpleBrain(){')[0].matchAll(/\bid="([a-zA-Z][\w-]*)"/g)].map(m=>m[1]);
+if(new Set(ids).size!==ids.length)throw Error('Identifiant HTML dupliqué');
 let passed=0
 ctx.check=(condition,name)=>{if(!condition)throw Error(name);passed++}
 const tests=String.raw`newChat();
@@ -143,6 +145,7 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
  check(calls.length===previous,'aucun appel IA');
 }
 {
+ $('rxLabOpen').onclick();check(!$('labPanel').hidden,'accès direct aux bilans');
  const previous=calls.length;
  check(labCases.length===20&&new Set(labCases.map(c=>c.id)).size===20,'catalogue');
  for(const [i,c] of labCases.entries()){

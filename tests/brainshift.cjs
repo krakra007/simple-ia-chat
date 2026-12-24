@@ -172,6 +172,22 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
 {
  const count=calls.length;
  mechOpen('pourquoi à ph alcaliln l’ARN est hydrolisé ?');
+ check(!$('mechCustom').hidden&&$('mechArt').hidden&&$('mechText').value.includes('ARN'),'réponse éditable sans planche');
+ $('input').value='Phosphorylation de la sérine';
+ $('mechBtn').onclick();
+ check(!$('mechText').value&&$('mechArt').hidden&&$('mechLocal').disabled,'ouverture vide même avec un brouillon');
+ $('mechDraft').onclick();
+ check($('mechText').value===$('input').value&&$('mechArt').hidden,'import du brouillon sans dessin');
+ for(const [id,prompt] of Object.entries(mechPrompts)){
+  $('mechBtn').onclick();
+  $('mechChoice').onchange({target:{value:id}});
+  check($('mechText').value===prompt&&mechLocal(prompt)===id&&$('mechArt').hidden,'insertion sans illustration '+id);
+ }
+ mechOpen('pourquoi à ph alcaliln l’ARN est hydrolisé ?');
+ $('mechLocal').onclick();
+ $('mechEdit').onclick();
+ check($('mechArt').hidden&&$('mechText').value.includes('ARN'),'retour au texte');
+ $('mechLocal').onclick();
  const plate=$('mechArt').innerHTML;
  check(plate.includes('Déprotonation')&&plate.includes('Comparaison avec l’ADN')&&plate.includes('P–O5′'),'six vues ARN');
  check((plate.match(/marker-end=/g)||[]).length===6&&!plate.includes('url(#rna-'),'flèches ARN');

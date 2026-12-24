@@ -123,6 +123,8 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
  $('rxArt').firstElementChild={setAttribute(){},viewBox:{baseVal:{width:1060,height:584}}};
  $('input').value=prompt;
  $('reactionBtn').onclick();
+ check($('rxLocal').hidden&&!$('rxForm').hidden,'aucune planche ARN automatique');
+ $('rxForm').onsubmit({preventDefault(){}});
  check(!$('rnaSteps').hidden&&$('rxLocal').hidden===false,'accès depuis la saisie');
  for(let i=0;i<4;i++){
    $('rnaSteps').onclick({target:{closest:()=>({dataset:{rnaStep:String(i)}})}});
@@ -163,8 +165,9 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
  const v=labGraph('kin2');v.after.bonds.pop();check(bad(v),'valence');
  check(labFind('Phosphorylation de la sérine par une kinase')===0&&labFind('déphosphorylation de la sérine')===1,'sens du transfert');
  check(labFind('hydrolyse de l’ATP')===6&&labFind('hydrolyse du GTP')===7,'nucléotides');
- check(!labAction({role:'assistant',content:'une discussion'})&&labAction({role:'assistant',content:'phosphorylation de la tyrosine'}).includes('data-lab="4"'),'bouton contextuel');
  $('input').value='phosphorylation de la sérine';$('reactionBtn').onclick();
+ check($('rxLocal').hidden&&!$('rxForm').hidden,'aucun bilan automatique');
+ $('rxForm').onsubmit({preventDefault(){}});
  check(!$('labPanel').hidden&&$('labSelect').value==='0','ouverture depuis le chat');
  $('rxRna').onclick();check($('labPanel').hidden&&!$('rnaSteps').hidden,'retour ARN');
  check(previous===calls.length,'bilans sans API');
@@ -175,23 +178,18 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
  check(!$('mechCustom').hidden&&$('mechArt').hidden&&$('mechText').value.includes('ARN'),'réponse éditable sans planche');
  $('input').value='Phosphorylation de la sérine';
  $('mechBtn').onclick();
- check(!$('mechText').value&&$('mechArt').hidden&&$('mechLocal').disabled,'ouverture vide même avec un brouillon');
+ check(!$('mechText').value&&$('mechArt').hidden&&$('mechPaid').disabled,'ouverture vide même avec un brouillon');
  $('mechDraft').onclick();
  check($('mechText').value===$('input').value&&$('mechArt').hidden,'import du brouillon sans dessin');
- for(const [id,prompt] of Object.entries(mechPrompts)){
-  $('mechBtn').onclick();
-  $('mechChoice').onchange({target:{value:id}});
-  check($('mechText').value===prompt&&mechLocal(prompt)===id&&$('mechArt').hidden,'insertion sans illustration '+id);
- }
- mechOpen('pourquoi à ph alcaliln l’ARN est hydrolisé ?');
- $('mechLocal').onclick();
- $('mechEdit').onclick();
- check($('mechArt').hidden&&$('mechText').value.includes('ARN'),'retour au texte');
- $('mechLocal').onclick();
- const plate=$('mechArt').innerHTML;
- check(plate.includes('Déprotonation')&&plate.includes('Comparaison avec l’ADN')&&plate.includes('P–O5′'),'six vues ARN');
- check((plate.match(/marker-end=/g)||[]).length===6&&!plate.includes('url(#rna-'),'flèches ARN');
- check(decodeURIComponent($('mechSave').href.split(',')[1])===plate,'export complet');
+  const mechEster={title:'Hydrolyse basique du méthanoate de méthyle',atoms:[['CH',0,202,152],['O',0,202,49],['O',0,322,211],['CH₃',0,395,127],['O',-1,73,211],['H',0,200,312]],bonds:[[0,1,2],[0,2,1],[2,3,1],[4,5,1]],steps:[
+    {label:'Addition nucléophile',moves:[[[4],[4,0],-1],[[0,1],[1],1]],caption:'OH⁻ attaque le carbone du carbonyle.',note:'Le doublet π passe sur l’oxygène.',names:'Méthanoate de méthyle + hydroxyde'},
+    {label:'Élimination',moves:[[[1],[1,0],1],[[0,2],[2],1]],caption:'La double liaison C=O se reforme.',note:'Le méthanolate est libéré.',names:'Intermédiaire tétraédrique'},
+    {label:'Transfert de proton',moves:[[[2],[2,5],-1],[[4,5],[4],-1]],caption:'Le méthanolate capte le proton acide.',note:'Le doublet O–H reste sur le carboxylate.',names:'Acide méthanoïque + méthanolate'}],
+    products:'Méthanoate + méthanol',summary:'Le carboxylate est stabilisé par résonance.',detail:'Une seule forme mésomère est représentée.'};
+  const mechSn={title:'Substitution nucléophile bimoléculaire',atoms:[['OH',-1,64,174],['CH₃',0,225,174],['Br',0,389,174]],bonds:[[1,2,1]],steps:[
+    {label:'Attaque et départ simultanés',moves:[[[0],[0,1],-1],[[1,2],[2],-1]],caption:'OH⁻ attaque le carbone du côté opposé au brome.',note:'Les deux déplacements sont concertés.',names:'Hydroxyde + bromométhane'}],products:'Méthanol + bromure',summary:'La liaison C–O remplace la liaison C–Br.',detail:'Le bromure emporte le doublet de la liaison rompue.'};
+ const phosphate={atoms:[['P',0,225,171],['O',0,225,55],['O',-1,145,250],['O',-1,300,250],['O',0,315,171],['R₁',0,400,171],['O',-1,135,171],['R₂',0,45,171]],bonds:[[0,1,2],[0,2,1],[0,3,1],[0,4,1],[4,5,1],[6,7,1]],steps:[{moves:[[[6],[6,0],-1],[[0,4],[4],-1]]}]};
+ check(mechStates(phosphate).at(-1).q[4]===-1,'transfert avec phosphore et groupes spectateurs');
  for(const plan of [mechSn,mechEster]){
    const states=mechStates(plan),svg=mechDraw(plan,states);
    check(states.length===plan.steps.length+1&&svg.includes(plan.products),'produits');
@@ -207,28 +205,31 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
  check(bad(p=>p.atoms[1][2]=64),'chevauchement');
  check(bad(p=>p.steps[0].moves[0][1]=[0,8]),'référence absente');
  mechOpen('autre réaction');check(!$('mechCustom').hidden&&$('mechArt').hidden,'absence de fausse correspondance');
- for(const [i,residue] of ['sérine','thréonine','tyrosine'].entries()){
-   const id=mechLocal('phosphorylation de la '+residue);
-   check(id==='kin'+i&&mechKinase(id).includes('ADP³⁻'),'kinase '+i);
- }
- check(!mechLocal('déphosphorylation de la sérine'),'sens de la réaction');
  check(calls.length===count,'aucun appel automatique');
  const oldUser=activeUser,askModel=requestDrawingJson,verify=mechRdkit,oldConfirm=window.confirm;
- let requests=0,review=true,invalid=false;
+ let requests=0,review=true,invalid=false;const sent=[];
  try{
    activeUser={id:'mock'};
    window.confirm=()=>false;
    requestDrawingJson=async(_,body)=>{
-     requests++;
+     requests++;sent.push(body.messages);
      return {choices:[{finish_reason:'stop',message:{content:JSON.stringify(body.max_tokens===3000?(invalid?{}:mechSn):{ok:review})}}]};
    };
    mechRdkit=async()=>{};
    await mechGenerate();check(requests===0,'annulation avant facturation');
    window.confirm=()=>true;
+   mechOpen('Illustrer la substitution du bromométhane par hydroxyde');
    await mechGenerate();check(requests===2&&$('mechArt').innerHTML.includes('PROPOSITION IA'),'création et relecture simulées');
+   check(decodeURIComponent($('mechSave').href.split(',')[1])===$('mechArt').innerHTML,'export du plan calculé');
+   $('mechEdit').onclick();check($('mechArt').hidden&&$('mechText').value.includes('bromométhane'),'retour au texte');
    review=false;mechOpen('réaction inconnue');await mechGenerate();
    check(requests===4&&$('mechArt').hidden,'relecture défavorable');
    invalid=true;await mechGenerate();check(requests===5&&!mechJob,'sans relance sur échec');
+   for(const subject of ['ARN en milieu alcalin','Phosphorylation de la sérine','Phosphorylation de la thréonine','phosphorylation de la tyrosine','Hydrolyse basique du méthanoate de méthyle','bromométhane et hydroxyde']){
+    const n=requests;mechOpen(subject);await mechGenerate();
+    check(requests===n+1&&sent.at(-1)[1].content===subject&&$('mechArt').hidden&&!$('mechArt').innerHTML,'aucune substitution '+subject);
+    check(!sent.at(-1)[0].content.includes('bromométhane'),'aucun modèle prédessiné dans la consigne');
+   }
  }finally{activeUser=oldUser;requestDrawingJson=askModel;mechRdkit=verify;window.confirm=oldConfirm}
 }
 

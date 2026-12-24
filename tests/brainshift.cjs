@@ -142,6 +142,30 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
  check(!$('rnaSteps').hidden,'raccourci manuel');
  check(calls.length===previous,'aucun appel IA');
 }
+{
+ const previous=calls.length;
+ check(labCases.length===20&&new Set(labCases.map(c=>c.id)).size===20,'catalogue');
+ for(const [i,c] of labCases.entries()){
+   const g=labGraph(c.id);
+   check(Number.isInteger(labBalance(g))&&labFind(c.title)===i,'inventaire '+c.title);
+   for(let j=0;j<4;j++){
+     labShow(i,j);
+     const svg=$('rxArt').innerHTML;
+     check(!$('labPanel').hidden&&svg.includes(c.title)&&svg.endsWith('</svg>')&&$('rxSave').download==='bilan-'+i+'-'+(j+1)+'.svg','bilan '+i+' étape '+j);
+   }
+ }
+ const bad=(g)=>{try{rxGraph(g,null,{stage:3});return false}catch{return true}};
+ const q=labGraph('kin0');q.products[2]='H';check(bad(q),'charge');
+ const wrong=labGraph('kin1');wrong.products[3]='C';check(bad(wrong),'inventaire altéré');
+ const v=labGraph('kin2');v.after.bonds.pop();check(bad(v),'valence');
+ check(labFind('Phosphorylation de la sérine par une kinase')===0&&labFind('déphosphorylation de la sérine')===1,'sens du transfert');
+ check(labFind('hydrolyse de l’ATP')===6&&labFind('hydrolyse du GTP')===7,'nucléotides');
+ check(!labAction({role:'assistant',content:'une discussion'})&&labAction({role:'assistant',content:'phosphorylation de la tyrosine'}).includes('data-lab="4"'),'bouton contextuel');
+ $('input').value='phosphorylation de la sérine';$('reactionBtn').onclick();
+ check(!$('labPanel').hidden&&$('labSelect').value==='0','ouverture depuis le chat');
+ $('rxRna').onclick();check($('labPanel').hidden&&!$('rnaSteps').hidden,'retour ARN');
+ check(previous===calls.length,'bilans sans API');
+}
 
 `;
 s=s.split('const launchNewConversation=')[0]+tests

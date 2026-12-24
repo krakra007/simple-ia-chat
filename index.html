@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v265 — Visualisation de la coupure alcaline de l’ARN -->
+<!-- SimpleBrain v266 — Bilans moléculaires guidés -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -297,6 +297,13 @@
   #rnaSteps button{flex:1 1 auto}
   #reactionDialog #rnaReference{display:inline-block;margin-bottom:12px;font-size:13px}
   @media(max-width:600px){#rnaSteps button{flex:1 1 43%}#rnaSteps:not([hidden]) ~ #rxArt svg{min-width:655px}}
+  #labStages{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+  #labStages button{flex:1 1 125px}
+  #labPanel select{width:100%;max-width:100%}
+  #labExample{margin:12px 0;font:14px/1.5 system-ui;color:#b1d6cd}
+  #labCanvas img{display:block;width:min(100%,600px);height:auto;margin:8px auto;background:#fff;border-radius:12px}
+  #labState{display:block;margin-top:8px}
+  .message-actions .copy-msg[data-lab]{color:#87e6d4;border:1px solid #477c76;padding:6px 9px;width:auto;height:auto;white-space:normal}
   #reactionDialog::backdrop {background:#080b0ec4}
   #reactionDialog [hidden]{display:none!important}
   #reactionDialog h2 {font:600 19px system-ui;margin:0}
@@ -409,7 +416,7 @@
     </section>
     <div class="chat-workspace" id="chatWorkspace"><div class="conversation-surface">
     <section class="messages" id="messages"></section>
-    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button type="button" class="draw-image" id="reactionBtn" title="Molécules et réactions · Mécanisme ARN / ADN" aria-label="Molécules et réactions · Mécanisme ARN / ADN"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6-3.5L15 8v7l-6 3.5L3 15zM6 9.5V14m9-6 4-2.5M15 15l4 2.5"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/></svg></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div id="comparisonLineup" aria-live="polite" hidden></div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
+    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button type="button" class="draw-image" id="reactionBtn" title="Molécules et réactions · Bilans guidés et ARN / ADN" aria-label="Molécules et réactions · Bilans guidés et ARN / ADN"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6-3.5L15 8v7l-6 3.5L3 15zM6 9.5V14m9-6 4-2.5M15 15l4 2.5"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/></svg></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div id="comparisonLineup" aria-live="polite" hidden></div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
       <span id="studyMode"></span>
       <button type="button" id="ecoProfessor" aria-pressed="false" title="Cours de 1 500 à 2 500 mots avec Muse Ember 1.1">Professeur éco</button>
       <button type="button" id="verifyLast" hidden title="Relire la dernière réponse scientifique avec GPT-6.2 Sol · un appel payant">Vérifier avec Sol</button>
@@ -418,7 +425,7 @@
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Muse Spark 1.3 en un appel">Approfondir</button>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v265</small></section>
+    </div><small class="brainshift-version">Brainshift v266</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -437,6 +444,7 @@
   <div class="rx-head"><h2 id="reactionTitle">Molécules et réactions</h2><button id="rxClose" type="button" aria-label="Fermer">×</button></div>
   <div class="rx-options">
     <button type="button" id="rxFree">Créer une planche</button>
+    <button type="button" id="labOpen">20 bilans guidés · Gratuit</button>
     <button type="button" id="rxRna">ARN / ADN · 4 étapes gratuites</button>
     <button type="button" id="rxBrowse">Bibliothèque · 100 fiches gratuites</button>
     <button type="button" id="rxC">Cytosine → Uracile · Gratuit</button>
@@ -448,6 +456,10 @@
     <div id="rxCount" role="status"></div><div id="rxList"></div>
   </section>
   <section id="rxLocal">
+    <section id="labPanel" hidden>
+      <select aria-label="Choisir le bilan chimique" id="labSelect"></select>
+      <div id="labStages" role="group" aria-label="Lecture du bilan"></div>
+    </section>
     <div id="rxViewport"><h3 id="rxTitleLocal"></h3>
       <div id="rxScale"><button id="rxMinus" aria-label="Réduire le schéma">−</button><button id="rxFit" title="Ajuster à la largeur">100 %</button><button id="rxPlus" aria-label="Agrandir le schéma">+</button></div>
     </div>
@@ -456,6 +468,10 @@
     <p id="rxKey" aria-live="polite"></p><p id="rxLegend"></p>
     <a hidden id="rnaReference" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5905247/" target="_blank" rel="noopener noreferrer">Source scientifique · Phosphodiester models for cleavage of nucleic acids, schéma 3 ↗</a>
     <div class="rx-actions"><button type="button" id="rxNameToggle" hidden>Masquer les noms</button><span id="rxPrice">Schéma intégré · Gratuit</span><a id="rxSave">Télécharger le SVG</a><button type="button" id="rxZoom">Agrandir</button></div>
+    <section id="labExample" hidden><button type="button" id="labInspect"></button>
+      <span>Exemple isolé · outils chargés à la demande</span>
+      <span id="labState" role="status"></span><div id="labCanvas"></div>
+    </section>
     <div id="rxNav" hidden><button type="button" id="rxReturn">Bibliothèque</button><button type="button" id="rxPrev">← Précédent</button><button type="button" id="rxNext">Suivant →</button></div>
   </section>
   <form id="rxForm" hidden>
@@ -1188,7 +1204,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function scheduleDailyCostReset(){clearTimeout(dailyCostResetTimer);const now=new Date(),nextMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);dailyCostResetTimer=setTimeout(()=>{updateDailyCost();scheduleDailyCostReset()},Math.max(1000,nextMidnight.getTime()-Date.now()+1000))}
   function refreshDailyCostClock(){updateDailyCost();scheduleDailyCostReset()}
   async function copyRich(i,button){const m=current().messages[i],formatted=clipboardText(m),html='<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.5;color:#111">'+markdown(formatted)+'</div>';try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([formatted],{type:'text/plain'})})])}else await navigator.clipboard.writeText(formatted);button.textContent='✓';setTimeout(()=>button.textContent='📄',1000)}catch{button.textContent='!';setTimeout(()=>button.textContent='📄',1000)}}
-  function renderMessages(){updateStudyTools();const box=$('messages'),c=current();updateDailyCost();if(!c||!c.messages.length){box.innerHTML='<div class="empty welcome"><div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 14v36"/><path d="M31 16c-8-7-20-2-20 10 0 2 .5 4 1.6 5.8-4 7 1.5 15 9.2 14.1 3.7 6.6 12.2 5.6 14.1 0"/><path d="M33 16c8-7 20-2 20 10 0 2-.5 4-1.6 5.8 4 7-1.5 15-9.2 14.1-3.7 6.6-12.2 5.6-14.1 0"/><path d="M16 26c5-2 8 1 9 5M15 37c5-2 9 1 10 5M48 26c-5-2-8 1-9 5M49 37c-5-2-9 1-10 5"/></svg></div><h1>SImpleBr<span class="accent">AI</span>n</h1></div>';return}const resumed=new Set(c.messages.map(m=>m.usage?.continuedFrom).filter(Boolean));box.innerHTML=c.messages.map((m,i)=>{if(m.pending){const partial=m.content||'';return `<div class="row assistant" data-message-index="${i}"><div><div class="thinking"><span class="thinking-brain" aria-hidden="true">🧠</span><span>${partial?'Réponse en cours…':'Réflexion en cours…'}</span></div>${partial?`<div class="bubble">${markdown(scientificText(partial))}</div>`:''}</div></div>`}const copy=`<button class="copy-msg" data-copy="${i}" title="Copier le texte">⧉</button>`,rich=`<button class="copy-msg" data-rich="${i}" title="Copier avec mise en forme pour Word">📄</button>`,redo=i===c.messages.length-1?`<button class="copy-msg" data-redo="${i}" title="Refaire cette réponse">↻</button>`:'',model=m.role==='assistant'?`<div class="model-tag">${esc(m.model||'Modèle IA')}</div>`:'',body=`${model}<div class="bubble">${m.role==='assistant'?markdown(scientificText(m.content)):esc(displayUserMessage(m.content))}</div>${m.usage?`<div class="usage">${esc(usageText(m.usage))} · ${String(m.content||'').trim().split(/\s+/).filter(Boolean).length} mots</div>`:''}`,actions=m.role==='assistant'?`<div class="message-actions">${copy}${rich}${redo}${matchesRnaMechanism(m.content)?'<button type="button" class="copy-msg" data-rna>Voir le mécanisme ARN / ADN</button>':''}</div>`:`<div class="message-actions">${copy}</div>`;return `<div class="row ${m.role}" data-message-index="${i}"><div>${body}${continuationControl(m,i,resumed)}${actions}</div></div>`}).join('');box.querySelectorAll('[data-rna]').forEach(btn=>btn.onclick=()=>showRna());box.querySelectorAll('[data-continue]').forEach(button => {
+  function renderMessages(){updateStudyTools();const box=$('messages'),c=current();updateDailyCost();if(!c||!c.messages.length){box.innerHTML='<div class="empty welcome"><div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 14v36"/><path d="M31 16c-8-7-20-2-20 10 0 2 .5 4 1.6 5.8-4 7 1.5 15 9.2 14.1 3.7 6.6 12.2 5.6 14.1 0"/><path d="M33 16c8-7 20-2 20 10 0 2-.5 4-1.6 5.8 4 7-1.5 15-9.2 14.1-3.7 6.6-12.2 5.6-14.1 0"/><path d="M16 26c5-2 8 1 9 5M15 37c5-2 9 1 10 5M48 26c-5-2-8 1-9 5M49 37c-5-2-9 1-10 5"/></svg></div><h1>SImpleBr<span class="accent">AI</span>n</h1></div>';return}const resumed=new Set(c.messages.map(m=>m.usage?.continuedFrom).filter(Boolean));box.innerHTML=c.messages.map((m,i)=>{if(m.pending){const partial=m.content||'';return `<div class="row assistant" data-message-index="${i}"><div><div class="thinking"><span class="thinking-brain" aria-hidden="true">🧠</span><span>${partial?'Réponse en cours…':'Réflexion en cours…'}</span></div>${partial?`<div class="bubble">${markdown(scientificText(partial))}</div>`:''}</div></div>`}const copy=`<button class="copy-msg" data-copy="${i}" title="Copier le texte">⧉</button>`,rich=`<button class="copy-msg" data-rich="${i}" title="Copier avec mise en forme pour Word">📄</button>`,redo=i===c.messages.length-1?`<button class="copy-msg" data-redo="${i}" title="Refaire cette réponse">↻</button>`:'',model=m.role==='assistant'?`<div class="model-tag">${esc(m.model||'Modèle IA')}</div>`:'',body=`${model}<div class="bubble">${m.role==='assistant'?markdown(scientificText(m.content)):esc(displayUserMessage(m.content))}</div>${m.usage?`<div class="usage">${esc(usageText(m.usage))} · ${String(m.content||'').trim().split(/\s+/).filter(Boolean).length} mots</div>`:''}`,actions=m.role==='assistant'?`<div class="message-actions">${copy}${rich}${redo}${labAction(m)}${matchesRnaMechanism(m.content)?'<button type="button" class="copy-msg" data-rna>Voir le mécanisme ARN / ADN</button>':''}</div>`:`<div class="message-actions">${copy}</div>`;return `<div class="row ${m.role}" data-message-index="${i}"><div>${body}${continuationControl(m,i,resumed)}${actions}</div></div>`}).join('');box.querySelectorAll('[data-lab]').forEach(btn=>btn.onclick=()=>labShow(Number(btn.dataset.lab)));box.querySelectorAll('[data-rna]').forEach(btn=>btn.onclick=()=>showRna());box.querySelectorAll('[data-continue]').forEach(button => {
       button.onclick = () => continueResponse(Number(button.dataset.continue),button.hasAttribute('data-current'));
     });
     box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(clipboardText(c.messages[Number(b.dataset.copy)]));b.textContent='✓';setTimeout(()=>b.textContent='⧉',1000)});box.querySelectorAll('[data-rich]').forEach(b=>b.onclick=()=>copyRich(Number(b.dataset.rich),b));if(!c.messages.some(m=>m.pending)&&window.MathJax?.typesetPromise){MathJax.typesetClear?.([box]);MathJax.typesetPromise([box]).catch(()=>{})}box.scrollTop=box.scrollHeight}
@@ -1494,16 +1510,18 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
   const rx=$('reactionDialog');
   // Each atom keeps the same index on both sides. No model markup reaches the SVG.
-  function rxGraph(g,names=null){
+  function rxGraph(g,names=null,guide=null){
+    if(guide)labBalance(g);
     const val=new Map(Object.entries({'C':4,'O':2,'N':3,'H':1,'S':2,'P':5,'N⁺':4,'O⁻':1,'O⁺':3,'S⁻':1,'H⁺':0,'Cl':1,'Br':1,'F':1,'R₁':1,'R₂':1,'R₃':1,'R₄':1,'CH₃':1,'CH₂':2,'CH':3,'NH₂':1,'NH':2,'OH':1}));
     const test=(ok,msg)=>{if(!ok)throw Error('Schéma refusé · '+msg)};
+    if(guide){val.set('D²⁻',1);val.set('C₆H₄',2)}
     const a=g?.atoms;
     test(Array.isArray(a)&&a.length>1&&a.length<=70&&a.every(v=>val.has(v)),'atome ou groupe non pris en charge.');
     for(const label of ['R₁','R₂','R₃','R₄'])test(a.filter(x=>x===label).length<=1,'substituant répété.');
-    function side(s){
+    function side(s,labels){
       const xy=s?.xy,b=s?.bonds;
       test(Array.isArray(xy)&&xy.length===a.length&&Array.isArray(b)&&b.length<=100,'bilan incomplet.');
-      const positions=new Set(),edges=new Map(),remaining=a.map(x=>val.get(x));
+      const positions=new Set(),edges=new Map(),remaining=labels.map(x=>val.get(x));
       xy.forEach(p=>{
         test(Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&p[0]>=0&&p[0]<=32&&p[1]>=0&&p[1]<=10&&!positions.has(String(p)),'positions manquantes ou superposées.');
         positions.add(String(p));
@@ -1530,19 +1548,21 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       }
       intervals.sort((a,b)=>a[0]-b[0]);
       test(intervals[0][0]===0&&intervals.slice(1).every(([x],i)=>x===intervals[i][1]+2),'séparation des molécules incorrecte.');
-      return {xy,b,edges,intervals,w:Math.max(...xy.map(p=>p[0])),h:Math.max(...xy.map(p=>p[1]))};
+      return {xy,b,edges,intervals,labels,w:Math.max(...xy.map(p=>p[0])),h:Math.max(...xy.map(p=>p[1]))};
     }
-    const l=side(g.before),r=side(g.after);
+    const l=side(g.before,a),r=side(g.after,guide&&g.products?g.products:a);
     test([...l.edges].some(([k,n])=>r.edges.get(k)!==n),'aucune transformation détectée.');
-    const w=120+Math.max(l.w,r.w)*100,h=300+(names?116:0)+(l.h+r.h)*84,ink='#142c40';
+    const one=guide&&guide.stage!==3,focus=guide?.stage===2?r:l;
+    const w=Math.max(guide?940:0,120+Math.max(l.w,r.w)*100),h=one?270+focus.h*84:(guide?415:300)+(names?116:0)+(l.h+r.h)*84,ink='#142c40';
     let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><rect width="100%" height="100%" fill="white"/>';
     const line=(x,y,u,v,c,t)=>svg+='<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+t+'" stroke-linecap="round"/>';
     function paint(s,other,y0,color){
+      const a=s.labels;
       const pts=s.xy.map(([x,y])=>[(w-s.w*100)/2+x*100,y0+y*84]);
       for(const [i,j,n] of s.b){
         const [x,y]=pts[i],[u,v]=pts[j],len=Math.hypot(u-x,v-y),dx=(u-x)/len,dy=(v-y)/len;
         const old=other.edges.get([Math.min(i,j),Math.max(i,j)].join(','))||0;
-        const gap=k=>Math.abs(dy)>.6?23:([0,18,26,36][a[k].length]);
+        const gap=k=>Math.abs(dy)>.6?23:([0,18,26,36,47][a[k].length]);
         for(let z=0;z<n;z++){
           const d=(z-(n-1)/2)*8;
           line(x+dx*gap(i)-dy*d,y+dy*gap(i)+dx*d,u-dx*gap(j)-dy*d,v-dy*gap(j)+dx*d,z>=old?color:ink,z>=old?5:3);
@@ -1556,11 +1576,20 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       const used=new Set(s.xy.map(p=>p[0]));
       for(let x=1;x<s.w;x++)if(!used.has(x)&&used.has(x-1))text((w-s.w*100)/2+100*x,y0+Math.round(s.h/2)*84,'+');
     }
-    paint(l,r,55,'#c54b06');paint(r,l,h-55-r.h*84-(names?58:0),'#00835a');
+    if(guide){
+      svg=svg.replace('height="'+h+'"','height="'+(h+52)+'"').replace('viewBox="0 0 '+w+' '+h+'"','viewBox="0 0 '+w+' '+(h+52)+'"');
+      svg+='<text x="'+w/2+'" y="'+(h+24)+'" font-family="DejaVu Sans,Arial,sans-serif" text-anchor="middle" fill="#355979" font-size="21">'+esc(guide.foot)+'</text>';
+      svg+='<rect width="'+w+'" height="105" fill="#ecf5f5"/><g text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif"><text x="'+w/2+'" y="43" fill="#12364a" font-size="29" font-weight="bold">'+esc(guide.title)+'</text><text x="'+w/2+'" y="81" font-size="22" fill="#265665">'+esc(guide.subtitle)+'</text></g>';
+      if(one){
+        paint(focus,guide.stage===0?focus:focus===l?r:l,188,focus===l?'#c54b06':'#00835a');
+        return svg+'</svg>';
+      }
+    }
+    paint(l,r,guide?170:55,'#c54b06');paint(r,l,h-55-r.h*84-(names?58:0),'#00835a');
     if(names)[l,r].forEach((side,j)=>side.intervals.forEach(([a,b],k)=>{
       svg+=rxCaption(names[j][k],(w-side.w*100)/2+(a+b)*50,j?h-36:55+l.h*84+73,25);
     }));
-    const y=55+l.h*84+95+(names?58:0);
+    const y=(guide?170:55)+l.h*84+95+(names?58:0);
     line(w/2,y-32,w/2,y+20,ink,4);
     return svg+'<path d="M'+(w/2-12)+' '+(y+15)+'h24l-12 20Z" fill="'+ink+'"/></svg>';
   }
@@ -1640,7 +1669,188 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       t(530,270,above,17,muted)+t(530,316,symbol,36,purple)+t(530,351,below,17,muted)+
       t(530,540,note,18,ink)+t(530,568,'R₁ · chaîne côté 5′     /     R₂ · reste du brin côté 3′     /     Schéma de connectivité simplifié',16,muted,500)+'</svg>';
   }
+  // Atom indices stay fixed. Only O and H may change formal charge here.
+  function labBalance(g){
+    const labels=g.products||g.atoms;
+    const q=v=>({'O⁻':-1,'S⁻':-1,'N⁺':1,'O⁺':1,'H⁺':1,'D²⁻':-2}[v]||0);
+    const total=a=>a.reduce((n,x)=>n+q(x),0);
+    if(labels.length!==g.atoms.length||labels.some((x,i)=>x!==g.atoms[i]&&
+      ![['O','O⁻'],['H','H⁺']].some(pair=>pair.includes(x)&&pair.includes(g.atoms[i]))))throw Error('Inventaire atomique incohérent.');
+    if(total(labels)!==total(g.atoms))throw Error('Charge totale non conservée.');
+    return total(labels);
+  }
+  function labPhosphate(chain,mode){
+    // D is the diphosphate remainder, EXCLUDING the terminal bridging oxygen.
+    const hydro=mode==='hydro',remove=mode==='remove';
+    const atoms=[chain,'O','H',remove?'H':'D²⁻','O','P','O','O⁻','O⁻'];
+    const products=atoms.slice();
+    const before={xy:[[0,1],[1,1],[2,1],[4,1],[5,1],[6,1],[6,0],[6,2],[7,1]],bonds:[]};
+    const after={xy:[[0,1],[1,1],[8,1],[5,1],[6,1],[2,1],[2,0],[2,2],[3,1]],bonds:[]};
+    const shared=[[0,1,1],[3,4,1],[5,6,2],[5,7,1],[5,8,1]];
+    before.bonds=[...shared,[1,2,1],[4,5,1]];
+    after.bonds=[...shared,[1,5,1]];
+    if(remove){
+      after.xy[2]=[7,1];after.bonds.push([4,2,1]);
+      return {atoms,before:after,after:before};
+    }
+    products[4]='O⁻';products[2]='H⁺';
+    if(hydro&&chain!=='H')throw Error('Eau attendue.');
+    return {atoms,products,before,after};
+  }
+  function labGraph(id){
+    if(id.startsWith('kin')||id.startsWith('phos')){
+      const type=Number(id.slice(-1)),shift=type===2?2:1;
+      const g=labPhosphate(['CH₂','CH','C₆H₄'][type],id.startsWith('kin')?'add':'remove');
+      for(const labels of [g.atoms,g.products].filter(Boolean)){
+        labels.push('R₁');if(type)labels.push(type===1?'CH₃':'CH₂');
+      }
+      for(const side of [g.before,g.after]){
+        side.xy.forEach(p=>p[0]+=shift);
+        side.xy.push([0,1]);
+        if(type===2){side.xy.push([1,1]);side.bonds.push([9,10,1],[10,0,1])}
+        else {side.bonds.push([9,0,1]);if(type===1){side.xy.push([1,0]);side.bonds.push([0,10,1])}}
+      }
+      return g;
+    }
+    if(['atp','gtp'].includes(id))return labPhosphate('H','hydro');
+    if(id==='ss')return rxTemplate('disulfure');
+    if(['ester','amide','thio'].includes(id)){
+      const g=rxTemplate('ester');g.atoms[3]=({ester:'O',amide:'NH',thio:'S'})[id];return g;
+    }
+    if(!/^[GA]{2}[+-]$/.test(id))throw Error('Bilan inconnu.');
+    const g=rxTemplate('peptide');
+    for(const [j,k] of [[0,2],[1,12]])g.atoms[k]=id[j]==='G'?'H':'CH₃';
+    if(id.endsWith('-'))[g.before,g.after]=[g.after,g.before];
+    return g;
+  }
+  const labCases=[];
+  function labAdd(id,title,pattern,site,result,example,smiles){
+    labCases.push({id,title,pattern,site,result,example,smiles});
+  }
+  const labSide=['R₁–CH₂','R₁–CH(CH₃)','R₁–CH₂–C₆H₄'];
+  ['sérine','thréonine','tyrosine'].forEach((name,i)=>{
+    const chain=labSide[i],alias=['serine','threonine','tyrosine'][i],smiles=['N[C@@H](CO)C(=O)O','N[C@@H]([C@H](O)C)C(=O)O','N[C@@H](Cc1ccc(O)cc1)C(=O)O'][i];
+    labAdd('kin'+i,'Phosphorylation de la '+name,new RegExp('\\bphosphorylation (?:de (?:la )?|sur (?:la )?)?'+alias+'\\b'),
+      'L’oxygène de la chaîne latérale '+chain+'–OH reçoit le phosphoryle terminal de l’ATP.',
+      'La kinase forme un ester phosphate. ATP⁴⁻ donne ADP³⁻ et un proton est libéré. D²⁻ désigne le reste de l’ADP sans son oxygène terminal.',name+' libre',smiles);
+    labAdd('phos'+i,'Déphosphorylation de la '+name,new RegExp('\\bdephosphorylation (?:de (?:la )?|sur (?:la )?)?'+alias+'\\b'),
+      'La phosphatase hydrolyse la liaison entre l’oxygène de la chaîne latérale et le phosphore.',
+      'La chaîne '+chain+'–OH est restaurée et du phosphate inorganique HPO₄²⁻ est libéré.',name+' libre',smiles);
+  });
+  for(const n of ['ATP','GTP'])labAdd(n.toLowerCase(),'Hydrolyse '+(n==='ATP'?'de l’':'du ')+n,new RegExp('\\bhydrolyse (?:de l |du |d |de )?'+n.toLowerCase()+'\\b'),
+    'L’eau fournit un oxygène au phosphate terminal. La liaison avec l’oxygène du diphosphate est rompue.',
+    n+'⁴⁻ donne '+n[0]+'DP³⁻, HPO₄²⁻ et H⁺. D²⁻ représente le reste de '+n[0]+'DP sans l’oxygène terminal.', 'phosphate libéré','O=P(O)([O-])[O-]');
+  for(const [id,n,product,example,smi] of [
+    ['ester','ester','alcool','acétate d’éthyle','CCOC(=O)C'],
+    ['thio','thioester','thiol','thioacétate de méthyle','CSC(=O)C'],
+    ['amide','amide','amine','N-méthylacétamide','CNC(=O)C']]){
+    labAdd(id,'Hydrolyse · '+n,new RegExp('\\bhydrolyse (?:d un |d une |de l |de |des )?'+n+'s?\\b'),
+      'Repère le carbone du carbonyle. La liaison à son substituant est remplacée par une liaison à l’oxygène de l’eau.',
+      'Le bilan donne un acide carboxylique et '+(id==='amide'?'une amine':'un '+product)+'. Les formes neutres sont conventionnelles.',example,smi);
+  }
+  labAdd('ss','Oxydation · pont disulfure',/\b(?:formation (?:d un |du |de )?pont disulfure|oxydation de deux cysteines)\b/,
+    'Deux fonctions thiol fournissent les deux soufres. H₂O₂ sert ici d’oxydant modèle.',
+    'Un pont S–S relie les deux résidus. Deux molécules d’eau sont formées.','cystéine libre','N[C@@H](CS)C(=O)O');
+  for(const [pair,name] of [['GG','glycylglycine'],['GA','glycylalanine'],['AG','alanylglycine'],['AA','alanylalanine']]){
+    for(const reverse of [false,true]){
+      const op=reverse?'Hydrolyse':'Formation';
+      labAdd(pair+(reverse?'-':'+'),op+' · '+name,new RegExp('\\b'+op.toLowerCase()+' (?:de la |de l |de |d )?'+name+'\\b'),
+        reverse?'La liaison peptidique C–N est la liaison à hydrolyser.':'Le carboxyle du premier acide aminé et l’amine du second définissent le sens N → C.',
+        reverse?'Une molécule d’eau est consommée. Les deux acides aminés sont représentés sous forme neutre.':'Condensation formelle avec libération d’eau. La synthèse ribosomique emploie des substrats activés.',name,
+        'N'+(pair[0]==='G'?'C':'[C@@H](C)')+'C(=O)N'+(pair[1]==='G'?'C':'[C@@H](C)')+'C(=O)O');
+    }
+  }
+  function labFind(value){
+    const q=atlasNorm(value);
+    return labCases.findIndex(c=>c.pattern.test(q)||atlasNorm(c.title)===q);
+  }
+  function labAction(message){
+    if(message.role!=='assistant'||!message.content)return '';
+    const n=labFind(message.content);
+    return n<0?'':'<button type="button" class="copy-msg" data-lab="'+n+'">Voir le bilan · '+esc(labCases[n].title)+'</button>';
+  }
+  let labSession=0;
+  function labReset(){
+    labSession++;
+    $('labPanel').hidden=true;$('labExample').hidden=true;
+    $('labCanvas').replaceChildren();$('labState').textContent='';
+    $('labOpen').setAttribute('aria-pressed','false');
+  }
+  const labStages=['Réactifs','Sites réactifs','Produits','Bilan'];
+  function labShow(n,stage=0){
+    const c=labCases[n];if(!c||!labStages[stage]||rxJob)return;
+    const g=labGraph(c.id),charge=labBalance(g);
+    const subtitle=stage===0?'Molécules de départ':stage===1?'Orange · liaisons rompues':stage===2?'Vert · liaisons formées':'Orange · rupture     /     Vert · formation';
+    const foot=g.atoms.includes('D²⁻')?'D²⁻–O⁻ = '+(c.id==='gtp'?'GDP':'ADP')+'³⁻    ·    Charge totale −4 de chaque côté':'Bilan formel    ·    Valences et inventaire contrôlés';
+    const svg=rxGraph(g,null,{stage,title:c.title,subtitle,foot});
+    if(!rx.open)rx.showModal();
+    rxPresent(svg,'bilan-'+n+'-'+(stage+1),stage<2?c.site:c.result,'Calcul local · Gratuit');
+    for(const id of ['rxC','rxT'])$(id).setAttribute('aria-pressed','false');
+    $('labPanel').hidden=false;$('labExample').hidden=false;
+    $('labOpen').setAttribute('aria-pressed','true');
+    $('labSelect').value=String(n);
+    $('labStages').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===stage)));
+    $('rxTitleLocal').textContent=labStages[stage]+' · '+(stage+1)+' / 4';
+    const key=/^(kin|phos)/.test(c.id)?'R₁ désigne le squelette protéique. ':g.atoms.includes('R₁')?'R₁ et R₂ désignent les fragments inchangés. ':'';
+    const d=g.atoms.includes('D²⁻')?'D²⁻ représente le diphosphate '+(c.id==='gtp'?'de guanosine':'d’adénosine')+' sans son oxygène terminal. ':'';
+    $('rxLegend').textContent=key+d+'Valences des groupes et inventaire vérifiés · Charge représentée '+String(charge).replace('-','−')+' des deux côtés. Bilan simplifié, sans intermédiaires ni stéréochimie.';
+    $('labInspect').textContent='Structure 2D · '+c.example;
+  }
+  $('labSelect').innerHTML=labCases.map((c,i)=>'<option value="'+i+'">'+esc(c.title)+'</option>').join('');
+  $('labSelect').onchange=e=>labShow(Number(e.target.value));
+  $('labOpen').onclick=()=>labShow(Number($('labSelect').value)||0);
+  $('labStages').innerHTML=labStages.map((s,i)=>'<button type="button" data-stage="'+i+'">'+(i+1)+' · '+s+'</button>').join('');
+  $('labStages').onclick=e=>{const b=e.target.closest('button[data-stage]');if(b)labShow(Number($('labSelect').value),Number(b.dataset.stage))};
+  // Optional structure detail. Only curated literals reach the molecular libraries.
+  const labLibs=new Map();
+  function labLoad(url){
+    if(!labLibs.has(url))labLibs.set(url,new Promise((resolve,reject)=>{
+      const s=document.createElement('script');s.src=url;s.async=true;s.referrerPolicy='no-referrer';
+      s.onload=resolve;s.onerror=()=>{labLibs.delete(url);reject(Error('Bibliothèque indisponible.'))};
+      document.head.appendChild(s);
+    }));
+    return labLibs.get(url);
+  }
+  let labKit;
+  async function labMolecule(c,session){
+    const base='https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2025.3.3-1.0.0/dist/';
+    await labLoad(base+'RDKit_minimal.js');
+    if(!labKit)labKit=window.initRDKitModule({locateFile:file=>base+file}).catch(e=>{labKit=null;throw e});
+    const kit=await labKit;
+    if(session!==labSession)return;
+    const mol=kit.get_mol(c.smiles);
+    if(!mol)throw Error('Structure refusée.');
+    try{
+      const block=mol.get_molblock(),img=new Image();
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mol.get_svg(600,280));
+      img.alt=c.example;await img.decode();
+      if(session!==labSession)return;
+      $('labCanvas').replaceChildren(img);
+      $('labState').textContent='RDKit · structure lue. Seconde lecture en cours…';
+      await labLoad('https://cdn.jsdelivr.net/npm/kekule@1.0.2/dist/kekule.min.js');
+      if(session!==labSession)return;
+      const obj=window.Kekule.IO.loadFormatData(block,'mol');
+      if(!obj)throw Error('Seconde lecture impossible.');
+      try{
+        const data=JSON.parse(mol.get_json()).molecules[0];
+        if(obj.getNodeCount()!==data.atoms.length||obj.getConnectorCount()!==data.bonds.length)throw Error('Lectures discordantes.');
+        $('labState').textContent='RDKit et Kekule.js · mêmes nombres d’atomes explicites et de liaisons pour cette structure seule.';
+      }finally{obj.finalize?.()}
+    }finally{mol.delete()}
+  }
+  $('labInspect').onclick=async()=>{
+    const session=++labSession,c=labCases[Number($('labSelect').value)];
+    $('labState').textContent='Chargement des outils de chimie…';
+    $('labCanvas').replaceChildren();
+    let timer;
+    try{await Promise.race([labMolecule(c,session),new Promise((_,reject)=>{timer=setTimeout(reject,30000)})])}
+    catch(e){if(session===labSession){labSession++;$('labState').textContent='Double lecture indisponible. Le bilan local reste accessible.'}}
+    finally{clearTimeout(timer)}
+  };
+  rx.addEventListener('close',()=>{labSession++});
+
   function resetRnaView(){
+    labReset();
     $('rnaSteps').hidden=true;$('rnaReference').hidden=true;
     $('rxRna').setAttribute('aria-pressed','false');
   }
@@ -2139,6 +2349,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
 
   function rxLocalSubject(subject){
     if(matchesRnaMechanism(subject))return showRna();
+    const guided=labFind(subject);
+    if(guided>=0)return labShow(guided);
     const idx=atlasFind(subject);
     if(idx>=0)return atlasDraw(idx);
     const q=subject.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -2214,6 +2426,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     $('rxFilter').value='';$('rxFamily').value='';rxMode('local');$('rxSubject').value=$('input').value.trim();
     $('rxStyle').value='chem';
     if(matchesRnaMechanism($('rxSubject').value))return showRna();
+    const guided=labFind($('rxSubject').value);
+    if(guided>=0)return labShow(guided);
     chooseReaction('rxFree');
     rx.showModal();
   };

@@ -20,11 +20,19 @@ for(const [button,model,limit,goal] of [[null,'openai/gpt-6.2-sol',2048,'300 mot
   newChat();if(button)$(button).onclick();await send(question);
   check(last().messages.at(-1).content===question,'question inchangée '+limit);
   check(last().messages[0].content.split('Distingue ce qui est général de ce qui dépend du sous-type ou des conditions, et ce qui est indispensable de ce qui est facultatif.').length===2,'précision unique '+limit);
-  if(!button)check(last().messages[0].content.length===1784,'prompt court du comparatif');
+  const system=last().messages[0].content;
+  check(system.split(SCIENTIFIC_FRENCH).length===2&&system.includes('Évite les calques de l’anglais'),'français scientifique '+limit);
+  check(system.includes(ABBREVIATION_GUIDE),'développement anglais des sigles '+limit);
+  if(!button)check(system.replace('\n\n'+SCIENTIFIC_FRENCH,'').length===1784,'prompt court du comparatif préservé');
   check(last().model===model&&last().max_tokens===limit,'mode '+limit);
   check(last().messages[0].content.includes(goal)&&last().messages[0].content.includes('Unicode'),'consignes '+limit);
 }
 check(calls.length===3,'aucun appel de titre');
+for(const mode of ['adaptive','expanded','professor','summary']){
+ const english=chatMessagesWithOptions([],false,{mode,english:true})[0].content;
+ check(!english.includes(SCIENTIFIC_FRENCH)&&english.includes('Write the reply in English.'),'anglais conservé '+mode);
+}
+check(!chatMessagesWithOptions([],true,{mode:'adaptive'}).length,'traitement interne du document inchangé');
 pendingFiles=[{name:'dossier',text:'DONNEES_DU_FIL_A'}];newChat();await send('B');
 check(last().messages.at(-1).content==='B','isolation des documents');
 check(last().model===DEFAULT_CHAT_MODEL,'nouveau fil');
@@ -50,6 +58,7 @@ check(last().messages.length===2,'question en échec exclue');
 newChat();for(let i=0;i<6;i++)await send('Q'+i);
 cfg.deepResearch=true;await ask(false,STUDY_TASKS.summary,null,null,'summary');
 check(!last().tools&&last().model===SUMMARY_MODEL&&last().messages.length===14,'synthèse sur tout le fil');
+check(last().messages[0].content.includes(SCIENTIFIC_FRENCH),'synthèse en français scientifique');
 compactChat=activeId;await send('suite');
 check(last().messages.length===10&&last().messages[3].content==='Q3','contexte réduit');
 check(last().tools.length===1,'web explicite');

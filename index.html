@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v271 -->
+<!-- SimpleBrain v272 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -245,15 +245,15 @@
   .composer-external-tools{flex-wrap:wrap;min-width:0}
 </style><style>
   .composer-below { container-type:inline-size; flex-wrap:wrap }
-  #solBtn {margin-right:12px;width:auto;padding:0 9px;font:600 13px system-ui;color:#ffb36b;border-color:#805735;background:#332820}
-  #solBtn:hover {border-color:#ffb36b}
-  #solBtn.active {color:#261706;background:#ffb35d;border-color:#ffd09a;box-shadow:none}
+  #ecoBtn {margin-right:12px;width:auto;padding:0 9px;font:600 13px system-ui;color:#ffb36b;border-color:#805735;background:#332820}
+  #ecoBtn:hover {border-color:#ffb36b}
+  #ecoBtn.active {color:#261706;background:#ffb35d;border-color:#ffd09a;box-shadow:none}
   @media(max-width:1100px),(pointer:coarse){
-    #solBtn {width:32px;padding:0;font-size:13px}
+    #ecoBtn {width:32px;padding:0;font-size:13px}
 
   }
   @media(max-width:900px),(pointer:coarse){
-    .topbar #solBtn {grid-column:3;grid-row:2;margin-right:0;justify-self:start}
+    .topbar #ecoBtn {grid-column:3;grid-row:2;margin-right:0;justify-self:start}
     .topbar #englishBtn {grid-column:4;grid-row:2}
     .topbar #expandAnswerBtn {grid-column:5}
     .topbar #antiHallucinationBtn {grid-column:6}
@@ -401,7 +401,7 @@
   <main id="mainContent">
     <header class="topbar">
       <button class="icon" id="toggleSidebar" title="Replier ou afficher l’historique" aria-label="Replier ou afficher l’historique" aria-controls="historyPanel" aria-expanded="false">☰</button>
-      <select class="select" id="model" aria-label="Modèle OpenRouter"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button type="button" class="quick-toggle" id="solBtn" aria-label="Activer GPT-6.2 Sol en mode rapide" aria-pressed="false">Sol</button><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button class="quick-toggle" id="expandAnswerBtn" title="Approfondir · 1 200 mots maximum" aria-label="Approfondir · 1 200 mots maximum" aria-pressed="false">📝</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost cost-counters"><span class="cost-counter" id="dailyCost" title="Coût des réponses du jour">$0.00</span><span class="cost-counter" id="monthlyCost" title="Coût cumulé du mois en cours">$0.00</span></div><button class="icon" id="settingsBtn" title="Clés et réglages" aria-label="Clés et réglages">⚙</button>
+      <select class="select" id="model" aria-label="Modèle OpenRouter"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button type="button" class="quick-toggle" id="ecoBtn" aria-label="Activer Muse Ember 1.1 en mode économique" aria-pressed="false">Éco</button><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button class="quick-toggle" id="expandAnswerBtn" title="Approfondir · 1 200 mots maximum" aria-label="Approfondir · 1 200 mots maximum" aria-pressed="false">📝</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost cost-counters"><span class="cost-counter" id="dailyCost" title="Coût des réponses du jour">$0.00</span><span class="cost-counter" id="monthlyCost" title="Coût cumulé du mois en cours">$0.00</span></div><button class="icon" id="settingsBtn" title="Clés et réglages" aria-label="Clés et réglages">⚙</button>
     </header>
     <section class="settings" id="settings">
       <div class="settings-head"><h2>Compte et paramètres</h2><button class="settings-close" id="closeSettings" title="Fermer les réglages" aria-label="Fermer les réglages">×</button></div><p>Les modèles sont accessibles par une passerelle sécurisée. Aucune clé API n’est conservée sur cet appareil.</p>
@@ -440,10 +440,10 @@
       <button type="button" id="verifyLast" hidden title="Relire la dernière réponse scientifique avec GPT-6.2 Sol · un appel payant">Vérifier avec Sol</button>
       <button type="button" id="showContext" title="Aperçu local des instructions et des messages avant envoi">Contexte</button>
       <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
-      <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec Muse Spark 1.3 en un appel">Approfondir</button>
+      <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec GPT-6.1 Terra en un appel">Approfondir</button>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v271</small></section>
+    </div><small class="brainshift-version">Brainshift v272</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -611,7 +611,7 @@
 </dialog>
 <script>
 (async function bootSimpleBrain(){
-  const DEFAULT_CHAT_PROVIDER='openrouter',MISTRAL_DIRECT_PREFIX='mistral-direct/',MISTRAL_DIRECT_MODEL=MISTRAL_DIRECT_PREFIX+'mistral-small-2603',DEFAULT_CHAT_MODEL='meta/muse-ember-1.1',EXPANDED_MODEL='meta/muse-spark-1.3',VERIFY_MODEL='openai/gpt-6.2-sol',STUDY_MODEL='openai/gpt-6.1-terra',REASONING_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
+  const DEFAULT_CHAT_PROVIDER='openrouter',MISTRAL_DIRECT_PREFIX='mistral-direct/',MISTRAL_DIRECT_MODEL=MISTRAL_DIRECT_PREFIX+'mistral-small-2603',DEFAULT_CHAT_MODEL='openai/gpt-6.2-sol',EXPANDED_MODEL='openai/gpt-6.1-terra',PROFESSOR_MODEL='openai/gpt-6.3-astra',ECO_MODEL='meta/muse-ember-1.1',SPARK_MODEL='meta/muse-spark-1.3',VERIFY_MODEL=DEFAULT_CHAT_MODEL,SUMMARY_MODEL=EXPANDED_MODEL,REASONING_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
   const BIOLOGY_AGENT_ID='biology-professor-researcher';
   const BIOLOGY_SPECIAL_MODES=`### 🟡 MODE EXPLIC (questions « explique-moi exhaustivement X avec tous les termes »)
 
@@ -708,9 +708,9 @@ Avant de répondre, vérifie silencieusement le sens de chaque activation et inh
 
 Relie les bases physiques et chimiques utiles à la structure des acteurs et à leurs interactions. Illustre le dysfonctionnement par un exemple en cancérologie si le lien est établi. Termine par une synthèse. Ne prétends pas avoir consulté un ouvrage indisponible.`;
   const COMPARISON_MODELS=[
-    {provider:'openrouter',model:STUDY_MODEL,label:'GPT-6.1 Terra'},
-    {provider:'openrouter',model:EXPANDED_MODEL,label:'Muse Spark 1.3'},
-    {provider:'openrouter',model:DEFAULT_CHAT_MODEL,label:'Muse Ember 1.1'}
+    {provider:'openrouter',model:SUMMARY_MODEL,label:'GPT-6.1 Terra'},
+    {provider:'openrouter',model:SPARK_MODEL,label:'Muse Spark 1.3'},
+    {provider:'openrouter',model:ECO_MODEL,label:'Muse Ember 1.1'}
   ];
   const ECONOMY_COMPARISON_MODELS=[
     {provider:'openrouter',model:'anthropic/claude-haiku-5.5',label:'Claude Haiku 5.5'},
@@ -720,7 +720,7 @@ Relie les bases physiques et chimiques utiles à la structure des acteurs et à 
   ];
   const MODEL_GROUPS=[
     {label:'──────── OpenAI ────────',models:[{id:'openai/gpt-6.3-astra',label:'GPT-6.3 Astra'},{id:'openai/gpt-6.2-astra-pro',label:'GPT-6.2 Astra Pro'},{id:'openai/gpt-6.2-astra',label:'GPT-6.2 Astra'},{id:'openai/gpt-6.2-sol-pro',label:'GPT-6.2 Sol Pro'},{id:'openai/gpt-6.2-sol',label:'GPT-6.2 Sol'},{id:'openai/gpt-6.1-terra-pro',label:'GPT-6.1 Terra Pro'},{id:'openai/gpt-6.1-terra',label:'GPT-6.1 Terra'},{id:'openai/gpt-6.1-sol-pro',label:'GPT-6.1 Sol Pro'},{id:'openai/gpt-6.1-sol',label:'GPT-6.1 Sol'},{id:'openai/gpt-6-luna-pro',label:'GPT-6 Luna Pro'},{id:'openai/gpt-6-luna',label:'GPT-6 Luna'},{id:'openai/gpt-6-sol-pro',label:'GPT-6 Sol Pro'},{id:'openai/gpt-6-sol',label:'GPT-6 Sol'},{id:'openai/gpt-6-astra-pro',label:'GPT-6 Astra Pro'},{id:'openai/gpt-6-astra',label:'GPT-6 Astra'},{id:'openai/gpt-5.6-luna-pro',label:'GPT-5.6 Luna Pro'},{id:'openai/gpt-5.6-luna',label:'GPT-5.6 Luna'},{id:'openai/gpt-5.6-terra-pro',label:'GPT-5.6 Terra Pro'},{id:'openai/gpt-5.6-terra',label:'GPT-5.6 Terra'},{id:'openai/gpt-5.6-sol-pro',label:'GPT-5.6 Sol Pro'},{id:'openai/gpt-5.6-sol',label:'GPT-5.6 Sol'},{id:'openai/gpt-5.5',label:'GPT-5.5'},{id:'openai/gpt-5.4',label:'GPT-5.4'},{id:'openai/gpt-5.4-mini',label:'GPT-5.4 Mini'},{id:'openai/gpt-5.4-nano',label:'GPT-5.4 Nano'},{id:'openai/gpt-5-mini',label:'GPT-5 Mini'},{id:'openai/gpt-4.1',label:'GPT-4.1'},{id:'openai/gpt-oss-120b',label:'GPT-OSS 120B'},{id:'openai/gpt-oss-20b',label:'GPT-OSS 20B'}]},
-    {label:'────── Google Gemini ──────',models:[{id:'google/gemini-4-neon',label:'Gemini 4 Neon'},{id:'google/gemini-4-hydrogen',label:'Gemini 4 Hydrogen'},{id:'google/gemini-4-carbon',label:'Gemini 4 Carbon'},{id:'google/gemini-4-argon',label:'Gemini 4 Argon'},{id:'google/gemini-3.8-flash',label:'Gemini 3.8 Flash'},{id:'google/gemini-3.7-flash',label:'Gemini 3.7 Flash'},{id:'google/gemini-3.6-flash',label:'Gemini 3.6 Flash'},{id:'google/gemini-3.5-flash',label:'Gemini 3.5 Flash'},{id:'google/gemini-3.5-flash-lite',label:'Gemini 3.5 Flash-Lite'},{id:'google/gemini-3.1-pro-preview',label:'Gemini 3.1 Pro · aperçu'},{id:'google/gemini-3.1-flash-lite',label:'Gemini 3.1 Flash-Lite'},{id:'google/gemini-3-flash-preview',label:'Gemini 3 Flash · aperçu'},{id:'google/gemini-2.5-pro',label:'Gemini 2.5 Pro'},{id:'google/gemini-2.5-flash',label:'Gemini 2.5 Flash'},{id:'google/gemini-2.5-flash-lite',label:'Gemini 2.5 Flash-Lite'}]},
+    {label:'────── Google Gemini ──────',models:[{id:'google/gemini-helium',label:'Gemini Helium'},{id:'google/gemini-4-neon',label:'Gemini 4 Neon'},{id:'google/gemini-4-hydrogen',label:'Gemini 4 Hydrogen'},{id:'google/gemini-4-carbon',label:'Gemini 4 Carbon'},{id:'google/gemini-4-argon',label:'Gemini 4 Argon'},{id:'google/gemini-3.8-flash',label:'Gemini 3.8 Flash'},{id:'google/gemini-3.7-flash',label:'Gemini 3.7 Flash'},{id:'google/gemini-3.6-flash',label:'Gemini 3.6 Flash'},{id:'google/gemini-3.5-flash',label:'Gemini 3.5 Flash'},{id:'google/gemini-3.5-flash-lite',label:'Gemini 3.5 Flash-Lite'},{id:'google/gemini-3.1-pro-preview',label:'Gemini 3.1 Pro · aperçu'},{id:'google/gemini-3.1-flash-lite',label:'Gemini 3.1 Flash-Lite'},{id:'google/gemini-3-flash-preview',label:'Gemini 3 Flash · aperçu'},{id:'google/gemini-2.5-pro',label:'Gemini 2.5 Pro'},{id:'google/gemini-2.5-flash',label:'Gemini 2.5 Flash'},{id:'google/gemini-2.5-flash-lite',label:'Gemini 2.5 Flash-Lite'}]},
     {label:'────── Anthropic Claude ──────',models:[{id:'anthropic/claude-fable-5.2',label:'Claude Fable 5.2'},{id:'anthropic/claude-haiku-5.5',label:'Claude Haiku 5.5'},{id:'anthropic/claude-sonnet-5.5',label:'Claude Sonnet 5.5'},{id:'anthropic/claude-opus-5.5',label:'Claude Opus 5.5'},{id:'anthropic/claude-opus-5',label:'Claude Opus 5'},{id:'anthropic/claude-sonnet-5',label:'Claude Sonnet 5'},{id:'anthropic/claude-opus-4.8',label:'Claude Opus 4.8'},{id:'anthropic/claude-opus-4.7',label:'Claude Opus 4.7'},{id:'anthropic/claude-sonnet-4.6',label:'Claude Sonnet 4.6'},{id:'anthropic/claude-opus-4.6',label:'Claude Opus 4.6'},{id:'anthropic/claude-opus-4.5',label:'Claude Opus 4.5'},{id:'anthropic/claude-haiku-4.5',label:'Claude Haiku 4.5'},{id:'anthropic/claude-sonnet-4.5',label:'Claude Sonnet 4.5'}]},
     {label:'──────── xAI Grok ────────',models:[{id:'x-ai/grok-4.7',label:'Grok 4.7'},{id:'x-ai/grok-4.6',label:'Grok 4.6'},{id:'x-ai/grok-4.5',label:'Grok 4.5'},{id:'x-ai/grok-build-0.1',label:'Grok Build 0.1'},{id:'x-ai/grok-4.3',label:'Grok 4.3'},{id:'x-ai/grok-4.20-multi-agent',label:'Grok 4.20 Multi-Agent'},{id:'x-ai/grok-4.20',label:'Grok 4.20'}]},
     {label:'──── Mistral · API directe ────',models:[{id:MISTRAL_DIRECT_MODEL,label:'Mistral Small 4 · API directe',direct:true}],dynamicMistral:true},
@@ -738,7 +738,7 @@ Relie les bases physiques et chimiques utiles à la structure des acteurs et à 
     'amazon/ergo-1.0':[0.6375,1.988],
     'amazon/nova-2-lite-v1':[.30,2.50],
     'openai/gpt-6.1-terra-pro':[1,5],'openai/gpt-6.1-terra':[1,5],'openai/gpt-6.1-sol-pro':[2,10],'openai/gpt-6.1-sol':[2,10],'openai/gpt-6-luna-pro':[.1,.5],'openai/gpt-6-luna':[.1,.5],'openai/gpt-6-sol-pro':[2,10],'openai/gpt-6-sol':[2,10],'openai/gpt-6-astra-pro':[10,50],'openai/gpt-6-astra':[10,50],'openai/gpt-5.6-luna-pro':[.2,1.2],'openai/gpt-5.6-luna':[.2,1.2],'openai/gpt-5.6-terra-pro':[2,12],'openai/gpt-5.6-terra':[2,12],'openai/gpt-5.6-sol-pro':[4,20],'openai/gpt-5.6-sol':[4,20],'openai/gpt-5.5':[5,30],'openai/gpt-5.4':[2.5,15],'openai/gpt-5.4-mini':[.75,4.5],'openai/gpt-5.4-nano':[.2,1.25],'openai/gpt-5-mini':[.25,2],'openai/gpt-4.1':[2,8],'openai/gpt-oss-120b':[.037,.17],'openai/gpt-oss-20b':[.018,.09],
-    'google/gemini-4-neon':[3,15],'google/gemini-4-hydrogen':[1.5,7.5],'google/gemini-4-carbon':[4,20],'google/gemini-4-argon':[2,10],'google/gemini-3.8-flash':[.75,3.75],'google/gemini-3.1-pro-preview':[2,12],'google/gemini-3.5-flash-lite':[.30,2.50],'google/gemini-3.7-flash':[.75,3.75],'google/gemini-3.6-flash':[.75,3.75],'google/gemini-3.5-flash':[1.50,9],'google/gemini-3.1-flash-lite':[.25,1.50],'google/gemini-3-flash-preview':[.50,3],'google/gemini-2.5-pro':[1.25,10],'google/gemini-2.5-flash':[.30,2.50],'google/gemini-2.5-flash-lite':[.10,.40],
+    'google/gemini-helium':[1.5,7.5],'google/gemini-4-neon':[3,15],'google/gemini-4-hydrogen':[1.5,7.5],'google/gemini-4-carbon':[4,20],'google/gemini-4-argon':[2,10],'google/gemini-3.8-flash':[.75,3.75],'google/gemini-3.1-pro-preview':[2,12],'google/gemini-3.5-flash-lite':[.30,2.50],'google/gemini-3.7-flash':[.75,3.75],'google/gemini-3.6-flash':[.75,3.75],'google/gemini-3.5-flash':[1.50,9],'google/gemini-3.1-flash-lite':[.25,1.50],'google/gemini-3-flash-preview':[.50,3],'google/gemini-2.5-pro':[1.25,10],'google/gemini-2.5-flash':[.30,2.50],'google/gemini-2.5-flash-lite':[.10,.40],
     'anthropic/claude-haiku-5.5':[.1,.5],'anthropic/claude-sonnet-5.5':[2,10],'anthropic/claude-opus-5.5':[4,20],'anthropic/claude-opus-5':[5,25],'anthropic/claude-sonnet-5':[2,10],'anthropic/claude-opus-4.8':[5,25],'anthropic/claude-opus-4.7':[5,25],'anthropic/claude-sonnet-4.6':[3,15],'anthropic/claude-opus-4.6':[5,25],'anthropic/claude-opus-4.5':[5,25],'anthropic/claude-haiku-4.5':[1,5],'anthropic/claude-sonnet-4.5':[3,15],
     'x-ai/grok-4.7':[2,6],'x-ai/grok-4.6':[2,6],'x-ai/grok-4.5':[2,6],'x-ai/grok-build-0.1':[1,2],'x-ai/grok-4.3':[1.25,2.5],'x-ai/grok-4.20-multi-agent':[1.25,2.5],'x-ai/grok-4.20':[1.25,2.5],
     'deepseek/deepseek-v4.1-flash-1214':[.034,.46],
@@ -836,7 +836,7 @@ const {data:{session}}=await sb.auth.getSession();if(!session||session.user?.id!
   cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;
 Object.assign(cfg,{topP:cfg.topP??1,topK:cfg.topK??'',frequencyPenalty:cfg.frequencyPenalty??0,presencePenalty:cfg.presencePenalty??0,seed:cfg.seed??'',deepResearch:cfg.deepResearch??false,reasoningEffort:['auto',...REASONING_LEVELS].includes(cfg.reasoningEffort)?cfg.reasoningEffort:'auto',expandedAnswer:false,english:cfg.english===true||cfg.english==='true',comparisonMode:false,slmComparisonMode:false,agentMode:false,agentPrompt:typeof cfg.agentPrompt==='string'&&cfg.agentPrompt.trim()?cfg.agentPrompt:DEFAULT_BIOLOGY_AGENT_PROMPT,sidebarCollapsed:cfg.sidebarCollapsed??false,sidebarWidth:Number.isFinite(Number(cfg.sidebarWidth))?Number(cfg.sidebarWidth):270});
   function resetChatInstructions(){
-    delete cfg.haikuQuick;cfg.solQuick=false;
+    delete cfg.haikuQuick;delete cfg.solQuick;cfg.ecoQuick=false;
     Object.assign(cfg, {antiHallucination:false, expandedAnswer:false, english:false,
       agentMode:false, ecoProfessor:false, comparisonMode:false, slmComparisonMode:false, deepResearch:false, useSystemPrompt:false});
   }
@@ -1133,14 +1133,14 @@ Sciences et médecine :
   function ratesFor(model,inputTokens=0){const tier=modelEntryFor(LONG_CONTEXT_PRICE,model);if(tier&&Number(inputTokens)>tier.above)return tier.rates;return modelEntryFor(PRICE,model)}
   function applyModelPrice(){const r=ratesFor(cfg.model);if(r){cfg.inputPrice=r[0];cfg.outputPrice=r[1];cfg.pricedModel=cfg.model}else if(isMistralDirectModel(cfg.model)){cfg.inputPrice=0;cfg.outputPrice=0;cfg.pricedModel=cfg.model}}
   const HAIKU_MODEL='anthropic/claude-haiku-5.5';
-  function quickModel(){return cfg.solQuick ? VERIFY_MODEL : DEFAULT_CHAT_MODEL}
-  function resetDefaultChatModel(){cfg.model=cfg.agentMode?(cfg.ecoProfessor?DEFAULT_CHAT_MODEL:STUDY_MODEL):cfg.expandedAnswer?EXPANDED_MODEL:quickModel();cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;applyModelPrice()}
+  function quickModel(){return cfg.ecoQuick ? ECO_MODEL : DEFAULT_CHAT_MODEL}
+  function resetDefaultChatModel(){cfg.model=cfg.agentMode?(cfg.ecoProfessor?ECO_MODEL:PROFESSOR_MODEL):cfg.expandedAnswer?EXPANDED_MODEL:quickModel();cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;applyModelPrice()}
   function normalizeConversationModel(model){let value=String(model||'').replace(/\s+·\s+recherche web\s*$/i,'').trim();if(!value||value==='GPT Image 2')return '';if(/^deepseek[ /]/i.test(value))return DEFAULT_CHAT_MODEL;if(DIRECT_MODEL_MIGRATIONS[value])value=DIRECT_MODEL_MIGRATIONS[value];if(value==='mistralai/mistral-small-2603')value=MISTRAL_DIRECT_MODEL;const list=modelList(),byId=list.find(item=>item.id===value);if(byId)return byId.id;const byLabel=list.find(item=>item.label===value||item.label.replace(/\s+·\s+API directe\s*$/i,'')===value);return byLabel?.id||''}
   function conversationModel(c){const remembered=normalizeConversationModel(c?.lastModel);if(remembered)return remembered;const messages=c?.messages||[];for(let i=messages.length-1;i>=0;i--){const message=messages[i];if(message.role!=='assistant'||message.pending||message.image||message.comparisonGroup)continue;const model=normalizeConversationModel(message.model);if(model)return model}return ''}
   function restoreConversationModel(c){pendingFiles=[];activeAttachments=[];renderAttachments();
     const remembered=conversationModel(c);
-    const model=!remembered||remembered===STUDY_MODEL||remembered===EXPANDED_MODEL?DEFAULT_CHAT_MODEL:remembered;
-    cfg.model=model;cfg.provider=isMistralDirectModel(model)?'mistral':DEFAULT_CHAT_PROVIDER;resetChatInstructions();cfg.solQuick=model===VERIFY_MODEL;applyModelPrice();}
+    const model=!remembered||[PROFESSOR_MODEL,EXPANDED_MODEL,SPARK_MODEL].includes(remembered)?DEFAULT_CHAT_MODEL:remembered;
+    cfg.model=model;cfg.provider=isMistralDirectModel(model)?'mistral':DEFAULT_CHAT_PROVIDER;resetChatInstructions();cfg.ecoQuick=model===ECO_MODEL;applyModelPrice();}
   function pricedUsage(u){if(u?.accountingVersion===1)return u;if(u?.model&&u.model!==cfg.model)return pricedUsageFor(u.model,u);const input=Number(u?.input)||0,tier=modelEntryFor(LONG_CONTEXT_PRICE,cfg.model),tierRates=tier&&input>tier.above?tier.rates:null,automatic=cfg.pricedModel===cfg.model,rates=tierRates&&automatic?tierRates:[Number(cfg.inputPrice),Number(cfg.outputPrice)];return resolveUsageCost(u,rates,Boolean(tierRates&&automatic))}
   function finiteCost(value){if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)&&n>=0?n:null}
   function openRouterUsage(raw={},context={}){raw=raw||{};const detail=raw.cost_details||{},promptCost=finiteCost(detail.upstream_inference_prompt_cost),completionCost=finiteCost(detail.upstream_inference_completions_cost),providerCost=finiteCost(detail.upstream_inference_cost)??(promptCost!==null&&completionCost!==null?promptCost+completionCost:null);return {input:Number(raw.prompt_tokens)||0,output:Number(raw.completion_tokens)||0,routerCost:finiteCost(raw.cost),providerCost,isByok:raw.is_byok===true,routeKnown:typeof raw.is_byok==='boolean',cachedInput:Number(raw.prompt_tokens_details?.cached_tokens)||0,reasoningOutput:Number(raw.completion_tokens_details?.reasoning_tokens)||0,model:context.model,generationIds:context.generationId?[context.generationId]:[]}}
@@ -1255,7 +1255,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function sortModelsByPrice(models){return models.map((model,index)=>({model,index,rates:PRICE[model.id]||null})).sort((a,b)=>{const aOut=Number(a.rates?.[1]),bOut=Number(b.rates?.[1]),aIn=Number(a.rates?.[0]),bIn=Number(b.rates?.[0]);if(Number.isFinite(aOut)!==Number.isFinite(bOut))return Number.isFinite(bOut)?1:-1;if(Number.isFinite(aOut)&&aOut!==bOut)return bOut-aOut;if(Number.isFinite(aIn)&&aIn!==bIn)return bIn-aIn;return a.index-b.index}).map(item=>item.model)}
   function fillModels(){
     const list=modelList();
-    if([DEFAULT_CHAT_MODEL,EXPANDED_MODEL,STUDY_MODEL,VERIFY_MODEL].includes(cfg.model)&&!list.some(m=>m.id===cfg.model)){
+    if([DEFAULT_CHAT_MODEL,EXPANDED_MODEL,PROFESSOR_MODEL,ECO_MODEL].includes(cfg.model)&&!list.some(m=>m.id===cfg.model)){
       list.push({id:cfg.model,label:cfg.model+' · indisponible'});
     }
     if(!list.some(model=>model.id===cfg.model)){
@@ -1300,8 +1300,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function supportedParameters(model){return new Set(openRouterCapabilities.get(model)?.supportedParameters||[])}
   function supportedReasoningEfforts(model){if(isMistralDirectModel(model))return [];const capability=openRouterCapabilities.get(model);if(!capability)return null;const parameters=capability.supportedParameters||[];if(!parameters.includes('reasoning')&&!parameters.includes('reasoning_effort'))return [];const reasoning=capability.reasoning;if(!reasoning||!Object.prototype.hasOwnProperty.call(reasoning,'supported_efforts'))return [];if(reasoning.supported_efforts===null)return [...REASONING_LEVELS];return Array.isArray(reasoning.supported_efforts)?reasoning.supported_efforts.filter(level=>REASONING_LEVELS.includes(level)):[]}
   function reasoningContextModels(){return cfg.comparisonMode?COMPARISON_MODELS.map(item=>item.model):cfg.slmComparisonMode?ECONOMY_COMPARISON_MODELS.map(item=>item.model):[cfg.model]}
-  function updateReasoningControl(){const select=$('reasoningEffort'),hint=$('reasoningHint'),field=$('reasoningField'),models=reasoningContextModels(),sets=models.map(supportedReasoningEfforts),waiting=sets.some(value=>value===null),supported=waiting?null:[...new Set(sets.flat())],comparison=models.length>1,capability=comparison?null:openRouterCapabilities.get(cfg.model),labels={none:'Désactivé',minimal:'Minimal',low:'Faible',medium:'Moyen',high:'Élevé',xhigh:'Très élevé',max:'Maximum'};for(const option of select.options)option.disabled=option.value!=='auto'&&Array.isArray(supported)&&!supported.includes(option.value);if(Array.isArray(supported)&&cfg.reasoningEffort!=='auto'&&!supported.includes(cfg.reasoningEffort)){cfg.reasoningEffort='auto';saveConfig()}select.value=cfg.reasoningEffort;field.style.opacity=Array.isArray(supported)&&!supported.length?'.65':'1';if(supported===null)hint.textContent='Automatique utilise le niveau recommandé ; les capacités seront vérifiées avec le catalogue OpenRouter.';else if(!supported.length)hint.textContent=comparison?'Aucun modèle de cette comparaison ne propose un niveau d’effort réglable.':'Ce modèle ne propose pas de niveau d’effort réglable.';else{const available=supported.map(level=>labels[level]||level).join(', '),defaultEffort=!comparison&&[DEFAULT_CHAT_MODEL,EXPANDED_MODEL].includes(cfg.model)&&supported.includes('minimal')?'minimal':capability?.reasoning?.default_effort;hint.textContent=comparison?'Niveaux disponibles dans ce groupe ; le choix sera appliqué aux modèles compatibles : '+available:'Niveaux disponibles : '+available+(defaultEffort?` · Par défaut : ${labels[defaultEffort]||defaultEffort}`:'')}}
-  function applyReasoningEffort(body,model){const effort=cfg.reasoningEffort==='auto'&&[DEFAULT_CHAT_MODEL,EXPANDED_MODEL].includes(model)?'minimal':cfg.reasoningEffort,supported=supportedReasoningEfforts(model);if(!effort||effort==='auto'||!Array.isArray(supported)||!supported.includes(effort))return;if(supportedParameters(model).has('reasoning'))body.reasoning={...(body.reasoning||{}),effort};else body.reasoning_effort=effort}
+  function updateReasoningControl(){const select=$('reasoningEffort'),hint=$('reasoningHint'),field=$('reasoningField'),models=reasoningContextModels(),sets=models.map(supportedReasoningEfforts),waiting=sets.some(value=>value===null),supported=waiting?null:[...new Set(sets.flat())],comparison=models.length>1,capability=comparison?null:openRouterCapabilities.get(cfg.model),labels={none:'Désactivé',minimal:'Minimal',low:'Faible',medium:'Moyen',high:'Élevé',xhigh:'Très élevé',max:'Maximum'};for(const option of select.options)option.disabled=option.value!=='auto'&&Array.isArray(supported)&&!supported.includes(option.value);if(Array.isArray(supported)&&cfg.reasoningEffort!=='auto'&&!supported.includes(cfg.reasoningEffort)){cfg.reasoningEffort='auto';saveConfig()}select.value=cfg.reasoningEffort;field.style.opacity=Array.isArray(supported)&&!supported.length?'.65':'1';if(supported===null)hint.textContent='Automatique utilise le niveau recommandé ; les capacités seront vérifiées avec le catalogue OpenRouter.';else if(!supported.length)hint.textContent=comparison?'Aucun modèle de cette comparaison ne propose un niveau d’effort réglable.':'Ce modèle ne propose pas de niveau d’effort réglable.';else{const available=supported.map(level=>labels[level]||level).join(', '),defaultEffort=!comparison&&[ECO_MODEL,SPARK_MODEL].includes(cfg.model)&&supported.includes('minimal')?'minimal':capability?.reasoning?.default_effort;hint.textContent=comparison?'Niveaux disponibles dans ce groupe ; le choix sera appliqué aux modèles compatibles : '+available:'Niveaux disponibles : '+available+(defaultEffort?` · Par défaut : ${labels[defaultEffort]||defaultEffort}`:'')}}
+  function applyReasoningEffort(body,model){const effort=cfg.reasoningEffort==='auto'&&[ECO_MODEL,SPARK_MODEL].includes(model)?'minimal':cfg.reasoningEffort,supported=supportedReasoningEfforts(model);if(!effort||effort==='auto'||!Array.isArray(supported)||!supported.includes(effort))return;if(supportedParameters(model).has('reasoning'))body.reasoning={...(body.reasoning||{}),effort};else body.reasoning_effort=effort}
   function finiteSetting(value,fallback){const number=Number(value);return Number.isFinite(number)?number:fallback}
   function teachingProfile() {
     return {
@@ -1341,11 +1341,11 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     button.setAttribute('aria-label',button.title);
   }
   function updateQuickToggles(){
-    const sol=$('solBtn'),enabled=cfg.model===VERIFY_MODEL&&!cfg.agentMode&&!cfg.expandedAnswer&&!cfg.comparisonMode&&!cfg.slmComparisonMode;
-    sol.classList.toggle('active',enabled);
-    sol.setAttribute('aria-pressed',String(enabled));
-    sol.title=enabled?'GPT-6.2 Sol actif · Revenir à Muse Ember 1.1':'Activer GPT-6.2 Sol · 300 mots maximum';
-    sol.setAttribute('aria-label',sol.title);
+    const ecoButton=$('ecoBtn'),enabled=cfg.model===ECO_MODEL&&!cfg.agentMode&&!cfg.expandedAnswer&&!cfg.comparisonMode&&!cfg.slmComparisonMode;
+    ecoButton.classList.toggle('active',enabled);
+    ecoButton.setAttribute('aria-pressed',String(enabled));
+    ecoButton.title=enabled?'Mode économique actif · Revenir à GPT-6.2 Sol':'Activer Muse Ember 1.1 · 300 mots maximum';
+    ecoButton.setAttribute('aria-label',ecoButton.title);
     updateStudyTools();const english=$('englishBtn'),expand=$('expandAnswerBtn'),anti=$('antiHallucinationBtn'),comparison=$('comparisonBtn'),slmComparison=$('slmComparisonBtn');english.classList.toggle('active',Boolean(cfg.english));english.setAttribute('aria-pressed',String(Boolean(cfg.english)));english.title=cfg.english?'English activé · réponses en anglais':'English désactivé';english.setAttribute('aria-label',english.title);expand.classList.toggle('active',cfg.expandedAnswer);
     expand.setAttribute('aria-pressed',String(cfg.expandedAnswer));
     expand.title=cfg.expandedAnswer?'Approfondir activé · 1 200 mots maximum':'Approfondir · 1 200 mots maximum';
@@ -2938,7 +2938,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     $('studySummary').title=longThread?'Fil long · crée une synthèse Terra pour activer le contexte réduit (un appel payant)':'Créer une fiche de révision avec Terra en un appel';
     $('studyMode').textContent=cfg.comparisonMode||cfg.slmComparisonMode?'Comparaison':cfg.agentMode?(cfg.ecoProfessor?'Professeur éco':'Professeur'):cfg.expandedAnswer?'Approfondi':cfg.model===MISTRAL_DIRECT_MODEL?'Réponse courte':'Adaptatif';
     if(!cfg.comparisonMode&&!cfg.slmComparisonMode){
-      const label=cfg.model===DEFAULT_CHAT_MODEL?'Ember 1.1':cfg.model===EXPANDED_MODEL?'Spark 1.3':cfg.model===VERIFY_MODEL?'Sol':cfg.model===STUDY_MODEL?'Terra':cfg.model===HAIKU_MODEL?'Haiku':modelLabel(cfg.model);
+      const label=cfg.model===ECO_MODEL?'Ember 1.1':cfg.model===SPARK_MODEL?'Spark 1.3':cfg.model===DEFAULT_CHAT_MODEL?'Sol':cfg.model===EXPANDED_MODEL?'Terra':cfg.model===PROFESSOR_MODEL?'Astra':cfg.model===HAIKU_MODEL?'Haiku':modelLabel(cfg.model);
       $('studyMode').textContent+=' · '+label+(cfg.agentMode?' · 1 500–2 500 mots':cfg.expandedAnswer?' · 1 200 mots max.':' · 300 mots max.');
     }
     if(longThread&&!possible)$('studyMode').textContent+=' · fil long, synthèse conseillée';
@@ -2977,6 +2977,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     }
     if (!globalDocument && profile.mode !== 'summary') instructions.push(ABBREVIATION_GUIDE);
     if(!globalDocument)instructions.push('Vérifie les prémisses et les relations de causalité. Distingue faits établis et hypothèses. Signale les incertitudes utiles. Ne fabrique aucune référence.');
+    if (!globalDocument && ['adaptive','expanded','professor'].includes(profile.mode)) instructions[instructions.length-1]+='\nDistingue ce qui est général de ce qui dépend du sous-type ou des conditions, et ce qui est indispensable de ce qui est facultatif.';
     if (profile.rigorous) instructions.push(ANTI_HALLUCINATION_INSTRUCTION);
     if (cfg.useSystemPrompt && cfg.systemPrompt?.trim()) instructions.push(cfg.systemPrompt.trim());
     if (profile.english) instructions.push('Write the reply in English.');
@@ -3024,7 +3025,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(requestController)return;
     const profile=continuation?.usage?.teaching || teachingProfile();
     if(task)Object.assign(profile,{mode:task==='verify'?'adaptive':task,task,shortMistral:false,web:task==='expanded'&&profile.web});
-    const model=continuation?resumeModel(continuation):task==='verify'?VERIFY_MODEL:task==='expanded'?EXPANDED_MODEL:task==='summary'?STUDY_MODEL:cfg.model;
+    const model=continuation?resumeModel(continuation):task==='verify'?VERIFY_MODEL:task==='expanded'?EXPANDED_MODEL:task==='summary'?SUMMARY_MODEL:cfg.model;
     const c=current(),text=task?retryText:retry?(retryText||[...(c?.messages||[])].reverse().find(m=>m.role==='user')?.content||''):$('input').value.trim();if(!text||!c)return;if(!profile.task){if(cfg.agentMode)c.agentId=BIOLOGY_AGENT_ID;c.lastModel=model;}const now=Date.now();if(!retry){c.messages.push({id:crypto.randomUUID(),role:'user',content:text,timestamp:now});if(c.title==='Nouvelle conversation')c.title=fallbackTitle(text);if(!task){$('input').value='';autoGrow()}}if(retry&&retryMessages)c.retryMessages=retryMessages;c.messages.push({id:crypto.randomUUID(),role:'assistant',content:'',pending:true,timestamp:now});const pendingIndex=c.messages.length-1;c.updated=now;render();save();$('send').disabled=true;$('stop').classList.add('active');requestController=new AbortController();renderMessages();
     try{
       const researchUsed=!continuation&&profile.web&&!isMistralDirectModel(model),result=await chatCompletion(c,continuation,profile,model);
@@ -3040,7 +3041,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
 
   function resumeModel(m){
-    return m.usage?.teaching?.model||m.usage?.model||normalizeConversationModel(m.model)||(m.usage?.teaching?.task?STUDY_MODEL:cfg.model)
+    return m.usage?.teaching?.model||m.usage?.model||normalizeConversationModel(m.model)||(m.usage?.teaching?.task?SUMMARY_MODEL:cfg.model)
   }
   function continuationControl(message, index, resumed) {
     if (!hasCutoff(message) || resumed.has(message.id)) return '';
@@ -3316,8 +3317,8 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
     if(e.key==='Enter'&&!e.isComposing){e.preventDefault();applyHistorySearch()}
   };
   $('closeHistory').onclick=()=>{setMobileHistoryOpen(false)};
-  $('solBtn').onclick=()=>{
-    cfg.solQuick=cfg.model!==VERIFY_MODEL||cfg.agentMode||cfg.expandedAnswer||cfg.comparisonMode||cfg.slmComparisonMode;
+  $('ecoBtn').onclick=()=>{
+    cfg.ecoQuick=cfg.model!==ECO_MODEL||cfg.agentMode||cfg.expandedAnswer||cfg.comparisonMode||cfg.slmComparisonMode;
     cfg.comparisonMode=cfg.slmComparisonMode=cfg.expandedAnswer=false;
     setAgentMode(false);
     renderMessages();
@@ -3330,7 +3331,7 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
   $('mainContent').addEventListener('pointerdown',e=>{if(!mobileLayout()||e.target.closest('.topbar'))return;setMobileHistoryOpen(false);if(!e.target.closest('#settings'))$('settings').classList.remove('open')});
   $('toggleSidebar').onclick=()=>{if(mobileLayout()){setMobileHistoryOpen(!$('app').classList.contains('mobile-history-open'));return}cfg.sidebarCollapsed=!cfg.sidebarCollapsed;save();render()};
   $('webToggle').onclick=()=>$('deepResearch').click();
-  $('model').onchange=e=>{cfg.model=e.target.value;cfg.ecoProfessor=cfg.agentMode&&cfg.model===DEFAULT_CHAT_MODEL;cfg.solQuick=cfg.model===VERIFY_MODEL&&!cfg.agentMode&&!cfg.expandedAnswer;cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;updateResearchControl();applyModelPrice();save();setFields();updateQuickToggles();renderMessages()};$('deepResearch').onchange=e=>{cfg.deepResearch=modelSupportsWebResearch(cfg.model)&&e.target.checked;save();updateResearchControl();updateAgentControl();updateParameterSupport()};$('reasoningEffort').onchange=e=>{cfg.reasoningEffort=e.target.value;saveConfig();updateReasoningControl();updateParameterSupport()};
+  $('model').onchange=e=>{cfg.model=e.target.value;cfg.ecoProfessor=cfg.agentMode&&cfg.model===ECO_MODEL;cfg.ecoQuick=cfg.model===ECO_MODEL&&!cfg.agentMode&&!cfg.expandedAnswer;cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;updateResearchControl();applyModelPrice();save();setFields();updateQuickToggles();renderMessages()};$('deepResearch').onchange=e=>{cfg.deepResearch=modelSupportsWebResearch(cfg.model)&&e.target.checked;save();updateResearchControl();updateAgentControl();updateParameterSupport()};$('reasoningEffort').onchange=e=>{cfg.reasoningEffort=e.target.value;saveConfig();updateReasoningControl();updateParameterSupport()};
   $('stop').onclick=()=>requestController?.abort();$('input').oninput=autoGrow;$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}};$('signIn').onclick=signIn;$('signUp').onclick=()=>signUp();$('syncNow').onclick=async()=>{if(activeUser&&loadedCloudUserId!==activeUser.id)return updateAuthUI();try{await pushToCloud();if(activeUser)await loadCosts()}catch(e){setSyncStatus(e.message,true)}};$('signOut').onclick=async()=>{if(requestController||chapterController||rxJob||unsavedChapter)return alert('Arrête la génération avant de te déconnecter.');
     try{clearTimeout(syncTimer);await pushToCloud();await pushCosts()}catch(e){if(!confirm('Sauvegarde en attente. Quitter malgré tout ?'))return}
     const {error}=await sb.auth.signOut();if(error)return setSyncStatus(error.message,true);await updateAuthUI()};sb.auth.onAuthStateChange(()=>setTimeout(updateAuthUI,0));

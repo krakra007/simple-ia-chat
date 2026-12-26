@@ -14,11 +14,33 @@ const tools=appHtml.match(/<dialog id="toolsMenu"[^>]*>([\s\S]*?)<\/dialog>/)[1]
 for(const id of ['notesBtn','promptLibraryBtn','globalDocumentBtn','chapterBtn','labOpen']){
  if(!tools.includes('id="'+id+'"')||!s.includes("$('"+id+"').onclick"))throw Error('Outil sans liaison '+id);
 }
-ctx.ids=ids;ctx.sourceCode=s
+ctx.ids=ids;ctx.sourceCode=s;ctx.appHtml=appHtml
 let passed=0
 ctx.check=(condition,name)=>{if(!condition)throw Error(name);passed++}
 const tests=String.raw`newChat();
 for (const m of MODELS.openrouter) openRouterCapabilities.set(m.id,{supportedParameters:['max_tokens','temperature','tools','reasoning'],reasoning:{supported_efforts:['minimal','low','high']},liveRates:[2,10]});
+{
+ const start=calls.length;
+ updateParameterSupport();
+ for(const [length,option] of lengthOptions){
+   const help=$('tokenHelp').textContent.replace(/[  ]/g,'');
+   check(help.includes(length+'mots→'+option.tokens),'plafond annoncé '+length);
+ }
+ $('autoTokens').onchange({target:{checked:false}});
+ check($('tokenHelp').textContent.includes('manuel')&&!$('maxTokens').readOnly,'plafond manuel');
+ $('autoTokens').onchange({target:{checked:true}});
+ check($('maxTokens').readOnly&&Number($('maxTokens').value)===2048,'plafond auto');
+ $('inputPrice').oninput({target:{value:'4'}});
+ $('outputPrice').oninput({target:{value:'6'}});
+ check(chatRates(cfg.model,100).join(',')==='4,6'&&pricedUsage({input:100,output:100}).cost===0.001,'estimation manuelle');
+ check(pricedUsage({input:100,output:100,routerCost:0.005}).cost===0.005,'montant fournisseur prioritaire');
+ const old=cfg.model;cfg.model='mock/unknown';applyModelPrice();
+ check(cfg.inputPrice===''&&cfg.outputPrice===''&&pricedUsage({input:1,output:2}).cost===null,'aucun tarif hérité');
+ cfg.model=old;applyModelPrice();
+ check(SCIENTIFIC_DRAWING_PAGES.length===2&&appHtml.includes('Trois appels payants sont prévus'),'description infographie');
+ check(appHtml.includes('Effacer l’historique local')&&!appHtml.includes('Supprimer définitivement toutes les conversations'),'effacement local');
+ check(calls.length===start,'réglages sans génération');
+}
 const send=async(question='PTEN')=>{$('input').value=question;await ask();return current().messages.at(-1)};
 const last=()=>calls.at(-1);
 for(const [button,model,limit,goal] of [[null,'meta/muse-ember-1.1',2048,'300 mots'],['expandAnswerBtn','openai/gpt-6.1-terra',3584,'1 200 mots'],['agentBtn','openai/gpt-6.3-astra',6144,'2 500 mots']]){

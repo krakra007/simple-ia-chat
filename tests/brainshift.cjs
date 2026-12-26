@@ -8,6 +8,12 @@ ctx.window=ctx
 
 const ids=[...fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8').split('<script>\n(async function bootSimpleBrain(){')[0].matchAll(/\bid="([a-zA-Z][\w-]*)"/g)].map(m=>m[1]);
 if(new Set(ids).size!==ids.length)throw Error('Identifiant HTML dupliqué');
+const appHtml=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+if(/books(?:Dialog|Open|Input|Form|Close|Request|Status)|bookResults|rag-search|alberts|lodish|weinberg/i.test(appHtml))throw Error('Ancien outil de recherche ou consigne liée à un manuel');
+const tools=appHtml.match(/<dialog id="toolsMenu"[^>]*>([\s\S]*?)<\/dialog>/)[1];
+for(const id of ['notesBtn','promptLibraryBtn','globalDocumentBtn','chapterBtn','labOpen']){
+ if(!tools.includes('id="'+id+'"')||!s.includes("$('"+id+"').onclick"))throw Error('Outil sans liaison '+id);
+}
 ctx.ids=ids;ctx.sourceCode=s
 let passed=0
 ctx.check=(condition,name)=>{if(!condition)throw Error(name);passed++}
@@ -23,7 +29,7 @@ for(const [button,model,limit,goal] of [[null,'meta/muse-ember-1.1',2048,'300 mo
   const system=last().messages[0].content;
   check(system.split(SCIENTIFIC_FRENCH).length===2&&system.includes('Évite les calques de l’anglais'),'français scientifique '+limit);
   check(system.includes(ABBREVIATION_GUIDE),'développement anglais des sigles '+limit);
-  if(!button)check(system.replace('\n\n'+SCIENTIFIC_FRENCH,'').length===1784,'prompt court du comparatif préservé');
+  if(!button)check(system.includes('passage ou le mécanisme étudié')&&system.includes('Ne dépasse jamais 300 mots'),'lecture générale et longueur');
   check(last().model===model&&last().max_tokens===limit,'mode '+limit);
   check(last().messages[0].content.includes(goal)&&last().messages[0].content.includes('Unicode'),'consignes '+limit);
 }

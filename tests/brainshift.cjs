@@ -118,6 +118,37 @@ if(typeof EXPANDED_MODEL!=='undefined'){
  restoreConversationModel({lastModel:SPARK_MODEL});check(cfg.model===DEFAULT_CHAT_MODEL&&quickModel()===ECO_MODEL,'sortie ancien approfondi');
  cfg.solQuick=true;newChat();check(cfg.model===DEFAULT_CHAT_MODEL&&quickModel()===ECO_MODEL&&!cfg.solQuick,'nouveau fil après migration');
 }
+{
+ newChat();
+ check(!ids.includes('words300'),'300 mots sans bouton');
+ const options=[[300,2048],[500,2560],[700,3072],[1000,3584]];
+ for(const [button,model] of [['ecoBtn',ECO_MODEL],['solBtn',SOL_MODEL],['sonnetBtn',SONNET_MODEL],['astraBtn',PROFESSOR_MODEL]]){
+   const selected=cfg.wordLimit;
+   $(button).onclick();
+   check(cfg.wordLimit===selected,'longueur conservée '+button);
+   for(const [n,tokens] of options){
+     const before=calls.length;
+     if(n!==300)$('words'+n).onclick();
+     else if(cfg.wordLimit!==300)$('words'+cfg.wordLimit).onclick();
+     check(calls.length===before&&cfg.model===model,'choix gratuit '+n);
+     await send('ADN génomique et plasmidique');
+     const system=last().messages[0].content;
+     check(last().model===model&&last().max_tokens===tokens&&system.includes('Ne dépasse jamais '+n+' mots')&&(n===300||!system.includes('300 mots')),'modèle et longueur '+button+n);
+   }
+ }
+ for(const n of [1000,700,500]){
+   const before=calls.length;
+   if(cfg.wordLimit!==n)$('words'+n).onclick();
+   $('words'+n).onclick();
+   check(cfg.wordLimit===300&&cfg.model===PROFESSOR_MODEL&&calls.length===before&&chatTokenLimit()===2048,'désélection '+n);
+ }
+ $('words1000').onclick();
+ $('agentBtn').onclick();$('words500').onclick();await send();
+ check(last().max_tokens===6144&&last().messages[0].content.includes('2 500 mots'),'professeur indépendant');
+ $('agentBtn').onclick();check(cfg.wordLimit===1000,'longueur après professeur');
+ cfg.autoTokens=false;cfg.maxTokens=950;check(chatTokenLimit()===950,'plafond manuel prioritaire');cfg.autoTokens=true;
+ newChat();check(cfg.wordLimit===300&&cfg.model===ECO_MODEL,'retour à Ember 300');
+}
 check(resolveUsageCost({routerCost:.002,isByok:true,providerCost:.004}).cost===.006,'clé personnelle');
 check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
 {

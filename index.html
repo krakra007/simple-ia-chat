@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v274 -->
+<!-- SimpleBrain v275 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -247,6 +247,12 @@
   .composer-below { container-type:inline-size; flex-wrap:wrap }
   .quick-models {display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin:6px auto 0}
   .quick-models button {padding:6px clamp(8px,2vw,16px);min-height:34px;background:#292929;color:#ddd;border:1px solid #525252;border-radius:10px;font:600 13px system-ui;cursor:pointer}
+  .quick-models.word-choices {gap:0;max-width:332px;margin-top:5px;border:1px solid #525252;border-radius:10px;overflow:hidden}
+  .word-choices button {flex:1;min-width:0;padding:5px 0;border:0;border-radius:0;font:500 12px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .word-choices button+button {border-left:1px solid #525252}
+  .word-choices button[aria-pressed=true] {background:#cae2ff;color:#11243c;font-weight:700}
+  .word-choices button:focus-visible {outline:2px solid #5daaff;outline-offset:-3px}
+  .word-choices button:not(:disabled):hover {text-decoration:underline}
   .quick-models button:hover {border-color:#a3eddb}
   .quick-models button[aria-pressed=true] {background:#a3eddb;color:#122821;border-color:#a3eddb}
   .quick-models #ecoBtn[aria-pressed=true] {background:#ffb35d;color:#261706;border-color:#ffd09a}
@@ -426,11 +432,16 @@
     </section>
     <div class="chat-workspace" id="chatWorkspace"><div class="conversation-surface">
     <section class="messages" id="messages"></section>
-    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button type="button" class="draw-image" id="reactionBtn" title="Molécules et réactions · Bilans guidés et ARN / ADN" aria-label="Molécules et réactions · Bilans guidés et ARN / ADN"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6-3.5L15 8v7l-6 3.5L3 15zM6 9.5V14m9-6 4-2.5M15 15l4 2.5"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/></svg></button><button type="button" class="draw-image" id="dsBtn" title="DrawScience · Dessiner une demande" aria-label="DrawScience"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1-5L16 4a2.8 2.8 0 0 1 4 4L8 20zM14 6l4 4M4 16l4 4M6 2v8M2 6h8M18 15v6M15 18h6"/></svg></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div id="comparisonLineup" aria-live="polite" hidden></div><div class="quick-models" role="group" aria-label="Modèle de réponse courte">
+    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button type="button" class="draw-image" id="reactionBtn" title="Molécules et réactions · Bilans guidés et ARN / ADN" aria-label="Molécules et réactions · Bilans guidés et ARN / ADN"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6-3.5L15 8v7l-6 3.5L3 15zM6 9.5V14m9-6 4-2.5M15 15l4 2.5"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/></svg></button><button type="button" class="draw-image" id="dsBtn" title="DrawScience · Dessiner une demande" aria-label="DrawScience"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1-5L16 4a2.8 2.8 0 0 1 4 4L8 20zM14 6l4 4M4 16l4 4M6 2v8M2 6h8M18 15v6M15 18h6"/></svg></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div id="comparisonLineup" aria-live="polite" hidden></div><div class="quick-models" role="group" aria-label="Modèle de réponse">
       <button type="button" id="ecoBtn">Ember</button>
       <button type="button" id="solBtn">Sol</button>
       <button type="button" id="sonnetBtn">Sonnet</button>
       <button type="button" id="astraBtn">Astra</button>
+    </div>
+    <div class="quick-models word-choices" role="group" aria-label="Longueur maximale de la réponse. Aucune sélection correspond à 300 mots. Cliquez à nouveau pour revenir à 300 mots.">
+      <button type="button" id="words500" aria-pressed="false">500 mots</button>
+      <button type="button" id="words700" aria-pressed="false">700 mots</button>
+      <button type="button" id="words1000" aria-pressed="false">1 000 mots</button>
     </div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
       <span id="studyMode"></span>
       <button type="button" id="ecoProfessor" aria-pressed="false" title="Cours de 1 500 à 2 500 mots avec Muse Ember 1.1">Professeur éco</button>
@@ -440,7 +451,7 @@
       <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec GPT-6.1 Terra en un appel">Approfondir</button>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
       <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v274</small></section>
+    </div><small class="brainshift-version">Brainshift v275</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -833,7 +844,7 @@ const {data:{session}}=await sb.auth.getSession();if(!session||session.user?.id!
   cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;
 Object.assign(cfg,{topP:cfg.topP??1,topK:cfg.topK??'',frequencyPenalty:cfg.frequencyPenalty??0,presencePenalty:cfg.presencePenalty??0,seed:cfg.seed??'',deepResearch:cfg.deepResearch??false,reasoningEffort:['auto',...REASONING_LEVELS].includes(cfg.reasoningEffort)?cfg.reasoningEffort:'auto',expandedAnswer:false,english:cfg.english===true||cfg.english==='true',comparisonMode:false,slmComparisonMode:false,agentMode:false,agentPrompt:typeof cfg.agentPrompt==='string'&&cfg.agentPrompt.trim()?cfg.agentPrompt:DEFAULT_BIOLOGY_AGENT_PROMPT,sidebarCollapsed:cfg.sidebarCollapsed??false,sidebarWidth:Number.isFinite(Number(cfg.sidebarWidth))?Number(cfg.sidebarWidth):270});
   function resetChatInstructions(){
-    delete cfg.haikuQuick;delete cfg.solQuick;delete cfg.ecoQuick;cfg.quickChoice=DEFAULT_CHAT_MODEL;
+    delete cfg.haikuQuick;delete cfg.solQuick;delete cfg.ecoQuick;cfg.quickChoice=DEFAULT_CHAT_MODEL;cfg.wordLimit=300;
     Object.assign(cfg, {antiHallucination:false, expandedAnswer:false, english:false,
       agentMode:false, ecoProfessor:false, comparisonMode:false, slmComparisonMode:false, deepResearch:false, useSystemPrompt:false});
   }
@@ -1312,8 +1323,15 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function updateReasoningControl(){const select=$('reasoningEffort'),hint=$('reasoningHint'),field=$('reasoningField'),models=reasoningContextModels(),sets=models.map(supportedReasoningEfforts),waiting=sets.some(value=>value===null),supported=waiting?null:[...new Set(sets.flat())],comparison=models.length>1,capability=comparison?null:openRouterCapabilities.get(cfg.model),labels={none:'Désactivé',minimal:'Minimal',low:'Faible',medium:'Moyen',high:'Élevé',xhigh:'Très élevé',max:'Maximum'};for(const option of select.options)option.disabled=option.value!=='auto'&&Array.isArray(supported)&&!supported.includes(option.value);if(Array.isArray(supported)&&cfg.reasoningEffort!=='auto'&&!supported.includes(cfg.reasoningEffort)){cfg.reasoningEffort='auto';saveConfig()}select.value=cfg.reasoningEffort;field.style.opacity=Array.isArray(supported)&&!supported.length?'.65':'1';if(supported===null)hint.textContent='Automatique utilise le niveau recommandé ; les capacités seront vérifiées avec le catalogue OpenRouter.';else if(!supported.length)hint.textContent=comparison?'Aucun modèle de cette comparaison ne propose un niveau d’effort réglable.':'Ce modèle ne propose pas de niveau d’effort réglable.';else{const available=supported.map(level=>labels[level]||level).join(', '),defaultEffort=!comparison&&[ECO_MODEL,SPARK_MODEL].includes(cfg.model)&&supported.includes('minimal')?'minimal':capability?.reasoning?.default_effort;hint.textContent=comparison?'Niveaux disponibles dans ce groupe ; le choix sera appliqué aux modèles compatibles : '+available:'Niveaux disponibles : '+available+(defaultEffort?` · Par défaut : ${labels[defaultEffort]||defaultEffort}`:'')}}
   function applyReasoningEffort(body,model){const effort=cfg.reasoningEffort==='auto'&&[ECO_MODEL,SPARK_MODEL].includes(model)?'minimal':cfg.reasoningEffort,supported=supportedReasoningEfforts(model);if(!effort||effort==='auto'||!Array.isArray(supported)||!supported.includes(effort))return;if(supportedParameters(model).has('reasoning'))body.reasoning={...(body.reasoning||{}),effort};else body.reasoning_effort=effort}
   function finiteSetting(value,fallback){const number=Number(value);return Number.isFinite(number)?number:fallback}
+  const lengthOptions=new Map([
+    [300,{min:220,tokens:2048}],[500,{min:400,tokens:2560}],
+    [700,{min:550,tokens:3072}],[1000,{min:800,tokens:3584}]
+  ]);
+  const extendedLengths=[...lengthOptions.keys()].filter(n=>n!==300);
+  function wordLimit(profile){return lengthOptions.has(profile.wordLimit)?profile.wordLimit:300}
   function teachingProfile() {
     return {
+      wordLimit:wordLimit(cfg),
       shortMistral: cfg.model===MISTRAL_DIRECT_MODEL && !cfg.comparisonMode && !cfg.slmComparisonMode,
       mode: cfg.agentMode ? 'professor' : cfg.expandedAnswer ? 'expanded' : 'adaptive',
       web: Boolean(cfg.deepResearch), english: Boolean(cfg.english), rigorous: Boolean(cfg.antiHallucination)
@@ -1321,7 +1339,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
   function chatTokenLimit(profile = teachingProfile()) {
     if (!cfg.autoTokens) return Math.min(8192, Math.max(32, Math.floor(finiteSetting(cfg.maxTokens, 4096))));
-    return profile.mode === 'professor' ? 6144 : profile.mode === 'adaptive' ? 2048 : 3584;
+    return profile.mode === 'professor' ? 6144 : profile.mode === 'adaptive' ? lengthOptions.get(wordLimit(profile)).tokens : 3584;
   }
   function applyChatParameters(body, model, direct, limit = chatTokenLimit()) {
     if (direct) {
@@ -2910,7 +2928,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       sum+=(rates[0]*count+rates[1]*limit)/1e6;
     }
     $('showContext').textContent='Contexte ≈ '+count.toLocaleString('fr-FR')+' tokens · '+(priced?'≈ '+formatCost(sum)+' à pleine sortie':'coût variable');
-    $('tokenWarning').textContent=!cfg.autoTokens&&limit<({adaptive:600,expanded:2400,professor:4800})[profile.mode]?'Plafond manuel bas · '+limit+' tokens, coupure possible':'';
+    $('tokenWarning').textContent=!cfg.autoTokens&&limit<({adaptive:2*wordLimit(profile),expanded:2400,professor:4800})[profile.mode]?'Plafond manuel bas · '+limit+' tokens, coupure possible':'';
     return {msgs,targets,limit};
   }
   function queuePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(refreshPreview,200)}
@@ -2925,11 +2943,18 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   };
   function updateStudyTools(){
     const adaptive=!(cfg.agentMode||cfg.expandedAnswer||cfg.comparisonMode||cfg.slmComparisonMode);
+    const words=wordLimit(cfg),labelWords=words.toLocaleString('fr-FR')+' mots';
+    for(const n of extendedLengths){
+      const el=$('words'+n);
+      el.disabled=!!requestController||cfg.agentMode||cfg.expandedAnswer;
+      el.setAttribute('aria-pressed',String(!cfg.agentMode&&!cfg.expandedAnswer&&words===n));
+      el.title=cfg.agentMode||cfg.expandedAnswer?'Le mode actif fixe sa propre longueur':words===n?'Revenir à 300 mots':n.toLocaleString('fr-FR')+' mots maximum · Sélection sans envoi';
+    }
     for(const [button,model,,name] of quickChoices){
       const el=$(button),missing=openRouterModels&&!openRouterModels.some(m=>m.id===model);
       el.disabled=!!requestController||!!missing;
       el.setAttribute('aria-pressed',String(adaptive&&cfg.model===model));
-      el.title=name+(missing?' · Indisponible':' · 300 mots maximum · Sélection sans envoi');
+      el.title=name+(missing?' · Indisponible':' · '+labelWords+' maximum · Sélection sans envoi');
       el.setAttribute('aria-label',el.title);
     }
     const reviewer=quickChoices.find(([,id])=>id===reviewModel());
@@ -2954,7 +2979,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     $('studyMode').textContent=cfg.comparisonMode||cfg.slmComparisonMode?'Comparaison':cfg.agentMode?(cfg.ecoProfessor?'Professeur éco':'Professeur'):cfg.expandedAnswer?'Approfondi':cfg.model===MISTRAL_DIRECT_MODEL?'Réponse courte':'Adaptatif';
     if(!cfg.comparisonMode&&!cfg.slmComparisonMode){
       const label=cfg.model===ECO_MODEL?'Ember 1.1':cfg.model===SPARK_MODEL?'Spark 1.3':cfg.model===SOL_MODEL?'Sol':cfg.model===SONNET_MODEL?'Sonnet':cfg.model===EXPANDED_MODEL?'Terra':cfg.model===PROFESSOR_MODEL?'Astra':cfg.model===HAIKU_MODEL?'Haiku':modelLabel(cfg.model);
-      $('studyMode').textContent+=' · '+label+(cfg.agentMode?' · 1 500–2 500 mots':cfg.expandedAnswer?' · 1 200 mots max.':' · 300 mots max.');
+      $('studyMode').textContent+=' · '+label+(cfg.agentMode?' · 1 500–2 500 mots':cfg.expandedAnswer?' · 1 200 mots max.':' · '+labelWords+' max.');
     }
     if(longThread&&!possible)$('studyMode').textContent+=' · fil long, synthèse conseillée';
     $('verifyLast').hidden=!available||!!(cfg.comparisonMode||cfg.slmComparisonMode)||previous.at(-1)?.role!=='assistant'||!!previous.at(-1)?.image||!!previous.at(-1)?.chapterData;
@@ -2974,7 +2999,10 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('studySummary').onclick=()=>studyAction('summary');
   const SUMMARY_PROMPT = 'Rédige une fiche de révision structurée à partir de tout le fil, y compris les premières questions. Regroupe les notions clés par thème. Relie les acteurs moléculaires, mécanismes et conséquences par des liens de causalité explicites. Indique les conditions, exceptions, corrections, incertitudes et points de vigilance. Termine par les idées essentielles à retenir. Évite les répétitions. Ne prétends pas avoir consulté des documents absents. Utilise uniquement les éléments discutés.';
   const MISTRAL_BRIEF_PROMPT = 'Donne immédiatement l’idée essentielle. Développe brièvement le mécanisme si utile, sans dépasser 300 mots au total. Sans titre, introduction, résumé ni question finale. Pour une comparaison, souligne la différence décisive. Simplifie le mécanisme et omets les détails et exceptions secondaires. Garde les nuances nécessaires pour rester juste. Évite les sigles. Développe uniquement les sigles indispensables à leur première occurrence en anglais entre parenthèses et en italique Markdown. Ne traduis pas les autres termes.';
-  const QUICK_CHAT_PROMPT = 'Commence par répondre directement à la question. Pour expliquer un mécanisme ou une comparaison complexe, vise 220 à 300 mots. Décris les étapes essentielles en expliquant pour chacune comment elle provoque la suivante. Termine par la conséquence concrète et, si cela éclaire le point étudié, un exemple ou une nuance importante. Pour une définition simple ou une précision ciblée, reste plus bref. Respecte les demandes de concision. Évite les répétitions. Ne dépasse jamais 300 mots, titres compris.';
+  function quickPrompt(profile){
+    const words=wordLimit(profile);
+    return `Commence par répondre directement à la question. Pour expliquer un mécanisme ou une comparaison complexe, vise ${lengthOptions.get(words).min} à ${words} mots. Décris les étapes essentielles en expliquant pour chacune comment elle provoque la suivante. Termine par la conséquence concrète et, si cela éclaire le point étudié, un exemple ou une nuance importante. Pour une définition simple ou une précision ciblée, reste plus bref. Respecte les demandes de concision. Évite les répétitions. Ne dépasse jamais ${words} mots, titres compris.`;
+  }
   const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Vise 500 à 1 200 mots pour un approfondissement, sans dépasser 1 200 mots, titres compris. Respecte une demande plus courte.';
   const CHEMISTRY_FORMAT = 'Écris les formules chimiques uniquement avec indices et exposants Unicode (NH₃, Ca²⁺, OH⁻). Ni LaTeX, ni HTML, ni indices ou charges en caractères ASCII.';
 
@@ -2983,12 +3011,12 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   const READING_GUIDE = 'Pour une question de biologie ou de chimie, aide à comprendre le passage étudié (Alberts, Lodish, Weinberg). Cible la difficulté précise. En relance, reprends la dernière étape utile sans répéter le cours. Relie, si pertinent, structure, interaction, modification moléculaire et effet cellulaire. Distingue faits, modèles simplifiés et hypothèses. Ne prétends pas avoir lu une source indisponible.';
   function chatMessagesWithOptions(history, globalDocument = false, profile = teachingProfile()) {
     const instructions = [];
-    const brief = profile.shortMistral && profile.mode==='adaptive';
+    const brief = profile.shortMistral && profile.mode==='adaptive' && wordLimit(profile)===300;
     if (!globalDocument && brief) instructions.push(MISTRAL_BRIEF_PROMPT, CHEMISTRY_FORMAT);
     else if (!globalDocument) {
       if (profile.mode === 'summary') instructions.push(SUMMARY_PROMPT, CHEMISTRY_FORMAT);
       else if (profile.mode === 'professor') instructions.push(cfg.agentPrompt?.trim() || DEFAULT_BIOLOGY_AGENT_PROMPT, CHEMISTRY_FORMAT, PROFESSOR_GUIDE);
-      else instructions.push(profile.mode === 'expanded' ? EXPANDED_CHAT_PROMPT : QUICK_CHAT_PROMPT, CHEMISTRY_FORMAT);
+      else instructions.push(profile.mode === 'expanded' ? EXPANDED_CHAT_PROMPT : quickPrompt(profile), CHEMISTRY_FORMAT);
       if(profile.mode==='adaptive'||profile.mode==='expanded') instructions.push(READING_GUIDE);
     }
     if (!globalDocument && profile.mode !== 'summary') instructions.push(ABBREVIATION_GUIDE);
@@ -3334,6 +3362,12 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
     if(e.key==='Enter'&&!e.isComposing){e.preventDefault();applyHistorySearch()}
   };
   $('closeHistory').onclick=()=>{setMobileHistoryOpen(false)};
+  for(const words of extendedLengths)$('words'+words).onclick=()=>{
+    if(requestController||cfg.agentMode||cfg.expandedAnswer)return;
+    cfg.wordLimit=cfg.wordLimit===words?300:words;
+    updateParameterSupport();
+    updateStudyTools();
+  };
   for(const [button,model] of quickChoices)$(button).onclick=()=>{
     if(requestController||$(button).disabled)return;
     rememberQuick(model);

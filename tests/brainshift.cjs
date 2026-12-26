@@ -11,7 +11,7 @@ if(new Set(ids).size!==ids.length)throw Error('Identifiant HTML dupliqué');
 const appHtml=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
 if(/books(?:Dialog|Open|Input|Form|Close|Request|Status)|bookResults|rag-search|alberts|lodish|weinberg/i.test(appHtml))throw Error('Ancien outil de recherche ou consigne liée à un manuel');
 const tools=appHtml.match(/<dialog id="toolsMenu"[^>]*>([\s\S]*?)<\/dialog>/)[1];
-for(const id of ['notesBtn','promptLibraryBtn','globalDocumentBtn','chapterBtn','labOpen']){
+for(const id of ['notesBtn','promptLibraryBtn','globalDocumentBtn','chapterBtn']){
  if(!tools.includes('id="'+id+'"')||!s.includes("$('"+id+"').onclick"))throw Error('Outil sans liaison '+id);
 }
 ctx.ids=ids;ctx.sourceCode=s;ctx.appHtml=appHtml
@@ -100,14 +100,16 @@ cfg.autoTokens=true;newChat();$('model').onchange({target:{value:HAIKU_MODEL}});
 check(cfg.model===HAIKU_MODEL&&modelList().some(m=>m.id===HAIKU_MODEL),'Haiku disponible dans le menu');
 openRouterCapabilities.set(HAIKU_MODEL,{supportedParameters:[]});
 const count=calls.length;await send();check(calls.length===count,'modèle sans limite bloqué');
-activeUser={id:'mock'};cfg.slmComparisonMode=true;await send();
-check(calls.length===count+3&&calls.slice(count).every(b=>b.max_tokens===2048),'comparaison partiellement bloquée');
-cfg.slmComparisonMode=false;cfg.comparisonMode=true;await send();
-check(calls.length===count+6,'comparaison de trois modèles');
-if(typeof EXPANDED_MODEL!=='undefined'){
- check(calls.slice(-3).map(b=>b.model).join(',')==='openai/gpt-6.1-terra,meta/muse-spark-1.3,meta/muse-ember-1.1','comparaison scientifique');
- check(calls.slice(-2).every(b=>b.reasoning.effort==='minimal'),'raisonnement des deux Muse');
- newChat();await send();
+activeUser={id:'mock'};
+for(const id of ['labOpen','comparisonBtn','slmComparisonBtn','comparisonLineup'])check(!ids.includes(id),'contrôle retiré '+id);
+check(!appHtml.includes('Laboratoire IA')&&appHtml.includes('Réglages avancés'),'menus simplifiés');
+newChat();cfg.comparisonMode=cfg.slmComparisonMode=true;await send();
+check(calls.length===count+1&&last().model===ECO_MODEL,'un seul appel malgré les anciens réglages');
+newChat();check(!('comparisonMode' in cfg)&&!('slmComparisonMode' in cfg),'anciens réglages supprimés');
+const archive=comparisonHistory([{role:'user',content:'Question'},...['A','B'].map(modelLabel=>({role:'assistant',content:'Réponse',modelLabel,comparisonGroup:'ancien'}))]);
+check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content.includes('[B]'),'historique des comparaisons conservé');
+{
+ await send();
  check(last().model===ECO_MODEL&&last().reasoning.effort==='minimal','Ember adaptatif');
  await studyAction('expanded');check(last().model==='openai/gpt-6.1-terra'&&!last().reasoning&&last().max_tokens===3584,'approfondir la réponse');
  await studyAction('verify');check(last().model==='openai/gpt-6.2-sol'&&last().max_tokens===2048&&!last().tools&&last().messages.at(-1).content.includes('Vérifie'),'vérification Sol');

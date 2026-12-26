@@ -15,7 +15,7 @@ const tests=String.raw`newChat();
 for (const m of MODELS.openrouter) openRouterCapabilities.set(m.id,{supportedParameters:['max_tokens','temperature','tools','reasoning'],reasoning:{supported_efforts:['minimal','low','high']},liveRates:[2,10]});
 const send=async(question='PTEN')=>{$('input').value=question;await ask();return current().messages.at(-1)};
 const last=()=>calls.at(-1);
-for(const [button,model,limit,goal] of [[null,'openai/gpt-6.2-sol',2048,'300 mots'],['expandAnswerBtn','openai/gpt-6.1-terra',3584,'1 200 mots'],['agentBtn','openai/gpt-6.3-astra',6144,'2 500 mots']]){
+for(const [button,model,limit,goal] of [[null,'meta/muse-ember-1.1',2048,'300 mots'],['expandAnswerBtn','openai/gpt-6.1-terra',3584,'1 200 mots'],['agentBtn','openai/gpt-6.3-astra',6144,'2 500 mots']]){
   const question="es topoisomérases récgissent elles avec d'autres moléucles";
   newChat();if(button)$(button).onclick();await send(question);
   check(last().messages.at(-1).content===question,'question inchangée '+limit);
@@ -76,7 +76,7 @@ if(typeof EXPANDED_MODEL!=='undefined'){
  check(calls.slice(-3).map(b=>b.model).join(',')==='openai/gpt-6.1-terra,meta/muse-spark-1.3,meta/muse-ember-1.1','comparaison scientifique');
  check(calls.slice(-2).every(b=>b.reasoning.effort==='minimal'),'raisonnement des deux Muse');
  newChat();await send();
- check(last().model==='openai/gpt-6.2-sol'&&!last().reasoning,'Sol adaptatif');
+ check(last().model===ECO_MODEL&&last().reasoning.effort==='minimal','Ember adaptatif');
  await studyAction('expanded');check(last().model==='openai/gpt-6.1-terra'&&!last().reasoning&&last().max_tokens===3584,'approfondir la réponse');
  await studyAction('verify');check(last().model==='openai/gpt-6.2-sol'&&last().max_tokens===2048&&!last().tools&&last().messages.at(-1).content.includes('Vérifie'),'vérification Sol');
  check(cfg.model===DEFAULT_CHAT_MODEL,'pas de bascule après vérification');
@@ -91,11 +91,22 @@ if(typeof EXPANDED_MODEL!=='undefined'){
  newChat();await send('début du fil');const id=activeId,start=calls.length;
  $('ecoBtn').onclick();check(calls.length===start&&cfg.model===ECO_MODEL,'activation économique sans appel');
  await send('suite');check(last().model==='meta/muse-ember-1.1'&&last().reasoning.effort==='minimal'&&last().max_tokens===2048,'Ember adaptatif');
- $('ecoBtn').onclick();await send('fin');
- check(last().model===DEFAULT_CHAT_MODEL&&!last().reasoning,'retour à Sol');
+ $('solBtn').onclick();await send('fin');
+ check(last().model===SOL_MODEL&&!last().reasoning,'retour à Sol');
  check(activeId===id&&last().messages[1].content==='début du fil'&&last().messages[3].content==='suite','contexte préservé');
  $('agentBtn').onclick();$('ecoBtn').onclick();check(!cfg.agentMode&&cfg.model===ECO_MODEL,'Professeur vers Ember');
- newChat();check(cfg.model===DEFAULT_CHAT_MODEL,'nouveau fil Sol après Ember');
+ for(const [button,model,review] of [['solBtn',SOL_MODEL,SOL_MODEL],['sonnetBtn','anthropic/claude-sonnet-5.5',SONNET_MODEL],['astraBtn',PROFESSOR_MODEL,PROFESSOR_MODEL],['ecoBtn',ECO_MODEL,SOL_MODEL]]){
+   const count=calls.length;
+   $(button).onclick();$(button).onclick();
+   check(calls.length===count&&cfg.model===model&&activeId===id,'sélection sans envoi '+button);
+   await send('ADN génomique et plasmidique');
+   check(last().model===model&&last().max_tokens===2048&&last().messages[1].content==='début du fil','contexte '+button);
+   await studyAction('verify');
+   check(calls.length===count+2&&last().model===review&&cfg.model===model,'relecture '+button);
+   $('expandAnswerBtn').onclick();$('expandAnswerBtn').onclick();
+   check(cfg.model===model,'retour après approfondissement '+button);
+ }
+ $('astraBtn').onclick();newChat();check(cfg.model===ECO_MODEL,'Ember par défaut après Astra');
 }
 {
  const helium='google/gemini-helium';
@@ -103,9 +114,9 @@ if(typeof EXPANDED_MODEL!=='undefined'){
  $('model').onchange({target:{value:helium}});await send('essai Helium');
  check(last().model===helium,'choix manuel Helium');
  restoreConversationModel({lastModel:helium});check(cfg.model===helium,'reprise Helium');
- restoreConversationModel({lastModel:ECO_MODEL});check(cfg.model===ECO_MODEL&&cfg.ecoQuick,'ancien fil Ember');
- restoreConversationModel({lastModel:SPARK_MODEL});check(cfg.model===DEFAULT_CHAT_MODEL&&!cfg.ecoQuick,'sortie ancien approfondi');
- cfg.solQuick=true;newChat();check(cfg.model===DEFAULT_CHAT_MODEL&&!cfg.ecoQuick&&!cfg.solQuick,'nouveau fil après migration');
+ restoreConversationModel({lastModel:ECO_MODEL});check(cfg.model===ECO_MODEL&&quickModel()===ECO_MODEL,'ancien fil Ember');
+ restoreConversationModel({lastModel:SPARK_MODEL});check(cfg.model===DEFAULT_CHAT_MODEL&&quickModel()===ECO_MODEL,'sortie ancien approfondi');
+ cfg.solQuick=true;newChat();check(cfg.model===DEFAULT_CHAT_MODEL&&quickModel()===ECO_MODEL&&!cfg.solQuick,'nouveau fil après migration');
 }
 check(resolveUsageCost({routerCost:.002,isByok:true,providerCost:.004}).cost===.006,'clé personnelle');
 check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');

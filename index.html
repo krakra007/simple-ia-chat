@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v276 -->
+<!-- SimpleBrain v277 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -272,7 +272,6 @@
   #toolsMenu svg {width:20px;height:20px}
   #toolsMenu #toolsClose {float:right;width:auto;padding:4px 10px;margin:0}
   #toolsMenu h2 {font-size:17px;margin:6px 0 16px}
-  .study-tools #ecoProfessor[aria-pressed="true"] {background:#a3eddb;color:#122821}
   #studyMode {overflow-wrap:anywhere}
   .study-tools {display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font:12px system-ui;color:#bbb}
   .study-tools button {border:1px solid #536762;border-radius:12px;background:#23322f;color:#b5eee0;cursor:pointer;font:inherit;padding:5px 10px;min-height:32px}
@@ -411,14 +410,9 @@
       <button type="button" id="words1000" aria-pressed="false">1 000 mots</button>
     </div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
       <span id="studyMode"></span>
-      <button type="button" id="ecoProfessor" aria-pressed="false" title="Cours de 1 500 à 2 500 mots avec Muse Ember 1.1">Professeur éco</button>
-      <button type="button" id="verifyLast" hidden title="Relire la dernière réponse scientifique avec GPT-6.2 Sol · un appel payant">Vérifier avec Sol</button>
-      <button type="button" id="showContext" title="Aperçu local des instructions et des messages avant envoi">Contexte</button>
       <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
-      <button type="button" hidden id="deepenLast" title="Approfondir la dernière réponse avec GPT-6.1 Terra en un appel">Approfondir</button>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-      <button type="button" hidden id="studySummary" title="Créer une fiche de révision avec Terra en un appel">Synthèse</button>
-    </div><small class="brainshift-version">Brainshift v276</small></section>
+    </div><small class="brainshift-version">Brainshift v277</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -1317,7 +1311,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
   function applyOpenRouterGenerationParameters(body,model,options={}){const capability=openRouterCapabilities.get(model)||{},supported=supportedParameters(model),requestedMax=Math.max(32,finiteSetting(options.maxTokens??cfg.maxTokens,4096)),providerMax=Number(capability.maxCompletionTokens),effectiveMax=Number.isFinite(providerMax)&&providerMax>0?Math.min(requestedMax,providerMax):requestedMax,tokenParameter=supported.has('max_completion_tokens')?'max_completion_tokens':supported.has('max_tokens')?'max_tokens':'';if(tokenParameter)body[tokenParameter]=effectiveMax;if(options.sampling!==false){const values={temperature:finiteSetting(options.temperature??cfg.temperature,.2),top_p:finiteSetting(cfg.topP,1),top_k:cfg.topK===''?null:finiteSetting(cfg.topK,null),frequency_penalty:finiteSetting(cfg.frequencyPenalty,0),presence_penalty:finiteSetting(cfg.presencePenalty,0),seed:cfg.seed===''?null:finiteSetting(cfg.seed,null)};for(const [parameter,value] of Object.entries(values))if(value!==null&&supported.has(parameter))body[parameter]=value;applyReasoningEffort(body,model)}body.provider={...(body.provider||{}),require_parameters:true};return body}
   function applyMistralGenerationParameters(body){body.max_tokens=Math.min(8192,Math.max(32,finiteSetting(cfg.maxTokens,4096)));body.temperature=finiteSetting(cfg.temperature,.2);body.top_p=finiteSetting(cfg.topP,1);if(cfg.topK!=='')body.top_k=finiteSetting(cfg.topK,1);body.frequency_penalty=finiteSetting(cfg.frequencyPenalty,0);body.presence_penalty=finiteSetting(cfg.presencePenalty,0);if(cfg.seed!=='')body.random_seed=finiteSetting(cfg.seed,0);return body}
-  function updateParameterSupport(){queuePreview();
+  function updateParameterSupport(){updateTokenWarning();
     $('autoTokens').checked = cfg.autoTokens;
     $('tokenHelp').textContent=cfg.autoTokens
       ? 'Plafonds automatiques en tokens · '+[...lengthOptions].map(([n,o])=>n.toLocaleString('fr-FR')+' mots → '+o.tokens.toLocaleString('fr-FR')).join(' · ')+' · Approfondir et synthèse → 3 584 · Professeur → 6 144'
@@ -1355,8 +1349,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function setSidebarWidth(value,persist=false){const bounds=sidebarWidthBounds(),width=Math.round(Math.max(bounds.min,Math.min(bounds.max,Number(value)||270)));cfg.sidebarWidth=width;$('app').style.setProperty('--sidebar-width',width+'px');const handle=$('sidebarResizer');handle.setAttribute('aria-valuemin',String(bounds.min));handle.setAttribute('aria-valuemax',String(bounds.max));handle.setAttribute('aria-valuenow',String(width));if(persist)saveConfig()}
   function render(){fillModels();$('useSystemPrompt').checked=cfg.useSystemPrompt;updateAgentControl();setSidebarWidth(cfg.sidebarWidth);$('app').classList.toggle('sidebar-collapsed',Boolean(cfg.sidebarCollapsed));updateResearchControl();updateReasoningControl();updateParameterSupport();updateQuickToggles();renderHistory();renderMessages()}
   function setFields(){$("useSystemPrompt").checked=cfg.useSystemPrompt;for(const k of ['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed','inputPrice','outputPrice','systemPrompt','agentPrompt'])$(k).value=cfg[k]??'';updateResearchControl();updateAgentControl();updateReasoningControl();updateParameterSupport()}
-  function autoGrow(){queuePreview();const t=$('input');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,180)+'px'}
-  function renderAttachments(){queuePreview();const list=$('attachmentList');list.innerHTML=pendingFiles.map((f,i)=>`<div class="attachment-chip"><span>${f.isImage?'🖼️':'📎'} ${esc(f.name)}${esc(f.pagesInfo||'')}</span><button data-remove-file="${i}" title="Retirer">×</button></div>`).join('');list.querySelectorAll('[data-remove-file]').forEach(b=>b.onclick=()=>{pendingFiles.splice(Number(b.dataset.removeFile),1);renderAttachments()})}
+  function autoGrow(){const t=$('input');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,180)+'px'}
+  function renderAttachments(){const list=$('attachmentList');list.innerHTML=pendingFiles.map((f,i)=>`<div class="attachment-chip"><span>${f.isImage?'🖼️':'📎'} ${esc(f.name)}${esc(f.pagesInfo||'')}</span><button data-remove-file="${i}" title="Retirer">×</button></div>`).join('');list.querySelectorAll('[data-remove-file]').forEach(b=>b.onclick=()=>{pendingFiles.splice(Number(b.dataset.removeFile),1);renderAttachments()})}
   async function addFiles(files){const origin=activeId;for(const file of files){if(file.size>5*1024*1024){alert(file.name+' dépasse 5 Mo.');continue}const isImage=file.type.startsWith('image/');const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=no;r.readAsDataURL(file)});let text='',pagesInfo='',ext=file.name.split('.').pop().toLowerCase();try{if(!isImage&&(/^(text\/|application\/json)/.test(file.type)||/\.(txt|csv|md)$/i.test(file.name)))text=await file.text();else if(ext==='docx'&&window.mammoth){const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});text=result.value||''}else if((ext==='xlsx'||ext==='xls')&&window.XLSX){const book=XLSX.read(await file.arrayBuffer(),{type:'array'});text=book.SheetNames.map(name=>'--- Feuille : '+name+' ---\n'+XLSX.utils.sheet_to_csv(book.Sheets[name])).join('\n\n')}else if(ext==='pptx'&&window.JSZip){const zip=await JSZip.loadAsync(await file.arrayBuffer()),slides=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/i.test(n)).sort((a,b)=>Number(a.match(/slide(\d+)/i)[1])-Number(b.match(/slide(\d+)/i)[1]));const all=[];for(const slide of slides){const xml=await zip.files[slide].async('text'),words=[...xml.matchAll(/<a:t[^>]*>([^<]*)<\/a:t>/g)].map(m=>m[1]).filter(Boolean);if(words.length)all.push('--- Diapositive '+slide.match(/slide(\d+)/i)[1]+' ---\n'+words.join(' '))}text=all.join('\n\n')}else if(ext==='pdf'){const pdfjsLib=await getPdfJs(),pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise,pages=[];let start=1,end=pdf.numPages;
         if(end>1){
           const range=prompt('Pages PDF de '+file.name+' (1 à '+end+'). Indique une page ou une plage.', '1-'+end);
@@ -2881,36 +2875,10 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       ...recent.slice(from),...history.slice(i+1)]
   }
   $('compactContext').onclick=()=>{compactChat=compactChat===activeId?null:activeId;updateStudyTools()};
-  let previewTimer;
-  function refreshPreview(){
-    const c=current();if(!c||!$('showContext'))return;
-    const profile=teachingProfile(),comparing=cfg.comparisonMode||cfg.slmComparisonMode;
-    const targets=cfg.comparisonMode?COMPARISON_MODELS:cfg.slmComparisonMode?ECONOMY_COMPARISON_MODELS:[{model:cfg.model}];
-    const draft=$('input').value.trim()+pendingFiles.map(f=>f.text?'\n\n--- '+f.name+' ---\n'+f.text:'\n\n[Fichier joint : '+f.name+' (image à analyser)]').join('');
-    const list=[...c.messages,{role:'user',content:draft}];
-    const msgs=comparing?chatMessagesWithOptions(comparisonHistory(list),false,profile):apiMessages({id:c.id,messages:list},profile);
-    const count=Math.ceil(JSON.stringify(msgs).length/3.5)+4*msgs.length;
-    const limit=chatTokenLimit(profile),unknown=profile.web||pendingFiles.some(f=>f.isImage);
-    let sum=0,priced=!unknown;
-    for(const {model} of targets){
-      const rates=comparing?ratesFor(model,count):chatRates(model,count);
-      if(!rates||model.startsWith('perplexity/')){priced=false;continue}
-      sum+=(rates[0]*count+rates[1]*limit)/1e6;
-    }
-    $('showContext').textContent='Contexte ≈ '+count.toLocaleString('fr-FR')+' tokens · '+(priced?'≈ '+formatCost(sum)+' à pleine sortie':'coût variable');
+  function updateTokenWarning(){
+    const profile=teachingProfile(),limit=chatTokenLimit(profile);
     $('tokenWarning').textContent=!cfg.autoTokens&&limit<({adaptive:2*wordLimit(profile),expanded:2400,professor:4800})[profile.mode]?'Plafond manuel bas · '+limit+' tokens, coupure possible':'';
-    return {msgs,targets,limit};
   }
-  function queuePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(refreshPreview,200)}
-  $('showContext').onclick=()=>{
-    const result=refreshPreview();if(!result)return;
-    const dialog=document.createElement('dialog'),close=document.createElement('button'),pre=document.createElement('pre');
-    dialog.style.cssText='max-width:min(90vw,850px);max-height:80vh;color:#eee;background:#202529;border:1px solid #576968;border-radius:14px;padding:20px';
-    close.textContent='Fermer';close.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();
-    pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 system-ui';
-    pre.textContent='Aperçu local avant envoi · '+result.targets.map(t=>t.model).join(', ')+'\nSortie demandée par modèle · '+result.limit+' tokens\nEstimation indicative sur le texte, hors images, frais annexes et remises.\n\n'+result.msgs.map(m=>m.role.toUpperCase()+'\n'+m.content).join('\n\n');
-    dialog.append(close,pre);document.body.appendChild(dialog);dialog.showModal();
-  };
   function updateStudyTools(){
     const adaptive=!(cfg.agentMode||cfg.expandedAnswer||cfg.comparisonMode||cfg.slmComparisonMode);
     const words=wordLimit(cfg),labelWords=words.toLocaleString('fr-FR')+' mots';
@@ -2927,14 +2895,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       el.title=name+(missing?' · Indisponible':' · '+labelWords+' maximum · Sélection sans envoi');
       el.setAttribute('aria-label',el.title);
     }
-    const reviewer=quickChoices.find(([,id])=>id===reviewModel());
-    $('verifyLast').textContent='Vérifier avec '+reviewer[2];
-    $('verifyLast').title='Relire la dernière réponse avec '+reviewer[3]+' · un appel payant';
-    refreshPreview();
+    updateTokenWarning();
     const c=current(),previous=c?messagesForAPI(c):[];
-    const eco=$('ecoProfessor');
-    eco.setAttribute('aria-pressed',String(!!cfg.ecoProfessor));
-    eco.disabled=!!requestController;eco.hidden=!!(cfg.comparisonMode||cfg.slmComparisonMode);
     $('reuseImage').hidden=!c||!lastImages.has(c.id);
     $('reuseImage').disabled=!!requestController;
     const possible=compactHistory(c,previous)!==previous;
@@ -2943,30 +2905,12 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     compact.textContent=compactChat===activeId?'Contexte réduit':'Contexte intégral';
     compact.title='Bascule entre le fil entier et la dernière synthèse Terra avec trois échanges antérieurs et la suite. Aucun nouvel appel.';
     compact.setAttribute('aria-pressed',String(compactChat===activeId));
-    const available=current()?.messages?.some(m=>m.role==='assistant'&&!m.pending&&!m.failed&&!m.image&&!m.chapterData&&m.content);
-    const longThread=previous.reduce((total,m)=>total+String(m.content||'').length,0)>36000;
-    $('studySummary').title=longThread?'Fil long · crée une synthèse Terra pour activer le contexte réduit (un appel payant)':'Créer une fiche de révision avec Terra en un appel';
     $('studyMode').textContent=cfg.comparisonMode||cfg.slmComparisonMode?'Comparaison':cfg.agentMode?(cfg.ecoProfessor?'Professeur éco':'Professeur'):cfg.expandedAnswer?'Approfondi':cfg.model===MISTRAL_DIRECT_MODEL?'Réponse courte':'Adaptatif';
     if(!cfg.comparisonMode&&!cfg.slmComparisonMode){
       const label=cfg.model===ECO_MODEL?'Ember 1.1':cfg.model===SPARK_MODEL?'Spark 1.3':cfg.model===SOL_MODEL?'Sol':cfg.model===SONNET_MODEL?'Sonnet':cfg.model===EXPANDED_MODEL?'Terra':cfg.model===PROFESSOR_MODEL?'Astra':cfg.model===HAIKU_MODEL?'Haiku':modelLabel(cfg.model);
       $('studyMode').textContent+=' · '+label+(cfg.agentMode?' · 1 500–2 500 mots':cfg.expandedAnswer?' · 1 200 mots max.':' · '+labelWords+' max.');
     }
-    if(longThread&&!possible)$('studyMode').textContent+=' · fil long, synthèse conseillée';
-    $('verifyLast').hidden=!available||!!(cfg.comparisonMode||cfg.slmComparisonMode)||previous.at(-1)?.role!=='assistant'||!!previous.at(-1)?.image||!!previous.at(-1)?.chapterData;
-    $('verifyLast').disabled=Boolean(requestController);
-    for(const id of ['deepenLast','studySummary']){
-      $(id).hidden=!available;
-      $(id).disabled=Boolean(requestController);
-    }
   }
-  function studyAction(mode){
-    if(requestController||$(mode==='summary'?'studySummary':mode==='verify'?'verifyLast':'deepenLast').hidden)return;
-    return ask(false,STUDY_TASKS[mode],null,null,mode);
-  }
-  $('ecoProfessor').onclick=()=>setAgentMode(!cfg.ecoProfessor,!cfg.ecoProfessor);
-  $('verifyLast').onclick=()=>studyAction('verify');
-  $('deepenLast').onclick=()=>studyAction('expanded');
-  $('studySummary').onclick=()=>studyAction('summary');
   const SUMMARY_PROMPT = 'Rédige une fiche de révision structurée à partir de tout le fil, y compris les premières questions. Regroupe les notions clés par thème. Relie les acteurs moléculaires, mécanismes et conséquences par des liens de causalité explicites. Indique les conditions, exceptions, corrections, incertitudes et points de vigilance. Termine par les idées essentielles à retenir. Évite les répétitions. Ne prétends pas avoir consulté des documents absents. Utilise uniquement les éléments discutés.';
   const MISTRAL_BRIEF_PROMPT = 'Donne immédiatement l’idée essentielle. Développe brièvement le mécanisme si utile, sans dépasser 300 mots au total. Sans titre, introduction, résumé ni question finale. Pour une comparaison, souligne la différence décisive. Simplifie le mécanisme et omets les détails et exceptions secondaires. Garde les nuances nécessaires pour rester juste. Évite les sigles. Développe uniquement les sigles indispensables à leur première occurrence en anglais entre parenthèses et en italique Markdown. Ne traduis pas les autres termes.';
   function quickPrompt(profile){
@@ -3358,14 +3302,14 @@ async function askComparison(models){const c=current(),text=$('input').value.tri
     try{clearTimeout(syncTimer);await pushToCloud();await pushCosts()}catch(e){if(!confirm('Sauvegarde en attente. Quitter malgré tout ?'))return}
     const {error}=await sb.auth.signOut();if(error)return setSyncStatus(error.message,true);await updateAuthUI()};sb.auth.onAuthStateChange(()=>setTimeout(updateAuthUI,0));
   document.addEventListener('click',e=>{if(!e.target.closest('.chat-menu-wrap'))closeChatMenus();const send=e.target.closest('#send'),redo=e.target.closest('[data-redo]');if(send){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}else if(redo){e.preventDefault();redoResponse(Number(redo.dataset.redo))}});
-  $('useSystemPrompt').onchange=e=>{cfg.useSystemPrompt=e.target.checked;saveConfig();queuePreview()};
+  $('useSystemPrompt').onchange=e=>{cfg.useSystemPrompt=e.target.checked;saveConfig()};
   $('autoTokens').onchange = e => {
     cfg.autoTokens = e.target.checked;
     $('maxTokens').value = cfg.maxTokens;
     saveConfig();
     updateParameterSupport();
   };
-  for(const k of ['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed','inputPrice','outputPrice','systemPrompt','agentPrompt'])$(k).oninput=e=>{cfg[k]=k==='maxTokens'?Math.min(8192,Math.max(32,Math.floor(Number(e.target.value)||32))):e.target.value;if(k==='inputPrice'||k==='outputPrice')cfg.pricedModel='manual:'+cfg.model;saveConfig();queuePreview();if(['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed'].includes(k))updateParameterSupport()};$('clearAll').onclick=()=>{if(confirm('Effacer les conversations de cet appareil ? Les échanges non synchronisés seront perdus. Les conversations déjà synchronisées pourront réapparaître.')){chats=[];activeId=null;save();newChat()}};
+  for(const k of ['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed','inputPrice','outputPrice','systemPrompt','agentPrompt'])$(k).oninput=e=>{cfg[k]=k==='maxTokens'?Math.min(8192,Math.max(32,Math.floor(Number(e.target.value)||32))):e.target.value;if(k==='inputPrice'||k==='outputPrice')cfg.pricedModel='manual:'+cfg.model;saveConfig();if(['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed'].includes(k))updateParameterSupport()};$('clearAll').onclick=()=>{if(confirm('Effacer les conversations de cet appareil ? Les échanges non synchronisés seront perdus. Les conversations déjà synchronisées pourront réapparaître.')){chats=[];activeId=null;save();newChat()}};
   $('maxTokens').onchange=()=>{ $('maxTokens').value=chatTokenLimit() };
   const baseRenderMessages=renderMessages;renderMessages=function(){baseRenderMessages();const c=current();if(!c?.messages?.length)return;const rows=[...$('messages').querySelectorAll('.row')];c.messages.forEach((m,i)=>{if(!m.image||!rows[i])return;const wrap=rows[i].firstElementChild;if(!wrap)return;const media=document.createElement('div');media.className='generated-image';const image=document.createElement('img');image.src=m.image;image.alt='Image générée — cliquer pour agrandir et zoomer';image.loading='eager';image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-label','Agrandir et zoomer l’image');image.onclick=()=>openImageZoom(m.image,image);image.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openImageZoom(m.image,image)}};const download=document.createElement('a');download.className='download-image';download.href=m.image;const format=DRAW_IMAGE_DATA.exec(m.image)?.[1]?.toLowerCase()||'png';download.download='simplebrain-image.'+format;download.textContent='⇩ Télécharger l’image '+format.toUpperCase();media.append(image,download);const actions=wrap.querySelector('.message-actions');wrap.insertBefore(media,actions);const usage=wrap.querySelector('.usage');if(usage)media.after(usage)});$('messages').scrollTop=$('messages').scrollHeight};
   const renderMessagesWithCodeButtons=renderMessages;renderMessages=function(){renderMessagesWithCodeButtons();const box=$('messages');box.querySelectorAll('.assistant .bubble pre').forEach(pre=>{if(pre.querySelector('.copy-code'))return;const button=document.createElement('button');button.type='button';button.className='copy-code';button.title='Copier la commande';button.setAttribute('aria-label','Copier la commande');button.textContent='⧉';button.onclick=async()=>{try{await navigator.clipboard.writeText(pre.querySelector('code')?.textContent||'');button.textContent='✓';setTimeout(()=>button.textContent='⧉',1000)}catch{button.textContent='!';setTimeout(()=>button.textContent='⧉',1000)}};pre.append(button)})};

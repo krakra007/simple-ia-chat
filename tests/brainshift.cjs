@@ -43,6 +43,10 @@ for (const m of MODELS.openrouter) openRouterCapabilities.set(m.id,{supportedPar
 }
 const send=async(question='PTEN')=>{$('input').value=question;await ask();return current().messages.at(-1)};
 const last=()=>calls.at(-1);
+// Simule les actions historiques pour vérifier la compatibilité des anciens fils.
+const studyAction=mode=>ask(false,STUDY_TASKS[mode],null,null,mode);
+for(const id of ['ecoProfessor','showContext','verifyLast','deepenLast','studySummary'])check(!ids.includes(id),'raccourci retiré '+id);
+for(const id of ['agentBtn','expandAnswerBtn','toolsOpen','reuseImage','compactContext'])check(ids.includes(id),'commande conservée '+id);
 for(const [button,model,limit,goal] of [[null,'meta/muse-ember-1.1',2048,'300 mots'],['expandAnswerBtn','openai/gpt-6.1-terra',3584,'1 200 mots'],['agentBtn','openai/gpt-6.3-astra',6144,'2 500 mots']]){
   const question="es topoisomérases récgissent elles avec d'autres moléucles";
   newChat();if(button)$(button).onclick();await send(question);
@@ -90,7 +94,7 @@ check(last().messages[0].content.includes(SCIENTIFIC_FRENCH),'synthèse en fran�
 compactChat=activeId;await send('suite');
 check(last().messages.length===10&&last().messages[3].content==='Q3','contexte réduit');
 check(last().tools.length===1,'web explicite');
-newChat();cfg.autoTokens=false;cfg.maxTokens=64;refreshPreview();
+newChat();cfg.autoTokens=false;cfg.maxTokens=64;updateTokenWarning();
 check($('tokenWarning').textContent.includes('64'),'alerte plafond manuel');
 cfg.autoTokens=true;newChat();$('model').onchange({target:{value:HAIKU_MODEL}});
 check(cfg.model===HAIKU_MODEL&&modelList().some(m=>m.id===HAIKU_MODEL),'Haiku disponible dans le menu');
@@ -108,7 +112,7 @@ if(typeof EXPANDED_MODEL!=='undefined'){
  await studyAction('expanded');check(last().model==='openai/gpt-6.1-terra'&&!last().reasoning&&last().max_tokens===3584,'approfondir la réponse');
  await studyAction('verify');check(last().model==='openai/gpt-6.2-sol'&&last().max_tokens===2048&&!last().tools&&last().messages.at(-1).content.includes('Vérifie'),'vérification Sol');
  check(cfg.model===DEFAULT_CHAT_MODEL,'pas de bascule après vérification');
- $('ecoProfessor').onclick();await send();
+ setAgentMode(true,true);await send();
  check(last().model===ECO_MODEL&&last().reasoning.effort==='minimal'&&last().max_tokens===6144&&last().messages[0].content.includes('2 500 mots'),'professeur éco');
  $('agentBtn').onclick();await send();check(last().model===PROFESSOR_MODEL&&!last().reasoning,'retour Astra');
  newChat();cfg.reasoningEffort='low';await send();check(last().reasoning.effort==='low','réglage manuel');

@@ -1,7 +1,7 @@
 // Node.js 22+ · node tests/brainshift.cjs · aucun accès réseau
 const fs=require('fs'),vm=require('vm');
 let s=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8').split('<script>\n(async function bootSimpleBrain(){')[1].split('</script>')[0]
-const init="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'mock'}}}}),onAuthStateChange(){}}})}\n window.calls=[];window.reason='stop';window.confirm=()=>true;window.alert=()=>{};\n window.fetch=async (url,o)=>{\n if(!url.endsWith('ai-proxy'))return Response.json({data:[]});\n const {body}=JSON.parse(o.body);calls.push(body);\n if(reason==='fail')return Response.json({error:{message:'failure'}},{status:500});\n if(reason==='eof')return new Response('data: {\"choices\":[{\"delta\":{\"content\":\"fragment\"}}]}\\n\\n');\n return Response.json({id:'sim',choices:[{message:{content:'réponse'},finish_reason:reason}],usage:{prompt_tokens:1000,completion_tokens:200,cost:0.01,is_byok:false}})}";
+const init="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'mock',user:{id:'mock'}}}}),onAuthStateChange(){}}})}\n window.calls=[];window.reason='stop';window.confirm=()=>true;window.alert=()=>{};\n window.fetch=async (url,o)=>{\n if(url.endsWith('/verify-links'))return Response.json({valid:JSON.parse(o.body).urls.map(u=>u.startsWith('https://fr.wikipedia.org/'))});\n if(!url.endsWith('ai-proxy'))return Response.json({data:[]});\n const {body}=JSON.parse(o.body);calls.push(body);\n if(reason==='fail')return Response.json({error:{message:'failure'}},{status:500});\n if(reason==='eof')return new Response('data: {\"choices\":[{\"delta\":{\"content\":\"fragment\"}}]}\\n\\n');\n return Response.json({id:'sim',choices:[{message:{content:'réponse'},finish_reason:reason}],usage:{prompt_tokens:1000,completion_tokens:200,cost:0.01,is_byok:false}})}";
 const el=()=>new Proxy({style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},value:'',children:[],options:[],files:[],querySelectorAll(){return []},querySelector(){return el()},getContext(){return el()}},{get:(o,k)=>k in o?o[k]:()=>{}})
 let nodes={},ctx={innerWidth:1000,console,crypto,URLSearchParams,URL,AbortController,Response,TextDecoder,structuredClone,document:Object.assign(el(),{body:el(),documentElement:el(),createElement:el,getElementById:id=>nodes[id]??=el()}),navigator:{},location:{search:'',href:'https://audit.test/'},localStorage:el(),history:el(),matchMedia:el,addEventListener(){},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},requestAnimationFrame(){},cancelAnimationFrame(){},Option:function(){return el()},Image:function(){return el()},ResizeObserver:function(){return el()}}
 ctx.window=ctx
@@ -81,6 +81,10 @@ check(calls.length===3,'aucun appel de titre');
     await send('Explique le lien entre les deux phénomènes');check(!last().tools,'retour hors ligne '+button);
   }
   check(!wantsWebSources('Explique sans sources')&&wantsWebSources('Peux-tu me donner un lien ?')&&wantsWebSources('Sources ?'),'détection de la demande');
+  const filtered=await verifyReplyLinks({answer:'Texte\n\n### Sources\n1. [KO](https://bad.invalid/dead)\n2. [OK](https://fr.wikipedia.org/wiki/Test)'},new AbortController().signal);
+  check(!filtered.answer.includes('bad.invalid')&&filtered.answer.includes('1. [OK]')&&filtered.answer.includes('écartés'),'filtrage et renumérotation');
+  const none=await verifyReplyLinks({answer:'Réponse [ici](https://bad.invalid/) https://bad.invalid/absent'},new AbortController().signal);
+  check(!none.answer.includes('https:')&&none.answer.includes('Aucun lien vérifiable'),'aucune URL invalide');
   check(answerWithCitations('Essai',[{url:'javascript:bad'}]).includes('aucune référence'),'absence de lien valide');
  }finally{proxyFetch=original;window.confirm=confirmBefore;newChat()}
 }

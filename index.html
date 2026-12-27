@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v281 -->
+<!-- SimpleBrain v282 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -403,7 +403,7 @@
       <span id="studyMode"></span>
       <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-    </div><small class="brainshift-version">Brainshift v281</small></section>
+    </div><small class="brainshift-version">Brainshift v282</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -2914,6 +2914,47 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(!/^\s*#{1,4}\s+Sources\b/im.test(answer)||!sources.some(source=>answer.includes(']('+source.url+')')))answer+='\n\n### Sources\n'+sources.map((source,index)=>`${index+1}. [${source.label}](${source.url})`).join('\n');
     return answer
   }
+  async function verifyReplyLinks(reply,signal){
+    const link=/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"\]]+)/gi;
+    const matches=[...reply.answer.matchAll(link)];
+    if(!matches.length)return reply;
+    const urls=[...new Set(matches.map(m=>m[2]||m[3]).filter(u=>u.length<=2048))].slice(0,8);
+    const valid=new Set(),controller=new AbortController();
+    const abort=()=>controller.abort();
+    signal.addEventListener('abort',abort,{once:true});
+    const timer=setTimeout(abort,10000);
+    try{
+      signal.throwIfAborted();
+      const {data:{session}}=await sb.auth.getSession();
+      if(session?.access_token&&urls.length){
+        const res=await nativeFetch(SUPABASE_URL+'/functions/v1/verify-links',{
+          method:'POST',signal:controller.signal,
+          headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:SUPABASE_KEY},
+          body:JSON.stringify({urls})
+        });
+        if(res.ok){
+          const data=await res.json();
+          if(Array.isArray(data.valid)&&data.valid.length===urls.length)
+            urls.forEach((url,i)=>{if(data.valid[i]===true)valid.add(url)});
+        }
+      }
+    }catch{signal.throwIfAborted()}
+    finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
+    signal.throwIfAborted();
+    if(matches.every(m=>valid.has(m[2]||m[3])))return reply;
+    const cleaned=reply.answer.replace(link,(whole,label,url,raw)=>{
+      if(valid.has(url||raw))return whole;
+      return label&&!/^\d+$/.test(label)?label.replace(/https?:\/\/\S+/gi,''):'';
+    });
+    const [main,...sections]=cleaned.split('\n\n### Sources\n');
+    const numbered=/\[\d+\]\(https?:\/\//i.test(main);
+    const list=sections.join('\n').split('\n').filter(line=>/\]\(https?:\/\//i.test(line))
+      .map((line,i)=>numbered?line:line.replace(/^\d+\./,(i+1)+'.'));
+    reply.answer=main.replace(/Références consultées :\s*$/,'').trim()
+      +(list.length?'\n\n### Sources\n'+list.join('\n'):'')
+      +'\n\n*'+(valid.size?'Certains liens ont été écartés.':'Aucun lien vérifiable.')+' Page inaccessible, site non pris en charge ou contrôle bloqué.*';
+    return reply;
+  }
   async function chatCompletion(c, continuation, profile = teachingProfile(),model=cfg.model){
     const limit = chatTokenLimit(profile);
     const signal=requestController.signal;
@@ -2938,7 +2979,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(!isMistralDirect)body.stream_options={include_usage:true};
     const r=await proxyFetch(isMistralDirect?'mistral-chat':'openrouter-chat',body,signal);
     if(!r.ok){const d=await readJsonResponse(r,'OpenRouter');throw Error(providerErrorMessage(d,r.statusText))}
-    if(isMistralDirect){const d=await readJsonResponse(r,'Mistral'),content=d.choices?.[0]?.message?.content,answer=String(Array.isArray(content)?content.map(x=>x.text||x.content||'').join(''):content||'').trim(),usage=mistralDirectUsage(d.usage,{model:model,generationId:d.id});usage.limit=body.max_tokens;return checkedReply(answer,usage,d.choices?.[0]?.finish_reason||d.choices?.[0]?.native_finish_reason,false)}
+    if(isMistralDirect){const d=await readJsonResponse(r,'Mistral'),content=d.choices?.[0]?.message?.content,answer=String(Array.isArray(content)?content.map(x=>x.text||x.content||'').join(''):content||'').trim(),usage=mistralDirectUsage(d.usage,{model:model,generationId:d.id});usage.limit=body.max_tokens;return verifyReplyLinks(checkedReply(answer,usage,d.choices?.[0]?.finish_reason||d.choices?.[0]?.native_finish_reason,false),signal)}
     let answer='',finishReason='',usage=openRouterUsage(null,{model:body.model}),generationId='',annotations=[],citations=[];
     const collect=d=>{
       if(d.error)throw Error(providerErrorMessage(d));
@@ -2962,7 +3003,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       }
     }
     if(webEnabled&&profile.sourceRequest)answer=answer.replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/gi,'$1').replace(/https?:\/\/\S+/gi,'').trim()||'Aucune explication fournie.';
-    usage.limit=body.max_tokens??body.max_completion_tokens;return checkedReply(answer,usage,finishReason,citedResponse,annotations,citations,isPerplexity)
+    usage.limit=body.max_tokens??body.max_completion_tokens;return verifyReplyLinks(checkedReply(answer,usage,finishReason,citedResponse,annotations,citations,isPerplexity),signal)
   }
   async function fetchOpenRouterPrices(){
     const response=await nativeFetch('https://openrouter.ai/api/v1/models?output_modalities=text',{headers:{Accept:'application/json'}});

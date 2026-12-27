@@ -11,13 +11,15 @@ if(new Set(ids).size!==ids.length)throw Error('Identifiant HTML dupliqué');
 const appHtml=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
 if(/books(?:Dialog|Open|Input|Form|Close|Request|Status)|bookResults|rag-search|alberts|lodish|weinberg/i.test(appHtml))throw Error('Ancien outil de recherche ou consigne liée à un manuel');
 const tools=appHtml.match(/<dialog id="toolsMenu"[^>]*>([\s\S]*?)<\/dialog>/)[1];
-for(const id of ['notesBtn','promptLibraryBtn','globalDocumentBtn','chapterBtn']){
+for(const id of ['notesBtn','globalDocumentBtn','chapterBtn']){
  if(!tools.includes('id="'+id+'"')||!s.includes("$('"+id+"').onclick"))throw Error('Outil sans liaison '+id);
 }
 ctx.ids=ids;ctx.sourceCode=s;ctx.appHtml=appHtml
 let passed=0
 ctx.check=(condition,name)=>{if(!condition)throw Error(name);passed++}
 const tests=String.raw`newChat();
+check(!/promptLibrary|prompt-library|prompt-settings|promptCategories|savedPrompts|prompt_categories|saved_prompts|DEFAULT_SCIENCE_CHECK_PROMPT|Mes prompts/i.test(appHtml),'retrait bibliothèque et synchronisation');
+check(['notesBtn','globalDocumentBtn','chapterBtn','drawImage','drawGemini'].every(id=>typeof $(id).onclick==='function'),'outils de lecture et dessin actifs');
 for (const m of MODELS.openrouter) openRouterCapabilities.set(m.id,{supportedParameters:['max_tokens','temperature','tools','reasoning'],reasoning:{supported_efforts:['minimal','low','medium','high']},liveRates:[2,10]});
 {
  const start=calls.length;

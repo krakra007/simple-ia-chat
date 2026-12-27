@@ -166,7 +166,7 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  check(last().model===SOL_MODEL&&!last().reasoning,'retour à Sol');
  check(activeId===id&&last().messages[1].content==='début du fil'&&last().messages[3].content==='suite','contexte préservé');
  $('agentBtn').onclick();$('ecoBtn').onclick();check(!cfg.agentMode&&cfg.model===ECO_MODEL,'Professeur vers Ember');
- for(const [button,model,review] of [['solBtn',SOL_MODEL,SOL_MODEL],['sonnetBtn','anthropic/claude-sonnet-5.5',SONNET_MODEL],['astraBtn',PROFESSOR_MODEL,PROFESSOR_MODEL],['ecoBtn',ECO_MODEL,SOL_MODEL]]){
+ for(const [button,model,review] of [['solBtn',SOL_MODEL,SOL_MODEL],['heliumBtn','google/gemini-helium',SOL_MODEL],['astraBtn',PROFESSOR_MODEL,PROFESSOR_MODEL],['ecoBtn',ECO_MODEL,SOL_MODEL]]){
    const count=calls.length;
    $(button).onclick();$(button).onclick();
    check(calls.length===count&&cfg.model===model&&activeId===id,'sélection sans envoi '+button);
@@ -181,10 +181,16 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
 }
 {
  const helium='google/gemini-helium';
+ check(ids.filter(id=>['ecoBtn','solBtn','heliumBtn','astraBtn','sonnetBtn'].includes(id)).join(',')==='ecoBtn,heliumBtn,solBtn,astraBtn','ordre des quatre raccourcis');
+ check(modelList().some(m=>m.id===SONNET_MODEL),'Sonnet au catalogue');
+ $('model').onchange({target:{value:SONNET_MODEL}});
+ $('expandAnswerBtn').onclick();$('expandAnswerBtn').onclick();
+ check(cfg.model===SONNET_MODEL&&supportsQuickOptions(cfg.model),'Sonnet conservé après approfondissement');
+
  check(modelList().some(m=>m.id===helium)&&PRICE[helium].join(',')==='1.5,7.5','Helium au catalogue');
  $('model').onchange({target:{value:helium}});await send('essai Helium');
  check(last().model===helium,'choix manuel Helium');
- restoreConversationModel({lastModel:helium});check(cfg.model===helium,'reprise Helium');
+ restoreConversationModel({lastModel:helium});check(cfg.model===helium&&quickModel()===helium,'reprise Helium');
  restoreConversationModel({lastModel:ECO_MODEL});check(cfg.model===ECO_MODEL&&quickModel()===ECO_MODEL,'ancien fil Ember');
  restoreConversationModel({lastModel:SPARK_MODEL});check(cfg.model===DEFAULT_CHAT_MODEL&&quickModel()===ECO_MODEL,'sortie ancien approfondi');
  cfg.solQuick=true;newChat();check(cfg.model===DEFAULT_CHAT_MODEL&&quickModel()===ECO_MODEL&&!cfg.solQuick,'nouveau fil après migration');
@@ -193,7 +199,7 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  newChat();
  check(!ids.includes('words300'),'300 mots sans bouton');
  const options=[[300,2048],[500,2560],[700,3072],[1000,3584]];
- for(const [button,model] of [['ecoBtn',ECO_MODEL],['solBtn',SOL_MODEL],['sonnetBtn',SONNET_MODEL],['astraBtn',PROFESSOR_MODEL]]){
+ for(const [button,model] of [['ecoBtn',ECO_MODEL],['heliumBtn',HELIUM_MODEL],['solBtn',SOL_MODEL],['astraBtn',PROFESSOR_MODEL]]){
    const selected=cfg.wordLimit;
    $(button).onclick();
    check(cfg.wordLimit===selected,'longueur conservée '+button);

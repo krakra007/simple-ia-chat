@@ -60,6 +60,31 @@ for(const [button,model,limit,goal] of [[null,'meta/muse-ember-1.1',2048,'300 mo
   check(last().messages[0].content.includes(goal)&&last().messages[0].content.includes('Unicode'),'consignes '+limit);
 }
 check(calls.length===3,'aucun appel de titre');
+{
+ const original=proxyFetch,confirmBefore=window.confirm;
+ const url='https://fr.wikipedia.org/wiki/Test_(exemple)';
+ try{
+  newChat();const start=calls.length;window.confirm=()=>false;
+  await send('Donne-moi un lien');check(calls.length===start&&$('input').value==='Donne-moi un lien','refus sans dépense');
+  window.confirm=()=>true;
+  proxyFetch=async(action,body,signal)=>{
+    if(!body.tools)return original(action,body,signal);
+    calls.push(body);
+    return Response.json({choices:[{finish_reason:'stop',message:{content:'Explication [Faux](https://inventee.invalid)',annotations:[{url_citation:{url,title:'Exemple'}},{url_citation:{url}}]}}],usage:{cost:0.01}});
+  };
+  for(const [button,model] of quickChoices){
+    newChat();$(button).onclick();
+    const m=await send('Explique ce phénomène et donne-moi un lien Wikipédia.');
+    check(last().model===model&&last().tools?.[0]?.type==='openrouter:web_search'&&last().tools[0].parameters.max_uses===1,'recherche ponctuelle '+button);
+    check(last().messages[0].content.includes('Wikipédia')&&!cfg.deepResearch,'consigne ponctuelle '+button);
+    check(!m.content.includes('inventee')&&markdown(m.content).includes('href="https://fr.wikipedia.org/wiki/Test_%28exemple%29"')&&m.content.split('wikipedia.org').length===2,'lien reçu et unique '+button);
+    await send('Explique le lien entre les deux phénomènes');check(!last().tools,'retour hors ligne '+button);
+  }
+  check(!wantsWebSources('Explique sans sources')&&wantsWebSources('Peux-tu me donner un lien ?')&&wantsWebSources('Sources ?'),'détection de la demande');
+  check(answerWithCitations('Essai',[{url:'javascript:bad'}]).includes('aucune référence'),'absence de lien valide');
+ }finally{proxyFetch=original;window.confirm=confirmBefore;newChat()}
+}
+
 for(const mode of ['adaptive','expanded','professor','summary']){
  const english=chatMessagesWithOptions([],false,{mode,english:true})[0].content;
  check(!english.includes(SCIENTIFIC_FRENCH)&&english.includes('Write the reply in English.'),'anglais conservé '+mode);

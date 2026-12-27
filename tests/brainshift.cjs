@@ -271,69 +271,12 @@ check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');
    check([...doc.document.matchAll(/w:numId w:val="(\d+)"/g)].map(m=>m[1]).join()==='2,2,3,4','listes indépendantes Word');
  }finally{document.createElement=oldCreate}
 }
-{
- const previous=calls.length;
- const prompt='Pourquoi à ph alcaliln l’ARN est hydrolisé ?';
- check(matchesRnaMechanism(prompt),'question ARN avec faute');
- check(matchesRnaMechanism('RNA alkaline hydrolysis'),'anglais');
- check(!matchesRnaMechanism('hydrolyse de l’ATP')&&!matchesRnaMechanism('Transcription de l’ARN'),'autres sujets');
- $('rxArt').firstElementChild={setAttribute(){},viewBox:{baseVal:{width:1060,height:584}}};
- $('input').value=prompt;
- $('reactionBtn').onclick();
- check($('rxLocal').hidden&&!$('rxForm').hidden,'aucune planche ARN automatique');
- $('rxForm').onsubmit({preventDefault(){}});
- check(!$('rnaSteps').hidden&&$('rxLocal').hidden===false,'accès depuis la saisie');
- for(let i=0;i<4;i++){
-   $('rnaSteps').onclick({target:{closest:()=>({dataset:{rnaStep:String(i)}})}});
-   const svg=$('rxArt').innerHTML;
-   check(svg.startsWith('<svg')&&svg.includes(rnaSteps[i][1])&&svg.includes(rnaSteps[i][9]),'planche '+i);
-   check(decodeURIComponent($('rxSave').href.split(',')[1])===svg&&$('rxSave').download==='arn-alcalin-'+(i+1)+'.svg','export '+i);
- }
- check(rnaPlate(1).includes('P–O5′')&&rnaPlate(1).includes('⁻O–CH₂–R₂')&&rnaPlate(1).includes('5′-OH'),'groupe partant');
- check(rnaPlate(2).includes('phosphate en 2′')&&rnaPlate(2).includes('phosphate en 3′'),'produits');
- check(rnaPlate(3).includes('>H</text>')&&rnaPlate(3).includes('Pas de 2′-OH'),'ADN');
- $('rxFree').onclick();
- check($('rnaSteps').hidden&&$('rnaReference').hidden&&!$('rxForm').hidden,'retour au formulaire');
- $('rxEngine').value='local';$('rxSubject').value=prompt+' '.repeat(2600)+'<script>';
- $('rxForm').onsubmit({preventDefault(){}});
- check(!$('rnaSteps').hidden&&!$('rxArt').innerHTML.includes('<script>'),'passage long sans injection');
- $('rxT').onclick();
- check($('rnaSteps').hidden&&$('rxSave').download==='dimere-thymines.svg','retour aux schémas classiques');
- $('rxRna').onclick();
- check(!$('rnaSteps').hidden,'raccourci manuel');
- check(calls.length===previous,'aucun appel IA');
-}
-{
- $('rxLabOpen').onclick();check(!$('labPanel').hidden,'accès direct aux bilans');
- const previous=calls.length;
- check(labCases.length===20&&new Set(labCases.map(c=>c.id)).size===20,'catalogue');
- for(const [i,c] of labCases.entries()){
-   const g=labGraph(c.id);
-   check(Number.isInteger(labBalance(g))&&labFind(c.title)===i,'inventaire '+c.title);
-   for(let j=0;j<4;j++){
-     labShow(i,j);
-     const svg=$('rxArt').innerHTML;
-     check(!$('labPanel').hidden&&svg.includes(c.title)&&svg.endsWith('</svg>')&&$('rxSave').download==='bilan-'+i+'-'+(j+1)+'.svg','bilan '+i+' étape '+j);
-   }
- }
- const bad=(g)=>{try{rxGraph(g,null,{stage:3});return false}catch{return true}};
- const q=labGraph('kin0');q.products[2]='H';check(bad(q),'charge');
- const wrong=labGraph('kin1');wrong.products[3]='C';check(bad(wrong),'inventaire altéré');
- const v=labGraph('kin2');v.after.bonds.pop();check(bad(v),'valence');
- check(labFind('Phosphorylation de la sérine par une kinase')===0&&labFind('déphosphorylation de la sérine')===1,'sens du transfert');
- check(labFind('hydrolyse de l’ATP')===6&&labFind('hydrolyse du GTP')===7,'nucléotides');
- $('input').value='phosphorylation de la sérine';$('reactionBtn').onclick();
- check($('rxLocal').hidden&&!$('rxForm').hidden,'aucun bilan automatique');
- $('rxForm').onsubmit({preventDefault(){}});
- check(!$('labPanel').hidden&&$('labSelect').value==='0','ouverture depuis le chat');
- $('rxRna').onclick();check($('labPanel').hidden&&!$('rnaSteps').hidden,'retour ARN');
- check(previous===calls.length,'bilans sans API');
-}
+check(!ids.includes('reactionBtn')&&!ids.includes('reactionDialog')&&!appHtml.includes('Molécules et réactions')&&!sourceCode.includes('reactionInstruction'),'retrait de Molécules et réactions');
 check(!ids.includes('mechBtn')&&!ids.includes('mechDialog')&&!sourceCode.includes('data-mechanism')&&typeof mechGenerate==='undefined','retrait de la fiole et des raccourcis');
-check(['drawImage','drawGemini','reactionBtn'].every(id=>ids.includes(id)),'conservation des trois autres outils de dessin');
+check(['drawImage','drawGemini'].every(id=>ids.includes(id)),'conservation des deux outils de dessin');
 check(!ids.includes('dsBtn')&&!ids.includes('dsDialog')&&!appHtml.includes('DrawScience'),'retrait de DrawScience');
 check(typeof dsRun==='undefined'&&typeof dsCall==='undefined','suppression des appels DrawScience');
-check(['drawImage','drawGemini','reactionBtn'].every(id=>typeof $(id).onclick==='function'),'commandes de dessin actives');
+check(['drawImage','drawGemini'].every(id=>typeof $(id).onclick==='function'),'commandes de dessin actives');
 
 `;
 s=s.split('const launchNewConversation=')[0]+tests

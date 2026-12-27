@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v279 -->
+<!-- SimpleBrain v280 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -245,10 +245,23 @@
   .composer-external-tools{flex-wrap:wrap;min-width:0}
 </style><style>
   .composer-below { container-type:inline-size; flex-wrap:wrap }
-  .quick-models {display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin:6px auto 0}
-  .quick-models button {padding:6px clamp(8px,2vw,16px);min-height:34px;background:#292929;color:#ddd;border:1px solid #525252;border-radius:10px;font:600 13px system-ui;cursor:pointer}
-  .quick-models.word-choices {gap:0;max-width:332px;margin-top:5px;border:1px solid #525252;border-radius:10px;overflow:hidden}
-  .word-choices button {flex:1;min-width:0;padding:5px 0;border:0;border-radius:0;font:500 12px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .response-options {container-type:inline-size;display:flex;align-items:center;gap:12px;margin:6px auto 0;padding:2px 0;overflow-x:auto}
+  .quick-models {display:flex;align-items:center;gap:4px;flex:none}
+  .quick-models:first-child {margin-left:auto}
+  .quick-models button:focus-visible {outline-offset:-3px}
+  .quick-models button {padding:6px clamp(5px,2cqw,16px);min-height:36px;background:#292929;color:#ddd;border:1px solid #525252;border-radius:10px;font:600 13px system-ui;cursor:pointer}
+  .quick-models.word-choices {gap:0;margin-right:auto;border:1px solid #525252;border-radius:10px;overflow:hidden}
+  .word-choices button {min-width:clamp(80px,13cqw,100px);min-height:34px;padding:5px 4px;border:0;border-radius:0;font:500 12px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
+  @container (max-width:550px) {
+    .quick-models button {font-size:12px;padding-inline:clamp(3px,calc(5cqw - 14px),10px);min-height:40px}
+    .word-choices button {min-width:clamp(36px,10cqw,54px);min-height:38px}
+    .word-choices span {display:none}
+  }
+  @container (max-width:325px) {
+    .quick-models:first-child {gap:2px}
+    .quick-models button {font-size:11px;padding-inline:2px}
+    .word-choices button {min-width:32px}
+  }
   .word-choices button+button {border-left:1px solid #525252}
   .word-choices button[aria-pressed=true] {background:#cae2ff;color:#11243c;font-weight:700}
   .word-choices button:focus-visible {outline:2px solid #5daaff;outline-offset:-3px}
@@ -376,21 +389,21 @@
     </section>
     <div class="chat-workspace" id="chatWorkspace"><div class="conversation-surface">
     <section class="messages" id="messages"></section>
-    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button type="button" class="draw-image" id="reactionBtn" title="Molécules et réactions · Bilans guidés et ARN / ADN" aria-label="Molécules et réactions · Bilans guidés et ARN / ADN"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6-3.5L15 8v7l-6 3.5L3 15zM6 9.5V14m9-6 4-2.5M15 15l4 2.5"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/></svg></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div class="quick-models" role="group" aria-label="Modèle de réponse">
+    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button><button type="button" class="draw-image" id="reactionBtn" title="Molécules et réactions · Bilans guidés et ARN / ADN" aria-label="Molécules et réactions · Bilans guidés et ARN / ADN"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l6-3.5L15 8v7l-6 3.5L3 15zM6 9.5V14m9-6 4-2.5M15 15l4 2.5"/><circle cx="20" cy="5" r="2" fill="currentColor"/><circle cx="20" cy="18" r="2" fill="currentColor"/></svg></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div class="response-options"><div class="quick-models" role="group" aria-label="Modèle de réponse">
       <button type="button" id="ecoBtn">Ember</button>
       <button type="button" id="solBtn">Sol</button>
       <button type="button" id="sonnetBtn">Sonnet</button>
       <button type="button" id="astraBtn">Astra</button>
     </div>
     <div class="quick-models word-choices" role="group" aria-label="Longueur maximale de la réponse. Aucune sélection correspond à 300 mots. Cliquez à nouveau pour revenir à 300 mots.">
-      <button type="button" id="words500" aria-pressed="false">500 mots</button>
-      <button type="button" id="words700" aria-pressed="false">700 mots</button>
-      <button type="button" id="words1000" aria-pressed="false">1 000 mots</button>
-    </div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
+      <button type="button" id="words500" aria-pressed="false" aria-label="500 mots">500<span> mots</span></button>
+      <button type="button" id="words700" aria-pressed="false" aria-label="700 mots">700<span> mots</span></button>
+      <button type="button" id="words1000" aria-pressed="false" aria-label="1 000 mots">1 000<span> mots</span></button>
+    </div></div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
       <span id="studyMode"></span>
       <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-    </div><small class="brainshift-version">Brainshift v279</small></section>
+    </div><small class="brainshift-version">Brainshift v280</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>

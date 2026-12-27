@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v284 -->
+<!-- SimpleBrain v285 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -403,7 +403,7 @@
       <span id="studyMode"></span>
       <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-    </div><small class="brainshift-version">Brainshift v284</small></section>
+    </div><small class="brainshift-version">Brainshift v285</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -1241,10 +1241,15 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
 
   async function ensureOpenRouterCapabilities(model){if(isMistralDirectModel(model)||openRouterCapabilities.has(model))return true;if(!openRouterCataloguePromise)openRouterCataloguePromise=fetchOpenRouterPrices().finally(()=>{openRouterCataloguePromise=null});try{await openRouterCataloguePromise}catch{}return openRouterCapabilities.has(model)}
   function supportedParameters(model){return new Set(openRouterCapabilities.get(model)?.supportedParameters||[])}
-  function supportedReasoningEfforts(model){if(isMistralDirectModel(model))return [];const capability=openRouterCapabilities.get(model);if(!capability)return null;const parameters=capability.supportedParameters||[];if(!parameters.includes('reasoning')&&!parameters.includes('reasoning_effort'))return [];const reasoning=capability.reasoning;if(!reasoning||!Object.prototype.hasOwnProperty.call(reasoning,'supported_efforts'))return [];if(reasoning.supported_efforts===null)return [...REASONING_LEVELS];return Array.isArray(reasoning.supported_efforts)?reasoning.supported_efforts.filter(level=>REASONING_LEVELS.includes(level)):[]}
+  function supportedReasoningEfforts(model){if(isMistralDirectModel(model))return [];const capability=openRouterCapabilities.get(model);if(!capability)return null;const parameters=capability.supportedParameters||[];if(!parameters.includes('reasoning')&&!parameters.includes('reasoning_effort'))return [];const reasoning=capability.reasoning;if(!reasoning||!Object.prototype.hasOwnProperty.call(reasoning,'supported_efforts'))return model===HELIUM_MODEL?['low']:[];if(reasoning.supported_efforts===null)return [...REASONING_LEVELS];return Array.isArray(reasoning.supported_efforts)?reasoning.supported_efforts.filter(level=>REASONING_LEVELS.includes(level)):[]}
 
-  function updateReasoningControl(){const select=$('reasoningEffort'),hint=$('reasoningHint'),field=$('reasoningField'),supported=supportedReasoningEfforts(cfg.model),capability=openRouterCapabilities.get(cfg.model),labels={none:'Désactivé',minimal:'Minimal',low:'Faible',medium:'Moyen',high:'Élevé',xhigh:'Très élevé',max:'Maximum'};for(const option of select.options)option.disabled=option.value!=='auto'&&Array.isArray(supported)&&!supported.includes(option.value);if(Array.isArray(supported)&&cfg.reasoningEffort!=='auto'&&!supported.includes(cfg.reasoningEffort)){cfg.reasoningEffort='auto';saveConfig()}select.value=cfg.reasoningEffort;field.style.opacity=Array.isArray(supported)&&!supported.length?'.65':'1';if(supported===null)hint.textContent='Automatique utilise le niveau recommandé ; les capacités seront vérifiées avec le catalogue OpenRouter.';else if(!supported.length)hint.textContent='Ce modèle ne propose pas de niveau d’effort réglable.';else{const available=supported.map(level=>labels[level]||level).join(', '),defaultEffort=[ECO_MODEL,SPARK_MODEL].includes(cfg.model)&&supported.includes('minimal')?'minimal':capability?.reasoning?.default_effort;hint.textContent='Niveaux disponibles : '+available+(defaultEffort?` · Par défaut : ${labels[defaultEffort]||defaultEffort}`:'')}}
-  function applyReasoningEffort(body,model){const effort=cfg.reasoningEffort==='auto'&&[ECO_MODEL,SPARK_MODEL].includes(model)?'minimal':cfg.reasoningEffort,supported=supportedReasoningEfforts(model);if(!effort||effort==='auto'||!Array.isArray(supported)||!supported.includes(effort))return;if(supportedParameters(model).has('reasoning'))body.reasoning={...(body.reasoning||{}),effort};else body.reasoning_effort=effort}
+  function automaticEffort(model,supported){
+    if(model===HELIUM_MODEL&&supported?.includes('low'))return 'low';
+    if([ECO_MODEL,SPARK_MODEL].includes(model)&&supported?.includes('minimal'))return 'minimal';
+    return null;
+  }
+  function updateReasoningControl(){const select=$('reasoningEffort'),hint=$('reasoningHint'),field=$('reasoningField'),supported=supportedReasoningEfforts(cfg.model),capability=openRouterCapabilities.get(cfg.model),labels={none:'Désactivé',minimal:'Minimal',low:'Faible',medium:'Moyen',high:'Élevé',xhigh:'Très élevé',max:'Maximum'};for(const option of select.options)option.disabled=option.value!=='auto'&&Array.isArray(supported)&&!supported.includes(option.value);if(Array.isArray(supported)&&cfg.reasoningEffort!=='auto'&&!supported.includes(cfg.reasoningEffort)){cfg.reasoningEffort='auto';saveConfig()}select.value=cfg.reasoningEffort;field.style.opacity=Array.isArray(supported)&&!supported.length?'.65':'1';if(supported===null)hint.textContent='Automatique utilise le niveau recommandé ; les capacités seront vérifiées avec le catalogue OpenRouter.';else if(!supported.length)hint.textContent='Ce modèle ne propose pas de niveau d’effort réglable.';else{const available=supported.map(level=>labels[level]||level).join(', '),defaultEffort=automaticEffort(cfg.model,supported)??capability?.reasoning?.default_effort;hint.textContent='Niveaux disponibles : '+available+(defaultEffort?` · Par défaut : ${labels[defaultEffort]||defaultEffort}`:'')}}
+  function applyReasoningEffort(body,model){const supported=supportedReasoningEfforts(model),effort=cfg.reasoningEffort==='auto'?automaticEffort(model,supported):cfg.reasoningEffort;if(!effort||effort==='auto'||!Array.isArray(supported)||!supported.includes(effort))return;if(supportedParameters(model).has('reasoning'))body.reasoning={...(body.reasoning||{}),effort};else body.reasoning_effort=effort}
   function finiteSetting(value,fallback){const number=Number(value);return Number.isFinite(number)?number:fallback}
   const lengthOptions=new Map([
     [300,{min:220,tokens:2048}],[500,{min:400,tokens:2560}],
@@ -1260,11 +1265,14 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       web: Boolean(cfg.deepResearch), english: Boolean(cfg.english), rigorous: Boolean(cfg.antiHallucination)
     };
   }
-  function chatTokenLimit(profile = teachingProfile()) {
-    if (!cfg.autoTokens) return Math.min(8192, Math.max(32, Math.floor(finiteSetting(cfg.maxTokens, 4096))));
-    return profile.mode === 'professor' ? 6144 : profile.mode === 'adaptive' ? lengthOptions.get(wordLimit(profile)).tokens : 3584;
+  function adaptiveTokens(words,model){
+    return lengthOptions.get(words).tokens+(model===HELIUM_MODEL?2048:0);
   }
-  function applyChatParameters(body, model, direct, limit = chatTokenLimit()) {
+  function chatTokenLimit(profile = teachingProfile(),model=profile.model||cfg.model) {
+    if (!cfg.autoTokens) return Math.min(8192, Math.max(32, Math.floor(finiteSetting(cfg.maxTokens, 4096))));
+    return profile.mode === 'professor' ? 6144 : profile.mode === 'adaptive' ? adaptiveTokens(wordLimit(profile),model) : 3584;
+  }
+  function applyChatParameters(body, model, direct, limit = chatTokenLimit(teachingProfile(),model)) {
     if (direct) {
       applyMistralGenerationParameters(body);
       body.max_tokens = Math.min(8192, limit);
@@ -1277,7 +1285,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function updateParameterSupport(){updateTokenWarning();
     $('autoTokens').checked = cfg.autoTokens;
     $('tokenHelp').textContent=cfg.autoTokens
-      ? 'Plafonds automatiques en tokens · '+[...lengthOptions].map(([n,o])=>n.toLocaleString('fr-FR')+' mots → '+o.tokens.toLocaleString('fr-FR')).join(' · ')+' · Approfondir et synthèse → 3 584 · Professeur → 6 144'
+      ? 'Plafonds automatiques en tokens · '+[...lengthOptions].map(([n])=>n.toLocaleString('fr-FR')+' mots → '+adaptiveTokens(n,cfg.model).toLocaleString('fr-FR')).join(' · ')+' · Approfondir et synthèse → 3 584 · Professeur → 6 144'
       : 'Plafond manuel commun aux modes de discussion. Un plafond trop bas peut interrompre la réponse.';
     $('maxTokens').readOnly = cfg.autoTokens;
     if (cfg.autoTokens) $('maxTokens').value = chatTokenLimit();
@@ -2711,7 +2719,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('compactContext').onclick=()=>{compactChat=compactChat===activeId?null:activeId;updateStudyTools()};
   function updateTokenWarning(){
     const profile=teachingProfile(),limit=chatTokenLimit(profile);
-    $('tokenWarning').textContent=!cfg.autoTokens&&limit<({adaptive:2*wordLimit(profile),expanded:2400,professor:4800})[profile.mode]?'Plafond manuel bas · '+limit+' tokens, coupure possible':'';
+    $('tokenWarning').textContent=!cfg.autoTokens&&limit<({adaptive:cfg.model===HELIUM_MODEL?adaptiveTokens(wordLimit(profile),cfg.model):2*wordLimit(profile),expanded:2400,professor:4800})[profile.mode]?'Plafond manuel bas · '+limit+' tokens, coupure possible':'';
   }
   function updateStudyTools(){
     const adaptive=!(cfg.agentMode||cfg.expandedAnswer);
@@ -2898,6 +2906,10 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     else if(reason==='error')details.push('Le fournisseur a interrompu la génération.');
     if(reason&&!details.length)details.push('Fin de génération : '+String(reason).slice(0,50)+'.');
     if(usage?.reasoningOutput)details.push('Tokens de raisonnement signalés : '+usage.reasoningOutput+'.');
+    if(usage?.model===HELIUM_MODEL&&usage.reasoningOutput&&['length','max_tokens','max_output_tokens'].includes(reason)){
+      details.push(!cfg.autoTokens?'Activez le plafond automatique dans les paramètres.':cfg.reasoningEffort!=='auto'?'Choisissez le raisonnement automatique dans les paramètres.':'Essayez une question plus ciblée ou un autre modèle.');
+      details.push('Aucune relance automatique.');
+    }
     if(web&&(annotations?.length||citations?.length))details.push('Des références ont été reçues sans texte de réponse.');
     if(web&&!inlineOnly)details.push('Pour réessayer sans Web, désactivez Recherche Web puis cliquez sur Refaire.');
     return {answer:['Erreur : le modèle n’a fourni aucune réponse textuelle.',...details].join(' '),usage,empty:true};
@@ -2967,7 +2979,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     return reply;
   }
   async function chatCompletion(c, continuation, profile = teachingProfile(),model=cfg.model){
-    const limit = chatTokenLimit(profile);
+    const limit = chatTokenLimit(profile,model);
     const signal=requestController.signal;
     const webEnabled=!continuation && profile.web;
     const isMistralDirect=isMistralDirectModel(model),isPerplexity=model.startsWith('perplexity/'),citedResponse=!isMistralDirect&&(isPerplexity||webEnabled),messages=continuation ? chatMessagesWithOptions(c.retryMessages, Boolean(continuation.globalDocument), profile) : apiMessages(c,profile),last=[...messages.keys()].reverse().find(index=>messages[index].role==='user');

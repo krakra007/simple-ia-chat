@@ -1,7 +1,7 @@
 // Node.js 22+ · node tests/brainshift.cjs · aucun accès réseau
 const fs=require('fs'),vm=require('vm');
 let s=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8').split('<script>\n(async function bootSimpleBrain(){')[1].split('</script>')[0]
-const init="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'mock',user:{id:'mock'}}}}),onAuthStateChange(){}}})}\n window.calls=[];window.reason='stop';window.confirm=()=>true;window.alert=()=>{};\n window.fetch=async (url,o)=>{\n if(url.endsWith('/verify-links'))return Response.json({valid:JSON.parse(o.body).urls.map(u=>u.includes('/uncertain')?null:u.startsWith('https://fr.wikipedia.org/'))});\n if(!url.endsWith('ai-proxy'))return Response.json({data:[]});\n const {body}=JSON.parse(o.body);calls.push(body);\n if(reason==='fail')return Response.json({error:{message:'failure'}},{status:500});\n if(reason==='eof')return new Response('data: {\"choices\":[{\"delta\":{\"content\":\"fragment\"}}]}\\n\\n');\n return Response.json({id:'sim',choices:[{message:{content:'réponse'},finish_reason:reason}],usage:{prompt_tokens:1000,completion_tokens:200,cost:0.01,is_byok:false}})}";
+const init="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'mock',user:{id:'mock'}}}}),onAuthStateChange(){}}})}\n window.calls=[];window.reason='stop';window.confirm=()=>true;window.alert=()=>{};\n window.fetch=async (url,o)=>{\n if(url.endsWith('/verify-links'))return Response.json({valid:JSON.parse(o.body).urls.map(u=>u.includes('/uncertain')?null:u.startsWith('https://fr.wikipedia.org/'))});\n if(!url.endsWith('ai-proxy'))return Response.json({data:[]});\n const {body}=JSON.parse(o.body);calls.push(body);\n if(reason==='emptyHelium')return Response.json({choices:[{message:{content:''},finish_reason:'length'}],usage:{completion_tokens:2048,completion_tokens_details:{reasoning_tokens:2048}}});\n if(reason==='fail')return Response.json({error:{message:'failure'}},{status:500});\n if(reason==='eof')return new Response('data: {\"choices\":[{\"delta\":{\"content\":\"fragment\"}}]}\\n\\n');\n return Response.json({id:'sim',choices:[{message:{content:'réponse'},finish_reason:reason}],usage:{prompt_tokens:1000,completion_tokens:200,cost:0.01,is_byok:false}})}";
 const el=()=>new Proxy({style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},value:'',children:[],options:[],files:[],querySelectorAll(){return []},querySelector(){return el()},getContext(){return el()}},{get:(o,k)=>k in o?o[k]:()=>{}})
 let nodes={},ctx={innerWidth:1000,console,crypto,URLSearchParams,URL,AbortController,Response,TextDecoder,structuredClone,document:Object.assign(el(),{body:el(),documentElement:el(),createElement:el,getElementById:id=>nodes[id]??=el()}),navigator:{},location:{search:'',href:'https://audit.test/'},localStorage:el(),history:el(),matchMedia:el,addEventListener(){},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},requestAnimationFrame(){},cancelAnimationFrame(){},Option:function(){return el()},Image:function(){return el()},ResizeObserver:function(){return el()}}
 ctx.window=ctx
@@ -171,7 +171,7 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
    $(button).onclick();$(button).onclick();
    check(calls.length===count&&cfg.model===model&&activeId===id,'sélection sans envoi '+button);
    await send('ADN génomique et plasmidique');
-   check(last().model===model&&last().max_tokens===2048&&last().messages[1].content==='début du fil','contexte '+button);
+   check(last().model===model&&last().max_tokens===(model===HELIUM_MODEL?4096:2048)&&last().messages[1].content==='début du fil','contexte '+button);
    await studyAction('verify');
    check(calls.length===count+2&&last().model===review&&cfg.model===model,'relecture '+button);
    $('expandAnswerBtn').onclick();$('expandAnswerBtn').onclick();
@@ -190,6 +190,20 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  check(modelList().some(m=>m.id===helium)&&PRICE[helium].join(',')==='1.5,7.5','Helium au catalogue');
  $('model').onchange({target:{value:helium}});await send('essai Helium');
  check(last().model===helium,'choix manuel Helium');
+ check(last().reasoning.effort==='low'&&last().max_tokens===4096,'Helium en automatique');
+ const cap=openRouterCapabilities.get(helium);
+ openRouterCapabilities.set(helium,{supportedParameters:['max_tokens','reasoning']});
+ await send('deuxième tour');check(last().reasoning.effort==='low','Helium sans métadonnées de niveaux');
+ openRouterCapabilities.set(helium,{...cap,supportedParameters:['max_tokens','reasoning_effort'],maxCompletionTokens:3500});
+ await send();check(last().reasoning_effort==='low'&&last().max_tokens===3500,'plafond fournisseur et variante effort');
+ openRouterCapabilities.set(helium,cap);
+ cfg.autoTokens=false;cfg.maxTokens=2048;cfg.reasoningEffort='high';
+ const before=calls.length;reason='emptyHelium';const failed=await send();reason='stop';
+ check(last().max_tokens===2048&&last().reasoning.effort==='high','préférences manuelles conservées');
+ check(failed.failed&&failed.content.includes('2048')&&failed.content.includes('plafond automatique')&&calls.length===before+1,'raisonnement seul sans relance');
+ cfg.autoTokens=true;cfg.reasoningEffort='auto';
+ check(chatTokenLimit({mode:'adaptive',wordLimit:300},SOL_MODEL)===2048,'limite du modèle effectif');
+
  restoreConversationModel({lastModel:helium});check(cfg.model===helium&&quickModel()===helium,'reprise Helium');
  restoreConversationModel({lastModel:ECO_MODEL});check(cfg.model===ECO_MODEL&&quickModel()===ECO_MODEL,'ancien fil Ember');
  restoreConversationModel({lastModel:SPARK_MODEL});check(cfg.model===DEFAULT_CHAT_MODEL&&quickModel()===ECO_MODEL,'sortie ancien approfondi');
@@ -210,7 +224,7 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
      check(calls.length===before&&cfg.model===model,'choix gratuit '+n);
      await send('ADN génomique et plasmidique');
      const system=last().messages[0].content;
-     check(last().model===model&&last().max_tokens===tokens&&system.includes('Ne dépasse jamais '+n+' mots')&&(n===300||!system.includes('300 mots')),'modèle et longueur '+button+n);
+     check(last().model===model&&last().max_tokens===tokens+(model===HELIUM_MODEL?2048:0)&&system.includes('Ne dépasse jamais '+n+' mots')&&(n===300||!system.includes('300 mots')),'modèle et longueur '+button+n);
    }
  }
  for(const n of [1000,700,500]){

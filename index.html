@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v282 -->
+<!-- SimpleBrain v283 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -403,7 +403,7 @@
       <span id="studyMode"></span>
       <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-    </div><small class="brainshift-version">Brainshift v282</small></section>
+    </div><small class="brainshift-version">Brainshift v283</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -2882,12 +2882,12 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     }
     ask(true,question,history.slice(0,questionIndex+1),null,answer.usage?.teaching?.task||answer.studyTask);
   }
-  function checkedReply(text,usage,reason,web,annotations=[],citations=[],inlineOnly=false){
+  function checkedReply(text,usage,reason,web,annotations=[],citations=[],inlineOnly=false,providerURLs=new Set()){
     const answer=String(text||'').trim();
     if(answer){
       if(String(reason).toLowerCase()==='error')usage.interrupted=true;
       usage.truncated = !!usage.interrupted || ['length','max_tokens','max_output_tokens'].includes(String(reason).toLowerCase());
-      return {answer:web?answerWithCitations(answer,annotations,citations,{inlineOnly}):answer,usage};
+      return {answer:web?answerWithCitations(answer,annotations,citations,{inlineOnly,providerURLs}):answer,usage};
     }
     const details=[];
     if(reason==='length'||reason==='max_tokens')details.push('Limite de génération atteinte.');
@@ -2902,7 +2902,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
   function answerWithCitations(text,annotations=[],legacyCitations=[],options={}){
     const sources=[],sourceByUrl=new Map(),positions=[];
-    const add=(url,title='')=>{url=String(url||'').trim();if(!/^https?:\/\//i.test(url))return 0;try{const u=new URL(url);if(u.username||u.password)return 0;url=u.href.replace(/\(/g,'%28').replace(/\)/g,'%29')}catch{return 0}if(sourceByUrl.has(url))return sourceByUrl.get(url);let fallback='Source';try{fallback=new URL(url).hostname.replace(/^www\./,'')}catch{}const label=String(title||fallback).replace(/[\r\n\[\]]+/g,' ').trim()||fallback,index=sources.push({url,label});sourceByUrl.set(url,index);return index};
+    const add=(url,title='')=>{url=String(url||'').trim();if(!/^https?:\/\//i.test(url))return 0;try{const u=new URL(url);if(u.username||u.password)return 0;url=u.href.replace(/\(/g,'%28').replace(/\)/g,'%29')}catch{return 0}if(sourceByUrl.has(url))return sourceByUrl.get(url);let fallback='Source';try{fallback=new URL(url).hostname.replace(/^www\./,'')}catch{}const label=String(title||fallback).replace(/[\r\n\[\]]+/g,' ').trim()||fallback,index=sources.push({url,label});options.providerURLs?.add(url);sourceByUrl.set(url,index);return index};
     for(const annotation of Array.isArray(annotations)?annotations:[]){const citation=annotation?.url_citation||annotation,index=add(citation?.url,citation?.title),end=Number(citation?.end_index??annotation?.end_index);if(index&&Number.isInteger(end)&&end>0)positions.push({end,index})}
     for(const citation of Array.isArray(legacyCitations)?legacyCitations:[]){if(typeof citation==='string')add(citation);else add(citation?.url,citation?.title)}
     let answer=String(text||'');if(!sources.length)return answer+'\n\n*Recherche Web · aucune référence confirmée par le fournisseur.*';
@@ -2914,12 +2914,12 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(!/^\s*#{1,4}\s+Sources\b/im.test(answer)||!sources.some(source=>answer.includes(']('+source.url+')')))answer+='\n\n### Sources\n'+sources.map((source,index)=>`${index+1}. [${source.label}](${source.url})`).join('\n');
     return answer
   }
-  async function verifyReplyLinks(reply,signal){
+  async function verifyReplyLinks(reply,signal,providerURLs=new Set()){
     const link=/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"\]]+)/gi;
     const matches=[...reply.answer.matchAll(link)];
     if(!matches.length)return reply;
     const urls=[...new Set(matches.map(m=>m[2]||m[3]).filter(u=>u.length<=2048))].slice(0,8);
-    const valid=new Set(),controller=new AbortController();
+    const valid=new Set(),missing=new Set(),controller=new AbortController();
     const abort=()=>controller.abort();
     signal.addEventListener('abort',abort,{once:true});
     const timer=setTimeout(abort,10000);
@@ -2935,15 +2935,24 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
         if(res.ok){
           const data=await res.json();
           if(Array.isArray(data.valid)&&data.valid.length===urls.length)
-            urls.forEach((url,i)=>{if(data.valid[i]===true)valid.add(url)});
+            urls.forEach((url,i)=>{if(data.valid[i]===true)valid.add(url);else if(data.valid[i]===false)missing.add(url)});
         }
       }
     }catch{signal.throwIfAborted()}
     finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
     signal.throwIfAborted();
     if(matches.every(m=>valid.has(m[2]||m[3])))return reply;
+    let removed=false;
     const cleaned=reply.answer.replace(link,(whole,label,url,raw)=>{
-      if(valid.has(url||raw))return whole;
+      const target=url||raw;
+      if(valid.has(target))return whole;
+      if(providerURLs.has(target)&&!missing.has(target)&&target.length<=2048){
+        const u=new URL(target);
+        if(u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname)&&!/\.(local|internal|localhost|invalid|test)$/i.test(u.hostname)){
+          return whole+' *(accès non vérifié)*';
+        }
+      }
+      removed=true;
       return label&&!/^\d+$/.test(label)?label.replace(/https?:\/\/\S+/gi,''):'';
     });
     const [main,...sections]=cleaned.split('\n\n### Sources\n');
@@ -2952,7 +2961,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       .map((line,i)=>numbered?line:line.replace(/^\d+\./,(i+1)+'.'));
     reply.answer=main.replace(/Références consultées :\s*$/,'').trim()
       +(list.length?'\n\n### Sources\n'+list.join('\n'):'')
-      +'\n\n*'+(valid.size?'Certains liens ont été écartés.':'Aucun lien vérifiable.')+' Page inaccessible, site non pris en charge ou contrôle bloqué.*';
+      +(removed?(valid.size||list.length?'\n\n*Certains liens ont été écartés.*':'\n\n*Aucun lien vérifiable.*'):'');
     return reply;
   }
   async function chatCompletion(c, continuation, profile = teachingProfile(),model=cfg.model){
@@ -3003,7 +3012,10 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       }
     }
     if(webEnabled&&profile.sourceRequest)answer=answer.replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/gi,'$1').replace(/https?:\/\/\S+/gi,'').trim()||'Aucune explication fournie.';
-    usage.limit=body.max_tokens??body.max_completion_tokens;return verifyReplyLinks(checkedReply(answer,usage,finishReason,citedResponse,annotations,citations,isPerplexity),signal)
+    usage.limit=body.max_tokens??body.max_completion_tokens;
+    const providerURLs=new Set();
+    const reply=checkedReply(answer,usage,finishReason,citedResponse,annotations,citations,isPerplexity,providerURLs);
+    return verifyReplyLinks(reply,signal,providerURLs)
   }
   async function fetchOpenRouterPrices(){
     const response=await nativeFetch('https://openrouter.ai/api/v1/models?output_modalities=text',{headers:{Accept:'application/json'}});

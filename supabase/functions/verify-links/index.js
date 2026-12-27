@@ -1,6 +1,6 @@
 // Only public educational hosts. Recheck the destination on every redirect.
 const hosts = new Set(`
-wikipedia.org wikimedia.org wikibooks.org wikiversity.org
+bioutils.ch unige.ch labster.com univ-tours.fr ac-reunion.fr wikipedia.org wikimedia.org wikibooks.org wikiversity.org
 nih.gov ncbi.nlm.nih.gov europepmc.org ebi.ac.uk uniprot.org rcsb.org pdb101.rcsb.org
 nature.com science.org cell.com sciencedirect.com springer.com wiley.com oup.com
 plos.org frontiersin.org mdpi.com biorxiv.org medrxiv.org arxiv.org doi.org
@@ -16,12 +16,14 @@ function allowed(u) {
   if (u.protocol !== 'https:' || u.port || u.username || u.password || u.href.length > 2048) return false;
   return [...hosts].some(h => u.hostname === h || u.hostname.endsWith('.'+h));
 }
+// true = reachable, false = missing/invalid, null = inconclusive
 async function accessible(raw) {
   try {
-    let url = new URL(raw);
+    let url;try{url=new URL(raw)}catch{return false}
     const signal = AbortSignal.timeout(5500);
     for(let i=0;i<5;i++){
-      if(!allowed(url)) return false;
+      if(url.protocol!=='https:'||url.port||url.username||url.password)return false;
+      if(!allowed(url))return null;
       const res = await fetch(url.href,{redirect:'manual',signal,headers:{
         'User-Agent':'SimpleBrain-LinkCheck/1.0 (+https://krakra007.github.io/simple-ia-chat/)',
         'Accept':'text/html,application/xhtml+xml,application/pdf,text/plain'
@@ -33,9 +35,10 @@ async function accessible(raw) {
           url=new URL(location,url);
           continue;
         }
-        if(res.status!==200 || !res.body || /\/(login|signin|captcha|404|not-found)([/.]|$)/i.test(url.pathname))return false;
+        if([404,410].includes(res.status)||/\/(404|not-found)([/.]|$)/i.test(url.pathname))return false;
+        if(res.status!==200 || !res.body || /\/(login|signin|captcha)([/.]|$)/i.test(url.pathname))return null;
         const type=res.headers.get('content-type')||'';
-        if(!/^(text\/(html|plain)|application\/(xhtml\+xml|pdf))\b/i.test(type))return false;
+        if(!/^(text\/(html|plain)|application\/(xhtml\+xml|pdf))\b/i.test(type))return null;
         const reader=res.body.getReader(),decoder=new TextDecoder();
         let sample='';
         try{
@@ -48,11 +51,12 @@ async function accessible(raw) {
         }finally{reader.releaseLock()}
         if(type.startsWith('application/pdf'))return sample.startsWith('%PDF-');
         const title=sample.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'';
-        return !!sample.trim()&&!/\b404\b|not found|introuvable|access denied|accès refusé|just a moment|captcha|robot check|sign in|page indisponible|security check/i.test(title)
-          && !/cf-chl-|challenge-platform|id=["']noarticletext/i.test(sample);
+        if(/\b404\b|page not found|page introuvable/i.test(title)||/id=["']noarticletext/i.test(sample))return false;
+        return !!sample.trim()&&!/access denied|accès refusé|just a moment|captcha|robot check|sign in|page indisponible|security check/i.test(title)
+          && !/cf-chl-|challenge-platform/i.test(sample)?true:null;
       }finally{res.body?.cancel().catch(()=>{})}
     }
-  }catch{}
+  }catch{return null}
   return false;
 }
 const origin='https://krakra007.github.io';

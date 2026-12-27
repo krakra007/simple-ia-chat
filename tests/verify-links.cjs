@@ -22,14 +22,17 @@ const request=(urls,authorization='owner')=>handler(new Request('https://mock.in
  assert.equal((await request([],'other')).status,403);
  assert.equal((await request(Array(9).fill(root))).status,400);
  for(const [paths,expected] of [
- [['ok','redirect','404','403','500','timeout','outside','loop'],[true,true,false,false,false,false,false,false]],
- [['bot','soft','login','pdf','empty'],[false,false,false,true,false]]
+ [['ok','redirect','404','403','410','timeout','outside','loop'],[true,true,false,null,false,null,null,false]],
+ [['bot','soft','login','pdf','empty'],[null,false,null,true,null]]
  ]){
   const res=await request(paths.map(p=>root+p));
   assert.deepEqual((await res.json()).valid,expected);
  }
  const rejected=await request(['https://wikipedia.org.invalid/','http://fr.wikipedia.org/','https://fr.wikipedia.org:8443/','https://user@fr.wikipedia.org/','bad']);
- assert.deepEqual((await rejected.json()).valid,Array(5).fill(false));
+ assert.deepEqual((await rejected.json()).valid,[null,false,false,false,false]);
  assert(hits.every(url=>url.startsWith(root)));
+ const sites=['www.bioutils.ch','theory.labster.com','www.univ-tours.fr','lycee.ac-reunion.fr'];
+ const four=await request(sites.map(h=>'https://'+h+'/exemple'));
+ assert.deepEqual((await four.json()).valid,[true,true,true,true]);
  console.log('Vérification des liens réussie');
 })().catch(err=>{console.error(err);process.exitCode=1});

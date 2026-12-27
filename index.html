@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v285 -->
+<!-- SimpleBrain v286 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -403,7 +403,7 @@
       <span id="studyMode"></span>
       <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-    </div><small class="brainshift-version">Brainshift v285</small></section>
+    </div><small class="brainshift-version">Brainshift v286</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -1241,10 +1241,10 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
 
   async function ensureOpenRouterCapabilities(model){if(isMistralDirectModel(model)||openRouterCapabilities.has(model))return true;if(!openRouterCataloguePromise)openRouterCataloguePromise=fetchOpenRouterPrices().finally(()=>{openRouterCataloguePromise=null});try{await openRouterCataloguePromise}catch{}return openRouterCapabilities.has(model)}
   function supportedParameters(model){return new Set(openRouterCapabilities.get(model)?.supportedParameters||[])}
-  function supportedReasoningEfforts(model){if(isMistralDirectModel(model))return [];const capability=openRouterCapabilities.get(model);if(!capability)return null;const parameters=capability.supportedParameters||[];if(!parameters.includes('reasoning')&&!parameters.includes('reasoning_effort'))return [];const reasoning=capability.reasoning;if(!reasoning||!Object.prototype.hasOwnProperty.call(reasoning,'supported_efforts'))return model===HELIUM_MODEL?['low']:[];if(reasoning.supported_efforts===null)return [...REASONING_LEVELS];return Array.isArray(reasoning.supported_efforts)?reasoning.supported_efforts.filter(level=>REASONING_LEVELS.includes(level)):[]}
+  function supportedReasoningEfforts(model){if(isMistralDirectModel(model))return [];const capability=openRouterCapabilities.get(model);if(!capability)return null;const parameters=capability.supportedParameters||[];if(!parameters.includes('reasoning')&&!parameters.includes('reasoning_effort'))return [];const reasoning=capability.reasoning;if(!reasoning||!Object.prototype.hasOwnProperty.call(reasoning,'supported_efforts'))return model===HELIUM_MODEL?['medium']:[];if(reasoning.supported_efforts===null)return [...REASONING_LEVELS];return Array.isArray(reasoning.supported_efforts)?reasoning.supported_efforts.filter(level=>REASONING_LEVELS.includes(level)):[]}
 
   function automaticEffort(model,supported){
-    if(model===HELIUM_MODEL&&supported?.includes('low'))return 'low';
+    if(model===HELIUM_MODEL&&supported?.includes('medium'))return 'medium';
     if([ECO_MODEL,SPARK_MODEL].includes(model)&&supported?.includes('minimal'))return 'minimal';
     return null;
   }

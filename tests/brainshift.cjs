@@ -18,7 +18,7 @@ ctx.ids=ids;ctx.sourceCode=s;ctx.appHtml=appHtml
 let passed=0
 ctx.check=(condition,name)=>{if(!condition)throw Error(name);passed++}
 const tests=String.raw`newChat();
-for (const m of MODELS.openrouter) openRouterCapabilities.set(m.id,{supportedParameters:['max_tokens','temperature','tools','reasoning'],reasoning:{supported_efforts:['minimal','low','high']},liveRates:[2,10]});
+for (const m of MODELS.openrouter) openRouterCapabilities.set(m.id,{supportedParameters:['max_tokens','temperature','tools','reasoning'],reasoning:{supported_efforts:['minimal','low','medium','high']},liveRates:[2,10]});
 {
  const start=calls.length;
  updateParameterSupport();
@@ -190,12 +190,12 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  check(modelList().some(m=>m.id===helium)&&PRICE[helium].join(',')==='1.5,7.5','Helium au catalogue');
  $('model').onchange({target:{value:helium}});await send('essai Helium');
  check(last().model===helium,'choix manuel Helium');
- check(last().reasoning.effort==='low'&&last().max_tokens===4096,'Helium en automatique');
+ check(last().reasoning.effort==='medium'&&last().max_tokens===4096,'Helium en automatique');
  const cap=openRouterCapabilities.get(helium);
  openRouterCapabilities.set(helium,{supportedParameters:['max_tokens','reasoning']});
- await send('deuxième tour');check(last().reasoning.effort==='low','Helium sans métadonnées de niveaux');
+ await send('deuxième tour');check(last().reasoning.effort==='medium','Helium sans métadonnées de niveaux');
  openRouterCapabilities.set(helium,{...cap,supportedParameters:['max_tokens','reasoning_effort'],maxCompletionTokens:3500});
- await send();check(last().reasoning_effort==='low'&&last().max_tokens===3500,'plafond fournisseur et variante effort');
+ await send();check(last().reasoning_effort==='medium'&&last().max_tokens===3500,'plafond fournisseur et variante effort');
  openRouterCapabilities.set(helium,cap);
  cfg.autoTokens=false;cfg.maxTokens=2048;cfg.reasoningEffort='high';
  const before=calls.length;reason='emptyHelium';const failed=await send();reason='stop';

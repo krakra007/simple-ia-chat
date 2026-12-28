@@ -10,7 +10,7 @@ const ids=[...fs.readFileSync(require('node:path').join(__dirname,'..','index.ht
 if(new Set(ids).size!==ids.length)throw Error('Identifiant HTML dupliqué');
 const appHtml=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
 if(/books(?:Dialog|Open|Input|Form|Close|Request|Status)|bookResults|rag-search|alberts|lodish|weinberg/i.test(appHtml))throw Error('Ancien outil de recherche ou consigne liée à un manuel');
-for(const id of ['toolsMenu','toolsOpen','notesBtn','notesDrawer','globalDocumentBtn','chapterBtn','chapterLibrary','chapterCreate','selectionResearch']){
+for(const id of ['toolsMenu','toolsOpen','notesBtn','notesDrawer','globalDocumentBtn','chapterBtn','chapterLibrary','chapterCreate','selectionResearch','studyMode']){
  if(ids.includes(id)||s.includes("$('"+id+"')"))throw Error('Outil de lecture encore accessible '+id);
 }
 ctx.ids=ids;ctx.sourceCode=s;ctx.appHtml=appHtml
@@ -136,7 +136,7 @@ compactChat=activeId;await send('suite');
 check(last().messages.length===10&&last().messages[3].content==='Q3','contexte réduit');
 check(last().tools.length===1,'web explicite');
 newChat();cfg.maxTokens=64;updateTokenWarning();
-check($('tokenWarning').textContent.includes('64'),'alerte plafond manuel');
+check(!$('tokenWarning').hidden&&$('tokenWarning').textContent.includes('64'),'alerte plafond manuel');
 cfg.maxTokens=DEFAULT_CHAT_TOKENS;newChat();$('model').onchange({target:{value:haiku}});
 check(cfg.model===haiku&&modelList().some(m=>m.id===haiku),'Haiku disponible dans le menu');
 openRouterCapabilities.set(haiku,{supportedParameters:[]});
@@ -195,6 +195,7 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  openRouterCapabilities.set(SONNET_MODEL,{...cap,supportedParameters:['max_tokens','reasoning_effort'],maxCompletionTokens:3500});
  cfg.maxTokens=9000;cfg.reasoningEffort='high';
  await send();check(last().reasoning_effort==='high'&&last().max_tokens===3500,'plafond fournisseur et variante effort');
+ check(chatTokenLimit(SONNET_MODEL)===3500,'plafond affiché pour la reprise conforme au fournisseur');
  openRouterCapabilities.set(SONNET_MODEL,cap);
  cfg.maxTokens=2048;
  const before=calls.length;reason='emptyReasoning';const failed=await send();reason='stop';
@@ -233,6 +234,24 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  await reopenChapter(conversation,archived,button);
  check(chapter.title==='Cours archivé'&&chapter.sections[0].before==='Texte conservé.','ancien chapitre accessible depuis son message');
  check(calls.length===previousCalls,'lecture d’un ancien chapitre sans appel à un modèle');
+}
+{
+ newChat();
+ const originalEnsure=ensureOpenRouterCapabilities, originalChat=current();
+ let ready;
+ ensureOpenRouterCapabilities=()=>new Promise(resolve=>{ready=resolve});
+ pendingFiles=[{name:'pièce.png',isImage:true,data:'data:image/png;base64,AA=='}];
+ try{
+   const sent=send('Décris cette image');
+   check(typeof ready==='function','envoi en attente du catalogue');
+   newChat();
+   const newId=activeId;
+   ready(true);
+   await sent;
+   const content=last().messages.at(-1).content;
+   check(Array.isArray(content)&&content[1].image_url.url==='data:image/png;base64,AA==','pièce jointe conservée si le fil change pendant l’envoi');
+   check(activeId===newId&&current().messages.length===0&&!originalChat.messages.at(-1).failed,'réponse isolée dans son fil d’origine');
+ }finally{ensureOpenRouterCapabilities=originalEnsure}
 }
 check(resolveUsageCost({routerCost:.002,isByok:true,providerCost:.004}).cost===.006,'clé personnelle');
 check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');

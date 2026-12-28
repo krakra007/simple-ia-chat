@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v288 -->
+<!-- SimpleBrain v289 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -249,22 +249,13 @@
   .quick-models:first-child {margin-left:auto}
   .quick-models button:focus-visible {outline-offset:-3px}
   .quick-models button {padding:6px clamp(5px,2cqw,16px);min-height:36px;background:#292929;color:#ddd;border:1px solid #525252;border-radius:10px;font:600 13px system-ui;cursor:pointer}
-  .quick-models.word-choices {gap:0;margin-right:auto;border:1px solid #525252;border-radius:10px;overflow:hidden}
-  .word-choices button {min-width:clamp(80px,13cqw,100px);min-height:34px;padding:5px 4px;border:0;border-radius:0;font:500 12px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
   @container (max-width:550px) {
     .quick-models button {font-size:12px;padding-inline:clamp(3px,calc(5cqw - 14px),10px);min-height:40px}
-    .word-choices button {min-width:clamp(36px,10cqw,54px);min-height:38px}
-    .word-choices span {display:none}
   }
   @container (max-width:325px) {
     .quick-models:first-child {gap:2px}
     .quick-models button {font-size:11px;padding-inline:2px}
-    .word-choices button {min-width:32px}
   }
-  .word-choices button+button {border-left:1px solid #525252}
-  .word-choices button[aria-pressed=true] {background:#cae2ff;color:#11243c;font-weight:700}
-  .word-choices button:focus-visible {outline:2px solid #5daaff;outline-offset:-3px}
-  .word-choices button:not(:disabled):hover {text-decoration:underline}
   .quick-models button:hover {border-color:#a3eddb}
   .quick-models button[aria-pressed=true] {background:#a3eddb;color:#122821;border-color:#a3eddb}
   .quick-models #ecoBtn[aria-pressed=true] {background:#ffb35d;color:#261706;border-color:#ffd09a}
@@ -313,7 +304,7 @@
   <main id="mainContent">
     <header class="topbar">
       <button class="icon" id="toggleSidebar" title="Replier ou afficher l’historique" aria-label="Replier ou afficher l’historique" aria-controls="historyPanel" aria-expanded="false">☰</button>
-      <select class="select" id="model" aria-label="Modèle OpenRouter"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button class="quick-toggle" id="expandAnswerBtn" title="Approfondir · 1 200 mots maximum" aria-label="Approfondir · 1 200 mots maximum" aria-pressed="false">📝</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost cost-counters"><span class="cost-counter" id="dailyCost" title="Coût des réponses du jour">$0.00</span><span class="cost-counter" id="monthlyCost" title="Coût cumulé du mois en cours">$0.00</span></div><button class="icon" id="settingsBtn" title="Compte et paramètres" aria-label="Compte et paramètres">⚙</button>
+      <select class="select" id="model" aria-label="Modèle de réponse"></select><button class="comparison-toggle" id="agentBtn" title="Activer le professeur-chercheur" aria-label="Activer le professeur-chercheur" aria-pressed="false">🧬</button><span class="topbar-mobile-break" aria-hidden="true"></span><div class="spacer"></div><button class="quick-toggle" id="englishBtn" title="Répondre en anglais" aria-label="Répondre en anglais" aria-pressed="false">EN</button><button class="quick-toggle" id="expandAnswerBtn" title="Approfondir" aria-label="Approfondir" aria-pressed="false">📝</button><button class="icon" id="topNewChat" title="Nouvelle conversation" aria-label="Nouvelle conversation">＋</button><div class="daily-cost cost-counters"><span class="cost-counter" id="dailyCost" title="Coût des réponses du jour">$0.00</span><span class="cost-counter" id="monthlyCost" title="Coût cumulé du mois en cours">$0.00</span></div><button class="icon" id="settingsBtn" title="Compte et paramètres" aria-label="Compte et paramètres">⚙</button>
     </header>
     <section class="settings" id="settings">
       <div class="settings-head"><h2>Compte et paramètres</h2><button class="settings-close" id="closeSettings" title="Fermer les réglages" aria-label="Fermer les réglages">×</button></div><p>Les modèles sont accessibles par une passerelle sécurisée. Aucune clé API n’est conservée sur cet appareil.</p>
@@ -328,8 +319,7 @@
       <label class="field" id="researchField"><span>Recherche Web</span><div class="research-line"><span class="hint" id="researchHint">Web et sources actuelles ; peut augmenter la durée et le coût.</span><label class="switch"><input id="deepResearch" type="checkbox"><span></span></label></div></label>
       <details class="sb-fold"><summary>Réglages avancés</summary><button class="quick-toggle" id="antiHallucinationBtn" title="Rigueur renforcée : projet, science et médecine" aria-label="Rigueur renforcée : projet, science et médecine" aria-pressed="false">🛡</button> Rigueur renforcée
       <label class="field" id="reasoningField"><span>Effort de raisonnement</span><select id="reasoningEffort"><option value="auto">Automatique — recommandé</option><option value="none">Désactivé</option><option value="minimal">Minimal</option><option value="low">Faible</option><option value="medium">Moyen</option><option value="high">Élevé</option><option value="xhigh">Très élevé</option><option value="max">Maximum</option></select><div class="hint" id="reasoningHint">Le réglage automatique utilise le niveau recommandé par le modèle.</div></label>
-      <div class="grid"><label class="field"><span>Température</span><input id="temperature" type="number" min="0" max="2" step="0.1"></label><label class="field"><span>Tokens maximum</span><input id="maxTokens" type="number" min="32" max="8192" step="1"></label></div>
-      <label><input id="autoTokens" type="checkbox"> Plafond automatique selon le mode</label>
+      <div class="grid"><label class="field"><span>Température</span><input id="temperature" type="number" min="0" max="2" step="0.1"></label><label class="field"><span>Tokens maximum</span><input id="maxTokens" type="number" min="32" max="12000" step="1" aria-describedby="tokenHelp"></label></div>
       <small id="tokenHelp"></small>
       <div class="grid"><label class="field"><span>Top‑p</span><input id="topP" type="number" min="0" max="1" step="0.05"></label><label class="field"><span>Top‑k (si pris en charge)</span><input id="topK" type="number" min="1" step="1" placeholder="Défaut"></label></div>
       <div class="grid"><label class="field"><span>Pénalité de fréquence</span><input id="frequencyPenalty" type="number" min="-2" max="2" step="0.1"></label><label class="field"><span>Pénalité de présence</span><input id="presencePenalty" type="number" min="-2" max="2" step="0.1"></label></div>
@@ -345,19 +335,11 @@
     <section class="messages" id="messages"></section>
     <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div class="response-options"><div class="quick-models" role="group" aria-label="Modèle de réponse">
       <button type="button" id="ecoBtn">Ember</button>
-      <button type="button" id="heliumBtn">Helium</button>
-      <button type="button" id="solBtn">Sol</button>
-      <button type="button" id="astraBtn">Astra</button>
-    </div>
-    <div class="quick-models word-choices" role="group" aria-label="Longueur maximale de la réponse. Aucune sélection correspond à 300 mots. Cliquez à nouveau pour revenir à 300 mots.">
-      <button type="button" id="words500" aria-pressed="false" aria-label="500 mots">500<span> mots</span></button>
-      <button type="button" id="words700" aria-pressed="false" aria-label="700 mots">700<span> mots</span></button>
-      <button type="button" id="words1000" aria-pressed="false" aria-label="1 000 mots">1 000<span> mots</span></button>
     </div></div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
       <span id="studyMode"></span>
       <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-    </div><small class="brainshift-version">Brainshift v288</small></section>
+    </div><small class="brainshift-version">Brainshift v289</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -429,7 +411,8 @@
 </dialog>
 <script>
 (async function bootSimpleBrain(){
-  const DEFAULT_CHAT_PROVIDER='openrouter',MISTRAL_DIRECT_PREFIX='mistral-direct/',MISTRAL_DIRECT_MODEL=MISTRAL_DIRECT_PREFIX+'mistral-small-2603',HELIUM_MODEL='google/gemini-helium',SOL_MODEL='openai/gpt-6.2-sol',SONNET_MODEL='anthropic/claude-sonnet-5.5',EXPANDED_MODEL='openai/gpt-6.1-terra',PROFESSOR_MODEL='openai/gpt-6.3-astra',ECO_MODEL='meta/muse-ember-1.1',SPARK_MODEL='meta/muse-spark-1.3',DEFAULT_CHAT_MODEL=ECO_MODEL,VERIFY_MODEL=SOL_MODEL,SUMMARY_MODEL=EXPANDED_MODEL,REASONING_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
+  const DEFAULT_CHAT_PROVIDER='openrouter',MISTRAL_DIRECT_PREFIX='mistral-direct/',MISTRAL_DIRECT_MODEL=MISTRAL_DIRECT_PREFIX+'mistral-small-2603',SONNET_MODEL='anthropic/claude-sonnet-5.5',EXPANDED_MODEL='openai/gpt-6.1-terra',PROFESSOR_MODEL=MISTRAL_DIRECT_MODEL,ECO_MODEL='meta/muse-ember-1.1',SPARK_MODEL='meta/muse-spark-1.3',DEFAULT_CHAT_MODEL=ECO_MODEL,VERIFY_MODEL=ECO_MODEL,SUMMARY_MODEL=EXPANDED_MODEL,REASONING_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
+  const RETIRED_CHAT_MODELS=new Set(['google/gemini-helium','openai/gpt-6.2-sol','openai/gpt-6.3-astra']);
   const BIOLOGY_AGENT_ID='biology-professor-researcher';
   const BIOLOGY_SPECIAL_MODES=`### 🟡 MODE EXPLIC (questions « explique-moi exhaustivement X avec tous les termes »)
 
@@ -522,12 +505,12 @@ Avant de répondre, vérifie silencieusement le sens de chaque activation et inh
     'Adapte la profondeur à la question et au niveau demandé. Pour une question ciblée, réponds directement.',
     'Pour une question ciblée, donne d’abord la réponse puis développe le raisonnement complet.'
   );
-  const PROFESSOR_GUIDE = `Rédige un sous-chapitre universitaire autonome sur la question posée. Sauf consigne explicite de longueur, vise 1 500 à 2 500 mots pour le cours, y compris après un échange court ou approfondi. Utilise les échanges précédents pour identifier la difficulté. Rappelle les acquis nécessaires puis approfondis ce qui restait implicite. Ne te limite pas à un complément de la réponse précédente. En cas de reprise après coupure, termine seulement la partie manquante.
+  const PROFESSOR_GUIDE = `Rédige un sous-chapitre universitaire autonome sur la question posée. Adapte la profondeur du cours à la question et à la demande explicite de longueur. Utilise les échanges précédents pour identifier la difficulté. Rappelle les acquis nécessaires puis approfondis ce qui restait implicite. Ne te limite pas à un complément de la réponse précédente. En cas de reprise après coupure, termine seulement la partie manquante.
 
 Relie les bases physiques et chimiques utiles à la structure des acteurs et à leurs interactions. Illustre le dysfonctionnement par un exemple en cancérologie si le lien est établi. Termine par une synthèse. Ne prétends pas avoir consulté un ouvrage indisponible.`;
   const MODEL_GROUPS=[
-    {label:'──────── OpenAI ────────',models:[{id:'openai/gpt-6.3-astra',label:'GPT-6.3 Astra'},{id:'openai/gpt-6.2-astra-pro',label:'GPT-6.2 Astra Pro'},{id:'openai/gpt-6.2-astra',label:'GPT-6.2 Astra'},{id:'openai/gpt-6.2-sol-pro',label:'GPT-6.2 Sol Pro'},{id:'openai/gpt-6.2-sol',label:'GPT-6.2 Sol'},{id:'openai/gpt-6.1-terra-pro',label:'GPT-6.1 Terra Pro'},{id:'openai/gpt-6.1-terra',label:'GPT-6.1 Terra'},{id:'openai/gpt-6.1-sol-pro',label:'GPT-6.1 Sol Pro'},{id:'openai/gpt-6.1-sol',label:'GPT-6.1 Sol'},{id:'openai/gpt-6-luna-pro',label:'GPT-6 Luna Pro'},{id:'openai/gpt-6-luna',label:'GPT-6 Luna'},{id:'openai/gpt-6-sol-pro',label:'GPT-6 Sol Pro'},{id:'openai/gpt-6-sol',label:'GPT-6 Sol'},{id:'openai/gpt-6-astra-pro',label:'GPT-6 Astra Pro'},{id:'openai/gpt-6-astra',label:'GPT-6 Astra'},{id:'openai/gpt-5.6-luna-pro',label:'GPT-5.6 Luna Pro'},{id:'openai/gpt-5.6-luna',label:'GPT-5.6 Luna'},{id:'openai/gpt-5.6-terra-pro',label:'GPT-5.6 Terra Pro'},{id:'openai/gpt-5.6-terra',label:'GPT-5.6 Terra'},{id:'openai/gpt-5.6-sol-pro',label:'GPT-5.6 Sol Pro'},{id:'openai/gpt-5.6-sol',label:'GPT-5.6 Sol'},{id:'openai/gpt-5.5',label:'GPT-5.5'},{id:'openai/gpt-5.4',label:'GPT-5.4'},{id:'openai/gpt-5.4-mini',label:'GPT-5.4 Mini'},{id:'openai/gpt-5.4-nano',label:'GPT-5.4 Nano'},{id:'openai/gpt-5-mini',label:'GPT-5 Mini'},{id:'openai/gpt-4.1',label:'GPT-4.1'},{id:'openai/gpt-oss-120b',label:'GPT-OSS 120B'},{id:'openai/gpt-oss-20b',label:'GPT-OSS 20B'}]},
-    {label:'────── Google Gemini ──────',models:[{id:HELIUM_MODEL,label:'Gemini Helium'},{id:'google/gemini-4-neon',label:'Gemini 4 Neon'},{id:'google/gemini-4-hydrogen',label:'Gemini 4 Hydrogen'},{id:'google/gemini-4-carbon',label:'Gemini 4 Carbon'},{id:'google/gemini-4-argon',label:'Gemini 4 Argon'},{id:'google/gemini-3.8-flash',label:'Gemini 3.8 Flash'},{id:'google/gemini-3.7-flash',label:'Gemini 3.7 Flash'},{id:'google/gemini-3.6-flash',label:'Gemini 3.6 Flash'},{id:'google/gemini-3.5-flash',label:'Gemini 3.5 Flash'},{id:'google/gemini-3.5-flash-lite',label:'Gemini 3.5 Flash-Lite'},{id:'google/gemini-3.1-pro-preview',label:'Gemini 3.1 Pro · aperçu'},{id:'google/gemini-3.1-flash-lite',label:'Gemini 3.1 Flash-Lite'},{id:'google/gemini-3-flash-preview',label:'Gemini 3 Flash · aperçu'},{id:'google/gemini-2.5-pro',label:'Gemini 2.5 Pro'},{id:'google/gemini-2.5-flash',label:'Gemini 2.5 Flash'},{id:'google/gemini-2.5-flash-lite',label:'Gemini 2.5 Flash-Lite'}]},
+    {label:'──────── OpenAI ────────',models:[{id:'openai/gpt-6.2-astra-pro',label:'GPT-6.2 Astra Pro'},{id:'openai/gpt-6.2-astra',label:'GPT-6.2 Astra'},{id:'openai/gpt-6.2-sol-pro',label:'GPT-6.2 Sol Pro'},{id:'openai/gpt-6.1-terra-pro',label:'GPT-6.1 Terra Pro'},{id:'openai/gpt-6.1-terra',label:'GPT-6.1 Terra'},{id:'openai/gpt-6.1-sol-pro',label:'GPT-6.1 Sol Pro'},{id:'openai/gpt-6.1-sol',label:'GPT-6.1 Sol'},{id:'openai/gpt-6-luna-pro',label:'GPT-6 Luna Pro'},{id:'openai/gpt-6-luna',label:'GPT-6 Luna'},{id:'openai/gpt-6-sol-pro',label:'GPT-6 Sol Pro'},{id:'openai/gpt-6-sol',label:'GPT-6 Sol'},{id:'openai/gpt-6-astra-pro',label:'GPT-6 Astra Pro'},{id:'openai/gpt-6-astra',label:'GPT-6 Astra'},{id:'openai/gpt-5.6-luna-pro',label:'GPT-5.6 Luna Pro'},{id:'openai/gpt-5.6-luna',label:'GPT-5.6 Luna'},{id:'openai/gpt-5.6-terra-pro',label:'GPT-5.6 Terra Pro'},{id:'openai/gpt-5.6-terra',label:'GPT-5.6 Terra'},{id:'openai/gpt-5.6-sol-pro',label:'GPT-5.6 Sol Pro'},{id:'openai/gpt-5.6-sol',label:'GPT-5.6 Sol'},{id:'openai/gpt-5.5',label:'GPT-5.5'},{id:'openai/gpt-5.4',label:'GPT-5.4'},{id:'openai/gpt-5.4-mini',label:'GPT-5.4 Mini'},{id:'openai/gpt-5.4-nano',label:'GPT-5.4 Nano'},{id:'openai/gpt-5-mini',label:'GPT-5 Mini'},{id:'openai/gpt-4.1',label:'GPT-4.1'},{id:'openai/gpt-oss-120b',label:'GPT-OSS 120B'},{id:'openai/gpt-oss-20b',label:'GPT-OSS 20B'}]},
+    {label:'────── Google Gemini ──────',models:[{id:'google/gemini-4-neon',label:'Gemini 4 Neon'},{id:'google/gemini-4-hydrogen',label:'Gemini 4 Hydrogen'},{id:'google/gemini-4-carbon',label:'Gemini 4 Carbon'},{id:'google/gemini-4-argon',label:'Gemini 4 Argon'},{id:'google/gemini-3.8-flash',label:'Gemini 3.8 Flash'},{id:'google/gemini-3.7-flash',label:'Gemini 3.7 Flash'},{id:'google/gemini-3.6-flash',label:'Gemini 3.6 Flash'},{id:'google/gemini-3.5-flash',label:'Gemini 3.5 Flash'},{id:'google/gemini-3.5-flash-lite',label:'Gemini 3.5 Flash-Lite'},{id:'google/gemini-3.1-pro-preview',label:'Gemini 3.1 Pro · aperçu'},{id:'google/gemini-3.1-flash-lite',label:'Gemini 3.1 Flash-Lite'},{id:'google/gemini-3-flash-preview',label:'Gemini 3 Flash · aperçu'},{id:'google/gemini-2.5-pro',label:'Gemini 2.5 Pro'},{id:'google/gemini-2.5-flash',label:'Gemini 2.5 Flash'},{id:'google/gemini-2.5-flash-lite',label:'Gemini 2.5 Flash-Lite'}]},
     {label:'────── Anthropic Claude ──────',models:[{id:'anthropic/claude-fable-5.2',label:'Claude Fable 5.2'},{id:'anthropic/claude-haiku-5.5',label:'Claude Haiku 5.5'},{id:'anthropic/claude-sonnet-5.5',label:'Claude Sonnet 5.5'},{id:'anthropic/claude-opus-5.5',label:'Claude Opus 5.5'},{id:'anthropic/claude-opus-5',label:'Claude Opus 5'},{id:'anthropic/claude-sonnet-5',label:'Claude Sonnet 5'},{id:'anthropic/claude-opus-4.8',label:'Claude Opus 4.8'},{id:'anthropic/claude-opus-4.7',label:'Claude Opus 4.7'},{id:'anthropic/claude-sonnet-4.6',label:'Claude Sonnet 4.6'},{id:'anthropic/claude-opus-4.6',label:'Claude Opus 4.6'},{id:'anthropic/claude-opus-4.5',label:'Claude Opus 4.5'},{id:'anthropic/claude-haiku-4.5',label:'Claude Haiku 4.5'},{id:'anthropic/claude-sonnet-4.5',label:'Claude Sonnet 4.5'}]},
     {label:'──────── xAI Grok ────────',models:[{id:'x-ai/grok-4.7',label:'Grok 4.7'},{id:'x-ai/grok-4.6',label:'Grok 4.6'},{id:'x-ai/grok-4.5',label:'Grok 4.5'},{id:'x-ai/grok-build-0.1',label:'Grok Build 0.1'},{id:'x-ai/grok-4.3',label:'Grok 4.3'},{id:'x-ai/grok-4.20-multi-agent',label:'Grok 4.20 Multi-Agent'},{id:'x-ai/grok-4.20',label:'Grok 4.20'}]},
     {label:'──── Mistral · API directe ────',models:[{id:MISTRAL_DIRECT_MODEL,label:'Mistral Small 4 · API directe',direct:true}],dynamicMistral:true},
@@ -545,7 +528,7 @@ Relie les bases physiques et chimiques utiles à la structure des acteurs et à 
     'amazon/ergo-1.0':[0.6375,1.988],
     'amazon/nova-2-lite-v1':[.30,2.50],
     'openai/gpt-6.1-terra-pro':[1,5],'openai/gpt-6.1-terra':[1,5],'openai/gpt-6.1-sol-pro':[2,10],'openai/gpt-6.1-sol':[2,10],'openai/gpt-6-luna-pro':[.1,.5],'openai/gpt-6-luna':[.1,.5],'openai/gpt-6-sol-pro':[2,10],'openai/gpt-6-sol':[2,10],'openai/gpt-6-astra-pro':[10,50],'openai/gpt-6-astra':[10,50],'openai/gpt-5.6-luna-pro':[.2,1.2],'openai/gpt-5.6-luna':[.2,1.2],'openai/gpt-5.6-terra-pro':[2,12],'openai/gpt-5.6-terra':[2,12],'openai/gpt-5.6-sol-pro':[4,20],'openai/gpt-5.6-sol':[4,20],'openai/gpt-5.5':[5,30],'openai/gpt-5.4':[2.5,15],'openai/gpt-5.4-mini':[.75,4.5],'openai/gpt-5.4-nano':[.2,1.25],'openai/gpt-5-mini':[.25,2],'openai/gpt-4.1':[2,8],'openai/gpt-oss-120b':[.037,.17],'openai/gpt-oss-20b':[.018,.09],
-    [HELIUM_MODEL]:[1.5,7.5],'google/gemini-4-neon':[3,15],'google/gemini-4-hydrogen':[1.5,7.5],'google/gemini-4-carbon':[4,20],'google/gemini-4-argon':[2,10],'google/gemini-3.8-flash':[.75,3.75],'google/gemini-3.1-pro-preview':[2,12],'google/gemini-3.5-flash-lite':[.30,2.50],'google/gemini-3.7-flash':[.75,3.75],'google/gemini-3.6-flash':[.75,3.75],'google/gemini-3.5-flash':[1.50,9],'google/gemini-3.1-flash-lite':[.25,1.50],'google/gemini-3-flash-preview':[.50,3],'google/gemini-2.5-pro':[1.25,10],'google/gemini-2.5-flash':[.30,2.50],'google/gemini-2.5-flash-lite':[.10,.40],
+    'google/gemini-4-neon':[3,15],'google/gemini-4-hydrogen':[1.5,7.5],'google/gemini-4-carbon':[4,20],'google/gemini-4-argon':[2,10],'google/gemini-3.8-flash':[.75,3.75],'google/gemini-3.1-pro-preview':[2,12],'google/gemini-3.5-flash-lite':[.30,2.50],'google/gemini-3.7-flash':[.75,3.75],'google/gemini-3.6-flash':[.75,3.75],'google/gemini-3.5-flash':[1.50,9],'google/gemini-3.1-flash-lite':[.25,1.50],'google/gemini-3-flash-preview':[.50,3],'google/gemini-2.5-pro':[1.25,10],'google/gemini-2.5-flash':[.30,2.50],'google/gemini-2.5-flash-lite':[.10,.40],
     'anthropic/claude-haiku-5.5':[.1,.5],'anthropic/claude-sonnet-5.5':[2,10],'anthropic/claude-opus-5.5':[4,20],'anthropic/claude-opus-5':[5,25],'anthropic/claude-sonnet-5':[2,10],'anthropic/claude-opus-4.8':[5,25],'anthropic/claude-opus-4.7':[5,25],'anthropic/claude-sonnet-4.6':[3,15],'anthropic/claude-opus-4.6':[5,25],'anthropic/claude-opus-4.5':[5,25],'anthropic/claude-haiku-4.5':[1,5],'anthropic/claude-sonnet-4.5':[3,15],
     'x-ai/grok-4.7':[2,6],'x-ai/grok-4.6':[2,6],'x-ai/grok-4.5':[2,6],'x-ai/grok-build-0.1':[1,2],'x-ai/grok-4.3':[1.25,2.5],'x-ai/grok-4.20-multi-agent':[1.25,2.5],'x-ai/grok-4.20':[1.25,2.5],
     'deepseek/deepseek-v4.1-flash-1214':[.034,.46],
@@ -582,7 +565,7 @@ Relie les bases physiques et chimiques utiles à la structure des acteurs et à 
   async function proxyFetch(action,body={},signal){
     if(['openrouter-chat','mistral-chat'].includes(action)&&!body.modalities?.includes('image')){
       const caps=[body.max_tokens,body.max_completion_tokens].filter(v=>v!==undefined);
-      if(caps.length!==1||!Number.isInteger(caps[0])||caps[0]<1||caps[0]>(action==='mistral-chat'?8192:12000))
+      if(caps.length!==1||!Number.isInteger(caps[0])||caps[0]<1||caps[0]>(action==='mistral-chat'?MAX_MISTRAL_TOKENS:MAX_CHAT_TOKENS))
         throw Error('Aucun plafond de sortie fiable. Requête bloquée avant envoi.');
     }
     const limit=Number($('budgetAlert').value);
@@ -643,25 +626,22 @@ const {data:{session}}=await sb.auth.getSession();if(!session||session.user?.id!
   cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;
 Object.assign(cfg,{topP:cfg.topP??1,topK:cfg.topK??'',frequencyPenalty:cfg.frequencyPenalty??0,presencePenalty:cfg.presencePenalty??0,seed:cfg.seed??'',deepResearch:cfg.deepResearch??false,reasoningEffort:['auto',...REASONING_LEVELS].includes(cfg.reasoningEffort)?cfg.reasoningEffort:'auto',expandedAnswer:false,english:cfg.english===true||cfg.english==='true',agentMode:false,agentPrompt:typeof cfg.agentPrompt==='string'&&cfg.agentPrompt.trim()?cfg.agentPrompt:DEFAULT_BIOLOGY_AGENT_PROMPT,sidebarCollapsed:cfg.sidebarCollapsed??false,sidebarWidth:Number.isFinite(Number(cfg.sidebarWidth))?Number(cfg.sidebarWidth):270});
   function resetChatInstructions(){
-    delete cfg.comparisonMode;delete cfg.slmComparisonMode;delete cfg.haikuQuick;delete cfg.solQuick;delete cfg.ecoQuick;cfg.quickChoice=DEFAULT_CHAT_MODEL;cfg.wordLimit=300;
+    delete cfg.comparisonMode;delete cfg.slmComparisonMode;delete cfg.haikuQuick;delete cfg.solQuick;delete cfg.ecoQuick;cfg.quickChoice=DEFAULT_CHAT_MODEL;delete cfg.wordLimit;
     Object.assign(cfg, {antiHallucination:false, expandedAnswer:false, english:false,
-      agentMode:false, ecoProfessor:false, deepResearch:false, useSystemPrompt:false});
+      agentMode:false, deepResearch:false, useSystemPrompt:false});
   }
   resetChatInstructions();
-  function normalizeTokenSettings(settings) {
-    const limit = Number(settings.maxTokens);
-    if (!Number.isInteger(limit) || limit < 32 || limit > 8192) {
-      settings.maxTokens = 4096;
-      settings.autoTokens = true;
-    } else {
-      settings.autoTokens ??= true;
-    }
+  const DEFAULT_CHAT_TOKENS = 4096, MAX_CHAT_TOKENS = 12000, MAX_MISTRAL_TOKENS = 8192;
+  function normalizeChatTokens(value) {
+    if (value == null || value === '' || !Number.isFinite(Number(value))) return DEFAULT_CHAT_TOKENS;
+    return Math.min(MAX_CHAT_TOKENS, Math.max(32, Math.floor(Number(value))));
   }
-  normalizeTokenSettings(cfg);
+  cfg.maxTokens = normalizeChatTokens(cfg.maxTokens);
+  delete cfg.autoTokens;
   if ([PREVIOUS_BIOLOGY_AGENT_PROMPT, BIOLOGY_PROMPT_V238, BIOLOGY_PROMPT_V246_1].some(prompt => cfg.agentPrompt.trim() === prompt.trim())) {
     cfg.agentPrompt = DEFAULT_BIOLOGY_AGENT_PROMPT;
   }
-  if(Number(cfg.temperature)===0.7&&Number(cfg.maxTokens)===2048){cfg.temperature=.2;cfg.maxTokens=4096}let launchDraftPending=true;
+  let launchDraftPending=true;
   if(cfg.model==='google/gemma-3-12b-it:free'){cfg.model='google/gemma-3-12b-it';cfg.inputPrice=.05;cfg.outputPrice=.15;cfg.pricedModel=cfg.model}
   {const r=PRICE[cfg.model];if(r){cfg.inputPrice=r[0];cfg.outputPrice=r[1];cfg.pricedModel=cfg.model}}
   for(const secretField of ['geminiKey','openrouterKey','openaiKey','anthropicKey'])delete cfg[secretField];delete cfg.modelLists;
@@ -939,28 +919,21 @@ Sciences et médecine :
   }
   function ratesFor(model,inputTokens=0){const tier=modelEntryFor(LONG_CONTEXT_PRICE,model);if(tier&&Number(inputTokens)>tier.above)return tier.rates;return modelEntryFor(PRICE,model)}
   function applyModelPrice(){const r=ratesFor(cfg.model);if(r){cfg.inputPrice=r[0];cfg.outputPrice=r[1];cfg.pricedModel=cfg.model}else{cfg.inputPrice='';cfg.outputPrice='';cfg.pricedModel=cfg.model}}
-  const HAIKU_MODEL='anthropic/claude-haiku-5.5';
-  const quickChoices=[
-    ['ecoBtn',ECO_MODEL,'Ember','Muse Ember 1.1 · Économique'],
-    ['heliumBtn',HELIUM_MODEL,'Helium','Gemini Helium'],
-    ['solBtn',SOL_MODEL,'Sol','GPT-6.2 Sol'],
-    ['astraBtn',PROFESSOR_MODEL,'Astra','GPT-6.3 Astra · Tarif supérieur']
-  ];
   // Keep Sonnet available with the same options through the model menu.
-  function supportsQuickOptions(model){return model===SONNET_MODEL||quickChoices.some(([,id])=>id===model)}
+  function supportsQuickOptions(model){return model===SONNET_MODEL||model===ECO_MODEL}
   function quickModel(){return cfg.quickChoice||DEFAULT_CHAT_MODEL}
   function rememberQuick(model){
     cfg.quickChoice=supportsQuickOptions(model)?model:DEFAULT_CHAT_MODEL;
   }
   function reviewModel(){
-    return [SONNET_MODEL,PROFESSOR_MODEL].includes(cfg.model)&&!cfg.agentMode?cfg.model:VERIFY_MODEL;
+    return cfg.model===SONNET_MODEL&&!cfg.agentMode?cfg.model:VERIFY_MODEL;
   }
-  function resetDefaultChatModel(){cfg.model=cfg.agentMode?(cfg.ecoProfessor?ECO_MODEL:PROFESSOR_MODEL):cfg.expandedAnswer?EXPANDED_MODEL:quickModel();cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;applyModelPrice()}
-  function normalizeConversationModel(model){let value=String(model||'').replace(/\s+·\s+recherche web\s*$/i,'').trim();if(!value||value==='GPT Image 2')return '';if(/^deepseek[ /]/i.test(value))return DEFAULT_CHAT_MODEL;if(DIRECT_MODEL_MIGRATIONS[value])value=DIRECT_MODEL_MIGRATIONS[value];if(value==='mistralai/mistral-small-2603')value=MISTRAL_DIRECT_MODEL;const list=modelList(),byId=list.find(item=>item.id===value);if(byId)return byId.id;const byLabel=list.find(item=>item.label===value||item.label.replace(/\s+·\s+API directe\s*$/i,'')===value);return byLabel?.id||''}
+  function resetDefaultChatModel(){cfg.model=cfg.agentMode?PROFESSOR_MODEL:cfg.expandedAnswer?EXPANDED_MODEL:quickModel();cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;applyModelPrice()}
+  function normalizeConversationModel(model){let value=String(model||'').replace(/\s+·\s+recherche web\s*$/i,'').trim();if(!value||value==='GPT Image 2')return '';if(/^deepseek[ /]/i.test(value))return DEFAULT_CHAT_MODEL;if(RETIRED_CHAT_MODELS.has(value)||['Gemini Helium','GPT-6.2 Sol','GPT-6.3 Astra'].includes(value))return DEFAULT_CHAT_MODEL;if(DIRECT_MODEL_MIGRATIONS[value])value=DIRECT_MODEL_MIGRATIONS[value];if(value==='mistralai/mistral-small-2603')value=MISTRAL_DIRECT_MODEL;const list=modelList(),byId=list.find(item=>item.id===value);if(byId)return byId.id;const byLabel=list.find(item=>item.label===value||item.label.replace(/\s+·\s+API directe\s*$/i,'')===value);return byLabel?.id||''}
   function conversationModel(c){const remembered=normalizeConversationModel(c?.lastModel);if(remembered)return remembered;const messages=c?.messages||[];for(let i=messages.length-1;i>=0;i--){const message=messages[i];if(message.role!=='assistant'||message.pending||message.image||message.comparisonGroup)continue;const model=normalizeConversationModel(message.model);if(model)return model}return ''}
   function restoreConversationModel(c){pendingFiles=[];activeAttachments=[];renderAttachments();
     const remembered=conversationModel(c);
-    const model=!remembered||[PROFESSOR_MODEL,EXPANDED_MODEL,SPARK_MODEL].includes(remembered)?DEFAULT_CHAT_MODEL:remembered;
+    const model=!remembered||[EXPANDED_MODEL,SPARK_MODEL].includes(remembered)?DEFAULT_CHAT_MODEL:remembered;
     cfg.model=model;cfg.provider=isMistralDirectModel(model)?'mistral':DEFAULT_CHAT_PROVIDER;resetChatInstructions();rememberQuick(model);applyModelPrice();}
   function chatRates(model,input=0){
     if(cfg.pricedModel!=='manual:'+model||model!==cfg.model)return ratesFor(model,input);
@@ -1081,11 +1054,12 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   function sortModelsByPrice(models){return models.map((model,index)=>({model,index,rates:PRICE[model.id]||null})).sort((a,b)=>{const aOut=Number(a.rates?.[1]),bOut=Number(b.rates?.[1]),aIn=Number(a.rates?.[0]),bIn=Number(b.rates?.[0]);if(Number.isFinite(aOut)!==Number.isFinite(bOut))return Number.isFinite(bOut)?1:-1;if(Number.isFinite(aOut)&&aOut!==bOut)return bOut-aOut;if(Number.isFinite(aIn)&&aIn!==bIn)return bIn-aIn;return a.index-b.index}).map(item=>item.model)}
   function fillModels(){
     const list=modelList();
-    if([HELIUM_MODEL,SOL_MODEL,SONNET_MODEL,EXPANDED_MODEL,PROFESSOR_MODEL,ECO_MODEL].includes(cfg.model)&&!list.some(m=>m.id===cfg.model)){
+    if([SONNET_MODEL,EXPANDED_MODEL,ECO_MODEL].includes(cfg.model)&&!list.some(m=>m.id===cfg.model)){
       list.push({id:cfg.model,label:cfg.model+' · indisponible'});
     }
     if(!list.some(model=>model.id===cfg.model)){
-      cfg.model=DEFAULT_CHAT_MODEL;
+      cfg.model=cfg.agentMode?PROFESSOR_MODEL:DEFAULT_CHAT_MODEL;
+      cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;
       applyModelPrice();
     }
     const groups=new Map(MODEL_GROUPS.map(group=>[group,[]]));
@@ -1124,61 +1098,45 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
 
   async function ensureOpenRouterCapabilities(model){if(isMistralDirectModel(model)||openRouterCapabilities.has(model))return true;if(!openRouterCataloguePromise)openRouterCataloguePromise=fetchOpenRouterPrices().finally(()=>{openRouterCataloguePromise=null});try{await openRouterCataloguePromise}catch{}return openRouterCapabilities.has(model)}
   function supportedParameters(model){return new Set(openRouterCapabilities.get(model)?.supportedParameters||[])}
-  function supportedReasoningEfforts(model){if(isMistralDirectModel(model))return [];const capability=openRouterCapabilities.get(model);if(!capability)return null;const parameters=capability.supportedParameters||[];if(!parameters.includes('reasoning')&&!parameters.includes('reasoning_effort'))return [];const reasoning=capability.reasoning;if(!reasoning||!Object.prototype.hasOwnProperty.call(reasoning,'supported_efforts'))return model===HELIUM_MODEL?['medium']:[];if(reasoning.supported_efforts===null)return [...REASONING_LEVELS];return Array.isArray(reasoning.supported_efforts)?reasoning.supported_efforts.filter(level=>REASONING_LEVELS.includes(level)):[]}
+  function supportedReasoningEfforts(model){if(isMistralDirectModel(model))return [];const capability=openRouterCapabilities.get(model);if(!capability)return null;const parameters=capability.supportedParameters||[];if(!parameters.includes('reasoning')&&!parameters.includes('reasoning_effort'))return [];const reasoning=capability.reasoning;if(!reasoning||!Object.prototype.hasOwnProperty.call(reasoning,'supported_efforts'))return [];if(reasoning.supported_efforts===null)return [...REASONING_LEVELS];return Array.isArray(reasoning.supported_efforts)?reasoning.supported_efforts.filter(level=>REASONING_LEVELS.includes(level)):[]}
 
   function automaticEffort(model,supported){
-    if(model===HELIUM_MODEL&&supported?.includes('medium'))return 'medium';
     if([ECO_MODEL,SPARK_MODEL].includes(model)&&supported?.includes('minimal'))return 'minimal';
     return null;
   }
   function updateReasoningControl(){const select=$('reasoningEffort'),hint=$('reasoningHint'),field=$('reasoningField'),supported=supportedReasoningEfforts(cfg.model),capability=openRouterCapabilities.get(cfg.model),labels={none:'Désactivé',minimal:'Minimal',low:'Faible',medium:'Moyen',high:'Élevé',xhigh:'Très élevé',max:'Maximum'};for(const option of select.options)option.disabled=option.value!=='auto'&&Array.isArray(supported)&&!supported.includes(option.value);if(Array.isArray(supported)&&cfg.reasoningEffort!=='auto'&&!supported.includes(cfg.reasoningEffort)){cfg.reasoningEffort='auto';saveConfig()}select.value=cfg.reasoningEffort;field.style.opacity=Array.isArray(supported)&&!supported.length?'.65':'1';if(supported===null)hint.textContent='Automatique utilise le niveau recommandé ; les capacités seront vérifiées avec le catalogue OpenRouter.';else if(!supported.length)hint.textContent='Ce modèle ne propose pas de niveau d’effort réglable.';else{const available=supported.map(level=>labels[level]||level).join(', '),defaultEffort=automaticEffort(cfg.model,supported)??capability?.reasoning?.default_effort;hint.textContent='Niveaux disponibles : '+available+(defaultEffort?` · Par défaut : ${labels[defaultEffort]||defaultEffort}`:'')}}
   function applyReasoningEffort(body,model){const supported=supportedReasoningEfforts(model),effort=cfg.reasoningEffort==='auto'?automaticEffort(model,supported):cfg.reasoningEffort;if(!effort||effort==='auto'||!Array.isArray(supported)||!supported.includes(effort))return;if(supportedParameters(model).has('reasoning'))body.reasoning={...(body.reasoning||{}),effort};else body.reasoning_effort=effort}
   function finiteSetting(value,fallback){const number=Number(value);return Number.isFinite(number)?number:fallback}
-  const lengthOptions=new Map([
-    [300,{min:220,tokens:2048}],[500,{min:400,tokens:2560}],
-    [700,{min:550,tokens:3072}],[1000,{min:800,tokens:3584}]
-  ]);
-  const extendedLengths=[...lengthOptions.keys()].filter(n=>n!==300);
-  function wordLimit(profile){return lengthOptions.has(profile.wordLimit)?profile.wordLimit:300}
   function teachingProfile() {
     return {
-      wordLimit:wordLimit(cfg),
-      shortMistral: cfg.model===MISTRAL_DIRECT_MODEL,
       mode: cfg.agentMode ? 'professor' : cfg.expandedAnswer ? 'expanded' : 'adaptive',
       web: Boolean(cfg.deepResearch), english: Boolean(cfg.english), rigorous: Boolean(cfg.antiHallucination)
     };
   }
-  function adaptiveTokens(words,model){
-    return lengthOptions.get(words).tokens+(model===HELIUM_MODEL?2048:0);
+  function chatTokenLimit(model = cfg.model) {
+    const limit = normalizeChatTokens(cfg.maxTokens);
+    return isMistralDirectModel(model) ? Math.min(MAX_MISTRAL_TOKENS, limit) : limit;
   }
-  function chatTokenLimit(profile = teachingProfile(),model=profile.model||cfg.model) {
-    if (!cfg.autoTokens) return Math.min(8192, Math.max(32, Math.floor(finiteSetting(cfg.maxTokens, 4096))));
-    return profile.mode === 'professor' ? 6144 : profile.mode === 'adaptive' ? adaptiveTokens(wordLimit(profile),model) : 3584;
-  }
-  function applyChatParameters(body, model, direct, limit = chatTokenLimit(teachingProfile(),model)) {
+  function applyChatParameters(body, model, direct, limit = chatTokenLimit(model)) {
     if (direct) {
       applyMistralGenerationParameters(body);
-      body.max_tokens = Math.min(8192, limit);
+      body.max_tokens = Math.min(MAX_MISTRAL_TOKENS, limit);
     } else {
       applyOpenRouterGenerationParameters(body, model, {maxTokens: limit});
     }
   }
   function applyOpenRouterGenerationParameters(body,model,options={}){const capability=openRouterCapabilities.get(model)||{},supported=supportedParameters(model),requestedMax=Math.max(32,finiteSetting(options.maxTokens??cfg.maxTokens,4096)),providerMax=Number(capability.maxCompletionTokens),effectiveMax=Number.isFinite(providerMax)&&providerMax>0?Math.min(requestedMax,providerMax):requestedMax,tokenParameter=supported.has('max_completion_tokens')?'max_completion_tokens':supported.has('max_tokens')?'max_tokens':'';if(tokenParameter)body[tokenParameter]=effectiveMax;if(options.sampling!==false){const values={temperature:finiteSetting(options.temperature??cfg.temperature,.2),top_p:finiteSetting(cfg.topP,1),top_k:cfg.topK===''?null:finiteSetting(cfg.topK,null),frequency_penalty:finiteSetting(cfg.frequencyPenalty,0),presence_penalty:finiteSetting(cfg.presencePenalty,0),seed:cfg.seed===''?null:finiteSetting(cfg.seed,null)};for(const [parameter,value] of Object.entries(values))if(value!==null&&supported.has(parameter))body[parameter]=value;applyReasoningEffort(body,model)}body.provider={...(body.provider||{}),require_parameters:true};return body}
-  function applyMistralGenerationParameters(body){body.max_tokens=Math.min(8192,Math.max(32,finiteSetting(cfg.maxTokens,4096)));body.temperature=finiteSetting(cfg.temperature,.2);body.top_p=finiteSetting(cfg.topP,1);if(cfg.topK!=='')body.top_k=finiteSetting(cfg.topK,1);body.frequency_penalty=finiteSetting(cfg.frequencyPenalty,0);body.presence_penalty=finiteSetting(cfg.presencePenalty,0);if(cfg.seed!=='')body.random_seed=finiteSetting(cfg.seed,0);return body}
-  function updateParameterSupport(){updateTokenWarning();
-    $('autoTokens').checked = cfg.autoTokens;
-    $('tokenHelp').textContent=cfg.autoTokens
-      ? 'Plafonds automatiques en tokens · '+[...lengthOptions].map(([n])=>n.toLocaleString('fr-FR')+' mots → '+adaptiveTokens(n,cfg.model).toLocaleString('fr-FR')).join(' · ')+' · Approfondir et synthèse → 3 584 · Professeur → 6 144'
-      : 'Plafond manuel commun aux modes de discussion. Un plafond trop bas peut interrompre la réponse.';
-    $('maxTokens').readOnly = cfg.autoTokens;
-    if (cfg.autoTokens) $('maxTokens').value = chatTokenLimit();
-    const status=$('parameterStatus');if(!status)return;const fields=[['temperature','temperature'],['topP','top_p'],['topK','top_k'],['frequencyPenalty','frequency_penalty'],['presencePenalty','presence_penalty'],['seed','seed']],direct=isMistralDirectModel(cfg.model),capability=openRouterCapabilities.get(cfg.model),supported=capability?supportedParameters(cfg.model):null;if(direct){for(const [id] of fields){$(id).disabled=false;$(id).title=id==='seed'?'Envoyé à Mistral sous le nom random_seed.':'Pris en charge par l’API Mistral.'}$('maxTokens').disabled=false;status.textContent='API Mistral directe · température, top-p, top-k et pénalités transmis · seed convertie en random_seed · sortie plafonnée à 8 192 tokens.';return}if(!supported){for(const [id] of fields)$(id).disabled=false;$('maxTokens').disabled=false;status.textContent='Capacités OpenRouter en cours de vérification…';return}const labels={temperature:'température',top_p:'top-p',top_k:'top-k',frequency_penalty:'pénalité de fréquence',presence_penalty:'pénalité de présence',seed:'seed'},active=[],ignored=[];for(const [id,parameter] of fields){const enabled=supported.has(parameter);$(id).disabled=!enabled;$(id).title=enabled?'Paramètre transmis avec fournisseur compatible.':'Non pris en charge par ce modèle selon OpenRouter.';(enabled?active:ignored).push(labels[parameter])}const maxSupported=supported.has('max_completion_tokens')||supported.has('max_tokens'),providerMax=Number(capability.maxCompletionTokens),requestedMax=chatTokenLimit(),limitText=Number.isFinite(providerMax)&&providerMax>0&&requestedMax>providerMax?' · limite effective : '+providerMax.toLocaleString('fr-FR')+' tokens (plafond fournisseur)':'';$('maxTokens').disabled=!maxSupported;$('maxTokens').title=maxSupported?'Limite transmise au fournisseur.':'Limite non déclarée compatible par ce modèle.';status.textContent='Paramètres compatibles · '+[...(maxSupported?['limite de sortie']:[]),...active].join(', ')+(ignored.length?' · Non pris en charge : '+ignored.join(', '):'')+limitText+(cfg.reasoningEffort==='auto'?' · Raisonnement automatique selon le réglage affiché.':'')}
+  function applyMistralGenerationParameters(body){body.max_tokens=chatTokenLimit(MISTRAL_DIRECT_MODEL);body.temperature=finiteSetting(cfg.temperature,.2);body.top_p=finiteSetting(cfg.topP,1);if(cfg.topK!=='')body.top_k=finiteSetting(cfg.topK,1);body.frequency_penalty=finiteSetting(cfg.frequencyPenalty,0);body.presence_penalty=finiteSetting(cfg.presencePenalty,0);if(cfg.seed!=='')body.random_seed=finiteSetting(cfg.seed,0);return body}
+  function updateParameterSupport(){
+    updateTokenWarning();
+    $('tokenHelp').textContent='Réglage commun aux modes de discussion. Le fournisseur peut appliquer un plafond inférieur.';
+    const status=$('parameterStatus');if(!status)return;const fields=[['temperature','temperature'],['topP','top_p'],['topK','top_k'],['frequencyPenalty','frequency_penalty'],['presencePenalty','presence_penalty'],['seed','seed']],direct=isMistralDirectModel(cfg.model),capability=openRouterCapabilities.get(cfg.model),supported=capability?supportedParameters(cfg.model):null;if(direct){for(const [id] of fields){$(id).disabled=false;$(id).title=id==='seed'?'Envoyé à Mistral sous le nom random_seed.':'Pris en charge par l’API Mistral.'}$('maxTokens').disabled=false;status.textContent='API Mistral directe · température, top-p, top-k et pénalités transmis · seed convertie en random_seed · sortie limitée à '+chatTokenLimit().toLocaleString('fr-FR')+' tokens pour ce réglage (maximum 8 192).';return}if(!supported){for(const [id] of fields)$(id).disabled=false;$('maxTokens').disabled=false;status.textContent='Capacités OpenRouter en cours de vérification…';return}const labels={temperature:'température',top_p:'top-p',top_k:'top-k',frequency_penalty:'pénalité de fréquence',presence_penalty:'pénalité de présence',seed:'seed'},active=[],ignored=[];for(const [id,parameter] of fields){const enabled=supported.has(parameter);$(id).disabled=!enabled;$(id).title=enabled?'Paramètre transmis avec fournisseur compatible.':'Non pris en charge par ce modèle selon OpenRouter.';(enabled?active:ignored).push(labels[parameter])}const maxSupported=supported.has('max_completion_tokens')||supported.has('max_tokens'),providerMax=Number(capability.maxCompletionTokens),requestedMax=chatTokenLimit(),limitText=Number.isFinite(providerMax)&&providerMax>0&&requestedMax>providerMax?' · limite effective : '+providerMax.toLocaleString('fr-FR')+' tokens (plafond fournisseur)':'';$('maxTokens').disabled=!maxSupported;$('maxTokens').title=maxSupported?'Limite transmise au fournisseur.':'Limite non déclarée compatible par ce modèle.';status.textContent='Paramètres compatibles · '+[...(maxSupported?['limite de sortie']:[]),...active].join(', ')+(ignored.length?' · Non pris en charge : '+ignored.join(', '):'')+limitText+(cfg.reasoningEffort==='auto'?' · Raisonnement automatique selon le réglage affiché.':'')}
   function updateAgentControl(){const button=$('agentBtn'),input=$('agentMode'),hint=$('agentHint'),active=Boolean(cfg.agentMode),web=active&&modelSupportsWebResearch(cfg.model)&&Boolean(cfg.deepResearch);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));button.title=active?'Professeur-chercheur activé':'Activer le professeur-chercheur';button.setAttribute('aria-label',button.title);input.checked=active;hint.textContent=active?(web?'Agent actif · explication progressive de style manuel · recherche Web activée.':'Agent actif · explication progressive de style manuel · recherche Web désactivée.'):'Active 🧬 pour une explication progressive de style manuel.'}
-  function setAgentMode(enabled,eco=false){cfg.agentMode=Boolean(enabled);cfg.ecoProfessor=Boolean(enabled&&eco);if(enabled)cfg.expandedAnswer=false;resetDefaultChatModel();fillModels();setFields();const c=current();if(c&&!cfg.agentMode&&!(c.messages||[]).length)delete c.agentId;save();updateResearchControl();updateQuickToggles();renderHistory()}
+  function setAgentMode(enabled){cfg.agentMode=Boolean(enabled);if(enabled)cfg.expandedAnswer=false;resetDefaultChatModel();fillModels();setFields();const c=current();if(c&&!cfg.agentMode&&!(c.messages||[]).length)delete c.agentId;save();updateResearchControl();updateQuickToggles();renderHistory()}
   function updateQuickToggles(){
     updateStudyTools();const english=$('englishBtn'),expand=$('expandAnswerBtn'),anti=$('antiHallucinationBtn');english.classList.toggle('active',Boolean(cfg.english));english.setAttribute('aria-pressed',String(Boolean(cfg.english)));english.title=cfg.english?'English activé · réponses en anglais':'English désactivé';english.setAttribute('aria-label',english.title);expand.classList.toggle('active',cfg.expandedAnswer);
     expand.setAttribute('aria-pressed',String(cfg.expandedAnswer));
-    expand.title=cfg.expandedAnswer?'Approfondir activé · 1 200 mots maximum':'Approfondir · 1 200 mots maximum';
+    expand.title=cfg.expandedAnswer?'Approfondir activé':'Approfondir';
     expand.setAttribute('aria-label',expand.title);
     anti.classList.toggle('active',Boolean(cfg.antiHallucination));anti.setAttribute('aria-pressed',String(Boolean(cfg.antiHallucination)));anti.title=cfg.antiHallucination?'Rigueur renforcée activée : projet, science et médecine':'Rigueur renforcée : projet, science et médecine';anti.setAttribute('aria-label',anti.title);
     updateParameterSupport();
@@ -1520,25 +1478,16 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
   $('compactContext').onclick=()=>{compactChat=compactChat===activeId?null:activeId;updateStudyTools()};
   function updateTokenWarning(){
-    const profile=teachingProfile(),limit=chatTokenLimit(profile);
-    $('tokenWarning').textContent=!cfg.autoTokens&&limit<({adaptive:cfg.model===HELIUM_MODEL?adaptiveTokens(wordLimit(profile),cfg.model):2*wordLimit(profile),expanded:2400,professor:4800})[profile.mode]?'Plafond manuel bas · '+limit+' tokens, coupure possible':'';
+    const profile=teachingProfile(),limit=chatTokenLimit();
+    const threshold={adaptive:600,expanded:2400,professor:4800}[profile.mode];
+    $('tokenWarning').textContent=limit<threshold?'Plafond bas · '+limit+' tokens, coupure possible':'';
   }
   function updateStudyTools(){
-    const adaptive=!(cfg.agentMode||cfg.expandedAnswer);
-    const words=wordLimit(cfg),labelWords=words.toLocaleString('fr-FR')+' mots';
-    for(const n of extendedLengths){
-      const el=$('words'+n);
-      el.disabled=!!requestController||cfg.agentMode||cfg.expandedAnswer;
-      el.setAttribute('aria-pressed',String(!cfg.agentMode&&!cfg.expandedAnswer&&words===n));
-      el.title=cfg.agentMode||cfg.expandedAnswer?'Le mode actif fixe sa propre longueur':words===n?'Revenir à 300 mots':n.toLocaleString('fr-FR')+' mots maximum · Sélection sans envoi';
-    }
-    for(const [button,model,,name] of quickChoices){
-      const el=$(button),missing=openRouterModels&&!openRouterModels.some(m=>m.id===model);
-      el.disabled=!!requestController||!!missing;
-      el.setAttribute('aria-pressed',String(adaptive&&cfg.model===model));
-      el.title=name+(missing?' · Indisponible':' · '+labelWords+' maximum · Sélection sans envoi');
-      el.setAttribute('aria-label',el.title);
-    }
+    const ember=$('ecoBtn'),missing=openRouterModels&&!openRouterModels.some(model=>model.id===ECO_MODEL);
+    ember.disabled=!!requestController||!!missing;
+    ember.setAttribute('aria-pressed',String(!cfg.agentMode&&!cfg.expandedAnswer&&cfg.model===ECO_MODEL));
+    ember.title='Muse Ember 1.1 · Économique'+(missing?' · Indisponible':' · Sélection sans envoi');
+    ember.setAttribute('aria-label',ember.title);
     updateTokenWarning();
     const c=current(),previous=c?messagesForAPI(c):[];
     $('reuseImage').hidden=!c||!lastImages.has(c.id);
@@ -1549,19 +1498,12 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     compact.textContent=compactChat===activeId?'Contexte réduit':'Contexte intégral';
     compact.title='Bascule entre le fil entier et la dernière synthèse Terra avec trois échanges antérieurs et la suite. Aucun nouvel appel.';
     compact.setAttribute('aria-pressed',String(compactChat===activeId));
-    $('studyMode').textContent=cfg.agentMode?(cfg.ecoProfessor?'Professeur éco':'Professeur'):cfg.expandedAnswer?'Approfondi':cfg.model===MISTRAL_DIRECT_MODEL?'Réponse courte':'Adaptatif';
-    {
-      const label=cfg.model===ECO_MODEL?'Ember 1.1':cfg.model===SPARK_MODEL?'Spark 1.3':cfg.model===HELIUM_MODEL?'Helium':cfg.model===SOL_MODEL?'Sol':cfg.model===SONNET_MODEL?'Sonnet':cfg.model===EXPANDED_MODEL?'Terra':cfg.model===PROFESSOR_MODEL?'Astra':cfg.model===HAIKU_MODEL?'Haiku':modelLabel(cfg.model);
-      $('studyMode').textContent+=' · '+label+(cfg.agentMode?' · 1 500–2 500 mots':cfg.expandedAnswer?' · 1 200 mots max.':' · '+labelWords+' max.');
-    }
+    const mode=cfg.agentMode?'Professeur-chercheur':cfg.expandedAnswer?'Approfondi':'Adaptatif';
+    $('studyMode').textContent=mode+' · '+modelLabel(cfg.model);
   }
   const SUMMARY_PROMPT = 'Rédige une fiche de révision structurée à partir de tout le fil, y compris les premières questions. Regroupe les notions clés par thème. Relie les acteurs moléculaires, mécanismes et conséquences par des liens de causalité explicites. Indique les conditions, exceptions, corrections, incertitudes et points de vigilance. Termine par les idées essentielles à retenir. Évite les répétitions. Ne prétends pas avoir consulté des documents absents. Utilise uniquement les éléments discutés.';
-  const MISTRAL_BRIEF_PROMPT = 'Donne immédiatement l’idée essentielle. Développe brièvement le mécanisme si utile, sans dépasser 300 mots au total. Sans titre, introduction, résumé ni question finale. Pour une comparaison, souligne la différence décisive. Simplifie le mécanisme et omets les détails et exceptions secondaires. Garde les nuances nécessaires pour rester juste. Évite les sigles. Développe uniquement les sigles indispensables à leur première occurrence en anglais entre parenthèses et en italique Markdown. Ne traduis pas les autres termes.';
-  function quickPrompt(profile){
-    const words=wordLimit(profile);
-    return `Commence par répondre directement à la question. Pour expliquer un mécanisme ou une comparaison complexe, vise ${lengthOptions.get(words).min} à ${words} mots. Décris les étapes essentielles en expliquant pour chacune comment elle provoque la suivante. Termine par la conséquence concrète et, si cela éclaire le point étudié, un exemple ou une nuance importante. Pour une définition simple ou une précision ciblée, reste plus bref. Respecte les demandes de concision. Évite les répétitions. Ne dépasse jamais ${words} mots, titres compris.`;
-  }
-  const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Vise 500 à 1 200 mots pour un approfondissement, sans dépasser 1 200 mots, titres compris. Respecte une demande plus courte.';
+  const ADAPTIVE_CHAT_PROMPT = 'Commence par répondre directement à la question. Pour expliquer un mécanisme ou une comparaison complexe, décris les étapes essentielles en expliquant pour chacune comment elle provoque la suivante. Termine par la conséquence concrète et, si cela éclaire le point étudié, un exemple ou une nuance importante. Pour une définition simple ou une précision ciblée, reste bref. Respecte la longueur demandée et évite les répétitions.';
+  const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Respecte la longueur demandée.';
   const CHEMISTRY_FORMAT = 'Écris les formules chimiques uniquement avec indices et exposants Unicode (NH₃, Ca²⁺, OH⁻). Ni LaTeX, ni HTML, ni indices ou charges en caractères ASCII.';
 
   const SCIENTIFIC_FRENCH = 'En français, emploie les termes consacrés par les spécialistes de la discipline et une syntaxe naturelle. Évite les calques de l’anglais. Si aucun équivalent français n’est établi, conserve le terme original et explique-le brièvement.';
@@ -1569,12 +1511,10 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   const READING_GUIDE = 'Pour une question de biologie ou de chimie, aide à comprendre le passage ou le mécanisme étudié. Cible la difficulté précise. En relance, reprends la dernière étape utile sans répéter le cours. Relie, si pertinent, structure, interaction, modification moléculaire et effet cellulaire. Distingue faits, modèles simplifiés et hypothèses. Ne prétends pas avoir lu une source indisponible.';
   function chatMessagesWithOptions(history, globalDocument = false, profile = teachingProfile()) {
     const instructions = [];
-    const brief = profile.shortMistral && profile.mode==='adaptive' && wordLimit(profile)===300;
-    if (!globalDocument && brief) instructions.push(MISTRAL_BRIEF_PROMPT, CHEMISTRY_FORMAT);
-    else if (!globalDocument) {
+    if (!globalDocument) {
       if (profile.mode === 'summary') instructions.push(SUMMARY_PROMPT, CHEMISTRY_FORMAT);
       else if (profile.mode === 'professor') instructions.push(cfg.agentPrompt?.trim() || DEFAULT_BIOLOGY_AGENT_PROMPT, CHEMISTRY_FORMAT, PROFESSOR_GUIDE);
-      else instructions.push(profile.mode === 'expanded' ? EXPANDED_CHAT_PROMPT : quickPrompt(profile), CHEMISTRY_FORMAT);
+      else instructions.push(profile.mode === 'expanded' ? EXPANDED_CHAT_PROMPT : ADAPTIVE_CHAT_PROMPT, CHEMISTRY_FORMAT);
       if(profile.mode==='adaptive'||profile.mode==='expanded') instructions.push(READING_GUIDE);
     }
     if (!globalDocument && profile.mode !== 'summary') instructions.push(ABBREVIATION_GUIDE);
@@ -1628,7 +1568,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(requestController)return;
     const profile=continuation?.usage?.teaching || teachingProfile();
     if(sourceRequest)Object.assign(profile,{web:true,sourceRequest:true});
-    if(task)Object.assign(profile,{mode:task==='verify'?'adaptive':task,task,shortMistral:false,web:task==='expanded'&&profile.web});
+    if(task)Object.assign(profile,{mode:task==='verify'?'adaptive':task,task,web:task==='expanded'&&profile.web});
     const model=continuation?resumeModel(continuation):task==='verify'?reviewModel():task==='expanded'?EXPANDED_MODEL:task==='summary'?SUMMARY_MODEL:cfg.model;
     const c=current(),text=task?retryText:retry?(retryText||[...(c?.messages||[])].reverse().find(m=>m.role==='user')?.content||''):$('input').value.trim();if(!text||!c)return;if(!profile.task){if(cfg.agentMode)c.agentId=BIOLOGY_AGENT_ID;c.lastModel=model;}const now=Date.now();if(!retry){c.messages.push({id:crypto.randomUUID(),role:'user',content:text,timestamp:now});if(c.title==='Nouvelle conversation')c.title=fallbackTitle(text);if(!task){$('input').value='';autoGrow()}}if(retry&&retryMessages)c.retryMessages=retryMessages;c.messages.push({id:crypto.randomUUID(),role:'assistant',content:'',pending:true,timestamp:now});const pendingIndex=c.messages.length-1;c.updated=now;render();save();$('send').disabled=true;$('stop').classList.add('active');requestController=new AbortController();renderMessages();
     try{
@@ -1645,7 +1585,9 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   }
 
   function resumeModel(m){
-    return m.usage?.teaching?.model||m.usage?.model||normalizeConversationModel(m.model)||(m.usage?.teaching?.task?SUMMARY_MODEL:cfg.model)
+    const model=m.usage?.teaching?.model||m.usage?.model||normalizeConversationModel(m.model);
+    if(RETIRED_CHAT_MODELS.has(model))return m.usage?.teaching?.mode==='professor'?PROFESSOR_MODEL:DEFAULT_CHAT_MODEL;
+    return model||(m.usage?.teaching?.task?SUMMARY_MODEL:cfg.model);
   }
   function continuationControl(message, index, resumed) {
     if (!hasCutoff(message) || resumed.has(message.id)) return '';
@@ -1653,7 +1595,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     return `<div class="continue-answer">${status}
       <button type="button" data-continue="${index}" ${requestController ? 'disabled' : ''}>Continuer la réponse</button>
       ${cfg.model===resumeModel(message)||message.usage.teaching?.task?'':'<button type="button" data-current data-continue="'+index+'" '+(requestController?'disabled':'')+'>Continuer avec '+esc(modelLabel(cfg.model))+' (payant)</button>'}
-      <small>Nouvel appel facturé · ${esc(modelLabel(resumeModel(message)))} · ${chatTokenLimit(message.usage.teaching)} tokens demandés</small>
+      <small>Nouvel appel facturé · ${esc(modelLabel(resumeModel(message)))} · ${chatTokenLimit(resumeModel(message))} tokens demandés</small>
     </div>`;
   }
 
@@ -1702,10 +1644,6 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     else if(reason==='error')details.push('Le fournisseur a interrompu la génération.');
     if(reason&&!details.length)details.push('Fin de génération : '+String(reason).slice(0,50)+'.');
     if(usage?.reasoningOutput)details.push('Tokens de raisonnement signalés : '+usage.reasoningOutput+'.');
-    if(usage?.model===HELIUM_MODEL&&usage.reasoningOutput&&['length','max_tokens','max_output_tokens'].includes(reason)){
-      details.push(!cfg.autoTokens?'Activez le plafond automatique dans les paramètres.':cfg.reasoningEffort!=='auto'?'Choisissez le raisonnement automatique dans les paramètres.':'Essayez une question plus ciblée ou un autre modèle.');
-      details.push('Aucune relance automatique.');
-    }
     if(web&&(annotations?.length||citations?.length))details.push('Des références ont été reçues sans texte de réponse.');
     if(web&&!inlineOnly)details.push('Pour réessayer sans Web, désactivez Recherche Web puis cliquez sur Refaire.');
     return {answer:['Erreur : le modèle n’a fourni aucune réponse textuelle.',...details].join(' '),usage,empty:true};
@@ -1775,7 +1713,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     return reply;
   }
   async function chatCompletion(c, continuation, profile = teachingProfile(),model=cfg.model){
-    const limit = chatTokenLimit(profile,model);
+    const limit = chatTokenLimit(model);
     const signal=requestController.signal;
     const webEnabled=!continuation && profile.web;
     const isMistralDirect=isMistralDirectModel(model),isPerplexity=model.startsWith('perplexity/'),citedResponse=!isMistralDirect&&(isPerplexity||webEnabled),messages=continuation ? chatMessagesWithOptions(c.retryMessages, Boolean(continuation.globalDocument), profile) : apiMessages(c,profile),last=[...messages.keys()].reverse().find(index=>messages[index].role==='user');
@@ -1984,20 +1922,14 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(e.key==='Enter'&&!e.isComposing){e.preventDefault();applyHistorySearch()}
   };
   $('closeHistory').onclick=()=>{setMobileHistoryOpen(false)};
-  for(const words of extendedLengths)$('words'+words).onclick=()=>{
-    if(requestController||cfg.agentMode||cfg.expandedAnswer)return;
-    cfg.wordLimit=cfg.wordLimit===words?300:words;
-    updateParameterSupport();
-    updateStudyTools();
-  };
-  for(const [button,model] of quickChoices)$(button).onclick=()=>{
-    if(requestController||$(button).disabled)return;
-    rememberQuick(model);
+  $('ecoBtn').onclick=()=>{
+    if(requestController||$('ecoBtn').disabled)return;
+    rememberQuick(ECO_MODEL);
     cfg.expandedAnswer=false;
     setAgentMode(false);
     renderMessages();
   };
-  $('agentBtn').onclick=()=>setAgentMode(!cfg.agentMode||cfg.ecoProfessor);$('agentMode').onchange=e=>setAgentMode(e.target.checked);$('resetAgentPrompt').onclick=()=>{cfg.agentPrompt=DEFAULT_BIOLOGY_AGENT_PROMPT;$('agentPrompt').value=cfg.agentPrompt;saveConfig()};$('englishBtn').onclick=()=>toggleQuickOption('english');$('expandAnswerBtn').onclick=()=>{
+  $('agentBtn').onclick=()=>setAgentMode(!cfg.agentMode);$('agentMode').onchange=e=>setAgentMode(e.target.checked);$('resetAgentPrompt').onclick=()=>{cfg.agentPrompt=DEFAULT_BIOLOGY_AGENT_PROMPT;$('agentPrompt').value=cfg.agentPrompt;saveConfig()};$('englishBtn').onclick=()=>toggleQuickOption('english');$('expandAnswerBtn').onclick=()=>{
     cfg.expandedAnswer = !cfg.expandedAnswer;
     setAgentMode(false);
   };
@@ -2005,20 +1937,14 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('mainContent').addEventListener('pointerdown',e=>{if(!mobileLayout()||e.target.closest('.topbar'))return;setMobileHistoryOpen(false);if(!e.target.closest('#settings'))$('settings').classList.remove('open')});
   $('toggleSidebar').onclick=()=>{if(mobileLayout()){setMobileHistoryOpen(!$('app').classList.contains('mobile-history-open'));return}cfg.sidebarCollapsed=!cfg.sidebarCollapsed;save();render()};
   $('webToggle').onclick=()=>$('deepResearch').click();
-  $('model').onchange=e=>{cfg.model=e.target.value;cfg.ecoProfessor=cfg.agentMode&&cfg.model===ECO_MODEL;if(!cfg.agentMode&&!cfg.expandedAnswer)rememberQuick(cfg.model);cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;updateResearchControl();applyModelPrice();save();setFields();updateQuickToggles();renderMessages()};$('deepResearch').onchange=e=>{cfg.deepResearch=modelSupportsWebResearch(cfg.model)&&e.target.checked;save();updateResearchControl();updateAgentControl();updateParameterSupport()};$('reasoningEffort').onchange=e=>{cfg.reasoningEffort=e.target.value;saveConfig();updateReasoningControl();updateParameterSupport()};
+  $('model').onchange=e=>{cfg.model=e.target.value;if(!cfg.agentMode&&!cfg.expandedAnswer)rememberQuick(cfg.model);cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;updateResearchControl();applyModelPrice();save();setFields();updateQuickToggles();renderMessages()};$('deepResearch').onchange=e=>{cfg.deepResearch=modelSupportsWebResearch(cfg.model)&&e.target.checked;save();updateResearchControl();updateAgentControl();updateParameterSupport()};$('reasoningEffort').onchange=e=>{cfg.reasoningEffort=e.target.value;saveConfig();updateReasoningControl();updateParameterSupport()};
   $('stop').onclick=()=>requestController?.abort();$('input').oninput=autoGrow;$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}};$('signIn').onclick=signIn;$('signUp').onclick=()=>signUp();$('syncNow').onclick=async()=>{if(activeUser&&loadedCloudUserId!==activeUser.id)return updateAuthUI();try{await pushToCloud();if(activeUser)await loadCosts()}catch(e){setSyncStatus(e.message,true)}};$('signOut').onclick=async()=>{if(requestController||chapterController||unsavedChapter)return alert('Arrête la génération avant de te déconnecter.');
     try{clearTimeout(syncTimer);await pushToCloud();await pushCosts()}catch(e){if(!confirm('Sauvegarde en attente. Quitter malgré tout ?'))return}
     const {error}=await sb.auth.signOut();if(error)return setSyncStatus(error.message,true);await updateAuthUI()};sb.auth.onAuthStateChange(()=>setTimeout(updateAuthUI,0));
   document.addEventListener('click',e=>{if(!e.target.closest('.chat-menu-wrap'))closeChatMenus();const send=e.target.closest('#send'),redo=e.target.closest('[data-redo]');if(send){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}else if(redo){e.preventDefault();redoResponse(Number(redo.dataset.redo))}});
   $('useSystemPrompt').onchange=e=>{cfg.useSystemPrompt=e.target.checked;saveConfig()};
-  $('autoTokens').onchange = e => {
-    cfg.autoTokens = e.target.checked;
-    $('maxTokens').value = cfg.maxTokens;
-    saveConfig();
-    updateParameterSupport();
-  };
-  for(const k of ['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed','inputPrice','outputPrice','systemPrompt','agentPrompt'])$(k).oninput=e=>{cfg[k]=k==='maxTokens'?Math.min(8192,Math.max(32,Math.floor(Number(e.target.value)||32))):e.target.value;if(k==='inputPrice'||k==='outputPrice')cfg.pricedModel='manual:'+cfg.model;saveConfig();if(['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed'].includes(k))updateParameterSupport()};$('clearAll').onclick=()=>{if(confirm('Effacer les conversations de cet appareil ? Les échanges non synchronisés seront perdus. Les conversations déjà synchronisées pourront réapparaître.')){chats=[];activeId=null;save();newChat()}};
-  $('maxTokens').onchange=()=>{ $('maxTokens').value=chatTokenLimit() };
+  for(const k of ['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed','inputPrice','outputPrice','systemPrompt','agentPrompt'])$(k).oninput=e=>{cfg[k]=k==='maxTokens'?normalizeChatTokens(e.target.value):e.target.value;if(k==='inputPrice'||k==='outputPrice')cfg.pricedModel='manual:'+cfg.model;saveConfig();if(['temperature','maxTokens','topP','topK','frequencyPenalty','presencePenalty','seed'].includes(k))updateParameterSupport()};$('clearAll').onclick=()=>{if(confirm('Effacer les conversations de cet appareil ? Les échanges non synchronisés seront perdus. Les conversations déjà synchronisées pourront réapparaître.')){chats=[];activeId=null;save();newChat()}};
+  $('maxTokens').onchange=()=>{ $('maxTokens').value=cfg.maxTokens };
   const baseRenderMessages=renderMessages;renderMessages=function(){baseRenderMessages();const c=current();if(!c?.messages?.length)return;const rows=[...$('messages').querySelectorAll('.row')];c.messages.forEach((m,i)=>{if(!m.image||!rows[i])return;const wrap=rows[i].firstElementChild;if(!wrap)return;const media=document.createElement('div');media.className='generated-image';const image=document.createElement('img');image.src=m.image;image.alt='Image générée — cliquer pour agrandir et zoomer';image.loading='eager';image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-label','Agrandir et zoomer l’image');image.onclick=()=>openImageZoom(m.image,image);image.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openImageZoom(m.image,image)}};const download=document.createElement('a');download.className='download-image';download.href=m.image;const format=DRAW_IMAGE_DATA.exec(m.image)?.[1]?.toLowerCase()||'png';download.download='simplebrain-image.'+format;download.textContent='⇩ Télécharger l’image '+format.toUpperCase();media.append(image,download);const actions=wrap.querySelector('.message-actions');wrap.insertBefore(media,actions);const usage=wrap.querySelector('.usage');if(usage)media.after(usage)});$('messages').scrollTop=$('messages').scrollHeight};
   const renderMessagesWithCodeButtons=renderMessages;renderMessages=function(){renderMessagesWithCodeButtons();const box=$('messages');box.querySelectorAll('.assistant .bubble pre').forEach(pre=>{if(pre.querySelector('.copy-code'))return;const button=document.createElement('button');button.type='button';button.className='copy-code';button.title='Copier la commande';button.setAttribute('aria-label','Copier la commande');button.textContent='⧉';button.onclick=async()=>{try{await navigator.clipboard.writeText(pre.querySelector('code')?.textContent||'');button.textContent='✓';setTimeout(()=>button.textContent='⧉',1000)}catch{button.textContent='!';setTimeout(()=>button.textContent='⧉',1000)}};pre.append(button)})};
   function enableEquationScrolling(box){box.querySelectorAll('.assistant .bubble mjx-container').forEach(math=>{if(math.parentElement?.classList.contains('math-scroll'))return;const parent=math.parentElement;if(!parent)return;const standalone=math.getAttribute('display')==='true'||[...parent.childNodes].every(node=>node===math||(node.nodeType===3&&!node.textContent.trim())||(node.nodeType===1&&node.tagName==='BR'));if(!standalone)return;const scroller=document.createElement('span');scroller.className='math-scroll';math.replaceWith(scroller);scroller.append(math)})}

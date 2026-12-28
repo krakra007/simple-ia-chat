@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v295 -->
+<!-- SimpleBrain v296 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -283,10 +283,10 @@
     </section>
     <div class="chat-workspace" id="chatWorkspace"><div class="conversation-surface">
     <section class="messages" id="messages"></section>
-    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div class="study-tools">
+    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false" disabled>Web non vérifié</button></div></div><div class="study-tools">
       <span id="tokenWarning" role="status" style="color:#ffbd83" hidden></span>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-    </div><small class="brainshift-version">Brainshift v295</small></section>
+    </div><small class="brainshift-version">Brainshift v296</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -990,21 +990,38 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     }
     select.value=cfg.model;
   }
-  function modelSupportsWebResearch(model){if(isMistralDirectModel(model))return false;if(String(model||'').startsWith('perplexity/'))return true;const capability=openRouterCapabilities.get(model);return !capability||supportedParameters(model).has('tools')}
+  function modelWebMode(model){
+    if(isMistralDirectModel(model))return 'unavailable';
+    if(model.startsWith('perplexity/sonar'))return 'native';
+    if(!openRouterCapabilities.has(model))return 'unknown';
+    const supported=supportedParameters(model);
+    return supported.has('tools')&&(supported.has('max_tokens')||supported.has('max_completion_tokens'))?'optional':'unavailable';
+  }
   function updateResearchControl(){
-    const compatible=modelSupportsWebResearch(cfg.model);
+    const mode=modelWebMode(cfg.model), optional=mode==='optional';
     const input=$('deepResearch'),toggle=$('webToggle');
-    if(!compatible&&cfg.deepResearch){
+    if(!optional&&mode!=='unknown'&&cfg.deepResearch){
       cfg.deepResearch=false;
       saveConfig();
     }
-    input.disabled=toggle.disabled=!compatible;
-    input.checked=compatible&&Boolean(cfg.deepResearch);
-    toggle.setAttribute('aria-pressed',String(input.checked));
-    toggle.textContent=!compatible?'Web indisponible':input.checked?'Web activé':'Web désactivé';
-    toggle.title='Recherche Web · '+toggle.textContent;
-    $('researchField').style.opacity=compatible?'1':'.65';
-    $('researchHint').textContent=!compatible?'Recherche Web indisponible pour ce modèle.':input.checked?'Recherche Web activée. Elle peut augmenter le délai et le coût.':'Web désactivé. Demande un lien pour lancer une recherche ponctuelle après confirmation (coût possible).';
+    const enabled=mode==='native'||(optional&&Boolean(cfg.deepResearch));
+    const label=mode==='native'?'Web intégré':mode==='unknown'?'Web non vérifié':optional?(enabled?'Web activé':'Web désactivé'):'Web indisponible';
+    const hint=mode==='native'?'Ce modèle utilise la recherche Web intégrée à chaque réponse.':
+      mode==='unknown'?'La compatibilité Web de ce modèle reste à vérifier.':
+      optional?(enabled?'Le modèle peut rechercher sur le Web pour les prochaines réponses. Des frais peuvent s’appliquer.':'Active le Web ici ou demande un lien pour une recherche ponctuelle après confirmation.'):
+      'Sélectionne un modèle compatible pour utiliser le Web.';
+    input.disabled=toggle.disabled=!optional;
+    input.checked=enabled;
+    toggle.setAttribute('aria-pressed',String(enabled));
+    toggle.textContent=label;
+    toggle.title=hint;
+    $('researchField').style.opacity=optional||mode==='native'?'1':'.65';
+    $('researchHint').textContent=hint;
+  }
+  function setWebResearch(enabled){
+    cfg.deepResearch=modelWebMode(cfg.model)==='optional'&&enabled;
+    saveConfig();
+    updateResearchControl();
   }
 
   async function ensureOpenRouterCapabilities(model){if(isMistralDirectModel(model)||openRouterCapabilities.has(model))return true;if(!openRouterCataloguePromise)openRouterCataloguePromise=fetchOpenRouterPrices().finally(()=>{openRouterCataloguePromise=null});try{await openRouterCataloguePromise}catch{}return openRouterCapabilities.has(model)}
@@ -1022,7 +1039,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     return {
       mode: cfg.agentMode ? 'professor' : 'adaptive',
       requestRigour: Boolean(cfg.requestRigour),
-      web: Boolean(cfg.deepResearch), english: Boolean(cfg.english), rigorous: Boolean(cfg.antiHallucination)
+      web: modelWebMode(cfg.model)==='optional'&&Boolean(cfg.deepResearch), english: Boolean(cfg.english), rigorous: Boolean(cfg.antiHallucination)
     };
   }
   function chatTokenLimit(model = cfg.model) {
@@ -1047,7 +1064,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     updateTokenWarning();
     $('tokenHelp').textContent='Réglage commun aux modes de discussion. Le fournisseur peut appliquer un plafond inférieur.';
     const status=$('parameterStatus');if(!status)return;const fields=[['temperature','temperature'],['topP','top_p'],['topK','top_k'],['frequencyPenalty','frequency_penalty'],['presencePenalty','presence_penalty'],['seed','seed']],direct=isMistralDirectModel(cfg.model),capability=openRouterCapabilities.get(cfg.model),supported=capability?supportedParameters(cfg.model):null;if(direct){for(const [id] of fields){$(id).disabled=false;$(id).title=id==='seed'?'Envoyé à Mistral sous le nom random_seed.':'Pris en charge par l’API Mistral.'}$('maxTokens').disabled=false;status.textContent='API Mistral directe · température, top-p, top-k et pénalités transmis · seed convertie en random_seed · sortie limitée à '+chatTokenLimit().toLocaleString('fr-FR')+' tokens pour ce réglage (maximum 8 192).';return}if(!supported){for(const [id] of fields)$(id).disabled=false;$('maxTokens').disabled=false;status.textContent='Capacités OpenRouter en cours de vérification…';return}const labels={temperature:'température',top_p:'top-p',top_k:'top-k',frequency_penalty:'pénalité de fréquence',presence_penalty:'pénalité de présence',seed:'seed'},active=[],ignored=[];for(const [id,parameter] of fields){const enabled=supported.has(parameter);$(id).disabled=!enabled;$(id).title=enabled?'Paramètre transmis avec fournisseur compatible.':'Non pris en charge par ce modèle selon OpenRouter.';(enabled?active:ignored).push(labels[parameter])}const maxSupported=supported.has('max_completion_tokens')||supported.has('max_tokens'),providerMax=Number(capability.maxCompletionTokens),requestedMax=normalizeChatTokens(cfg.maxTokens),limitText=Number.isFinite(providerMax)&&providerMax>0&&requestedMax>providerMax?' · limite effective : '+providerMax.toLocaleString('fr-FR')+' tokens (plafond fournisseur)':'';$('maxTokens').disabled=!maxSupported;$('maxTokens').title=maxSupported?'Limite transmise au fournisseur.':'Limite non déclarée compatible par ce modèle.';status.textContent='Paramètres compatibles · '+[...(maxSupported?['limite de sortie']:[]),...active].join(', ')+(ignored.length?' · Non pris en charge : '+ignored.join(', '):'')+limitText+(cfg.reasoningEffort==='auto'?' · Raisonnement automatique selon le réglage affiché.':'')}
-  function updateAgentControl(){const button=$('agentBtn'),input=$('agentMode'),hint=$('agentHint'),active=Boolean(cfg.agentMode),web=active&&modelSupportsWebResearch(cfg.model)&&Boolean(cfg.deepResearch);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));button.title=active?'Professeur-chercheur activé':'Activer le professeur-chercheur';button.setAttribute('aria-label',button.title);input.checked=active;hint.textContent=active?(web?'Agent actif · explication progressive de style manuel · recherche Web activée.':'Agent actif · explication progressive de style manuel · recherche Web désactivée.'):'Active 🧬 pour une explication progressive de style manuel.'}
+  function updateAgentControl(){const button=$('agentBtn'),input=$('agentMode'),hint=$('agentHint'),active=Boolean(cfg.agentMode);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));button.title=active?'Professeur-chercheur activé':'Activer le professeur-chercheur';button.setAttribute('aria-label',button.title);input.checked=active;hint.textContent=active?'Le prompt Professeur-chercheur est actif dans ce fil.':'Active 🧬 pour utiliser le prompt Professeur-chercheur.'}
   function setAgentMode(enabled){cfg.agentMode=Boolean(enabled);resetDefaultChatModel();fillModels();setFields();const c=current();if(c&&!cfg.agentMode&&!(c.messages||[]).length)delete c.agentId;save();updateResearchControl();updateQuickToggles();renderHistory()}
   function updateQuickToggles(){
     updateStudyTools();const english=$('englishBtn'),rigour=$('rigourBtn'),anti=$('antiHallucinationBtn');english.classList.toggle('active',Boolean(cfg.english));english.setAttribute('aria-pressed',String(Boolean(cfg.english)));english.title=cfg.english?'English activé · réponses en anglais':'English désactivé';english.setAttribute('aria-label',english.title);
@@ -1471,7 +1488,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const model=continuation?resumeModel(continuation):task==='verify'?reviewModel():task==='expanded'?EXPANDED_MODEL:task==='summary'?SUMMARY_MODEL:cfg.model;
     const c=current(),text=task?retryText:retry?(retryText||[...(c?.messages||[])].reverse().find(m=>m.role==='user')?.content||''):$('input').value.trim();if(!text||!c)return;if(!profile.task){if(cfg.agentMode)c.agentId=BIOLOGY_AGENT_ID;c.lastModel=model;}const now=Date.now();if(!retry){c.messages.push({id:crypto.randomUUID(),role:'user',content:text,timestamp:now});if(c.title==='Nouvelle conversation')c.title=fallbackTitle(text);if(!task){$('input').value='';autoGrow()}}if(retry&&retryMessages)c.retryMessages=retryMessages;c.messages.push({id:crypto.randomUUID(),role:'assistant',content:'',pending:true,timestamp:now});const pendingIndex=c.messages.length-1;c.updated=now;render();save();$('send').disabled=true;$('stop').classList.add('active');requestController=new AbortController();renderMessages();
     try{
-      const researchUsed=!continuation&&profile.web&&!isMistralDirectModel(model),result=await chatCompletion(c,continuation,profile,model);
+      const researchUsed=modelWebMode(model)==='native'||(!continuation&&profile.web),result=await chatCompletion(c,continuation,profile,model);
       result.usage.teaching={...profile,model};
       if (continuation && !result.empty) result.usage.continuedFrom = continuation.id;
       const timestamp=Date.now(),usage=pricedUsage(result.usage),messageId=c.messages[pendingIndex]?.id||crypto.randomUUID(),directMistral=isMistralDirectModel(model),responseModel=result.usage.model||model;c.updated=timestamp;c.messages[pendingIndex]={id:messageId,role:'assistant',failed:Boolean(result.empty),content:result.answer||'Réponse vide.',usage,provider:directMistral?'mistral':DEFAULT_CHAT_PROVIDER,model:(directMistral?modelLabel(responseModel):responseModel)+(researchUsed?' · recherche web':''),timestamp};recordDailyCost(c.id,timestamp,usage.cost)}catch(e){
@@ -1615,15 +1632,15 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const limit = chatTokenLimit(model);
     const signal=requestController.signal, attachments=activeAttachments;
     const webEnabled=!continuation && profile.web;
-    const isMistralDirect=isMistralDirectModel(model),isPerplexity=model.startsWith('perplexity/'),citedResponse=!isMistralDirect&&(isPerplexity||webEnabled),messages=continuation ? chatMessagesWithOptions(c.retryMessages, Boolean(continuation.globalDocument), profile) : apiMessages(c,profile),last=[...messages.keys()].reverse().find(index=>messages[index].role==='user');
-    if(isMistralDirect&&webEnabled)throw Error('La recherche Web n’est pas disponible avec l’API Mistral directe. Désactivez-la puis réessayez.');
+    const isMistralDirect=isMistralDirectModel(model),isPerplexity=modelWebMode(model)==='native',citedResponse=!isMistralDirect&&(isPerplexity||webEnabled),messages=continuation ? chatMessagesWithOptions(c.retryMessages, Boolean(continuation.globalDocument), profile) : apiMessages(c,profile),last=[...messages.keys()].reverse().find(index=>messages[index].role==='user');
     if(!isMistralDirect&&!await ensureOpenRouterCapabilities(model))throw Error('Impossible de vérifier les paramètres compatibles de ce modèle auprès d’OpenRouter. Réessayez dans quelques instants.');
+    if(webEnabled&&!isPerplexity&&modelWebMode(model)!=='optional')throw Error('La recherche Web est indisponible pour le modèle de cette réponse. Choisis un modèle compatible ou désactive le Web.');
     signal.throwIfAborted();
     if(last>=0&&attachments.length)messages[last].content=[{type:'text',text:textMessageContent(messages[last].content)},...attachments.map(file=>isMistralDirect?{type:'image_url',image_url:file.data}:{type:'image_url',image_url:{url:file.data}})];
     const body={model:isMistralDirect?mistralApiModel(model):model,messages,stream:!isMistralDirect};
     applyChatParameters(body, model, isMistralDirect, limit);
     if(!body.max_tokens && !body.max_completion_tokens)throw Error('Plafond de sortie non vérifiable pour ce modèle. Aucun appel envoyé.');
-    if(webEnabled&&!isPerplexity&&!isMistralDirect){
+    if(webEnabled&&!isPerplexity){
       const search={type:'openrouter:web_search'};
       if(profile.sourceRequest){
         search.parameters={engine:'exa',max_uses:1,max_results:4};
@@ -1658,7 +1675,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
         usage.interrupted=true;
       }
     }
-    if(webEnabled&&profile.sourceRequest)answer=answer.replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/gi,'$1').replace(/https?:\/\/\S+/gi,'').trim()||'Aucune explication fournie.';
+    if(webEnabled&&!isPerplexity&&profile.sourceRequest)answer=answer.replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/gi,'$1').replace(/https?:\/\/\S+/gi,'').trim()||'Aucune explication fournie.';
     usage.limit=body.max_tokens??body.max_completion_tokens;
     const providerURLs=new Set();
     const reply=checkedReply(answer,usage,finishReason,citedResponse,annotations,citations,isPerplexity,providerURLs);
@@ -1724,10 +1741,16 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       startFaviconSpin();
       try{return await baseAsk(...args)}finally{stopFaviconSpin()}
     }
-    if(!args[0]&&!args[3]&&supportsQuickOptions(cfg.model)&&wantsWebSources($('input').value)){
-      if(!modelSupportsWebResearch(cfg.model)){alert('Web indisponible pour ce modèle. Aucun envoi.');return}
-      if(!cfg.deepResearch&&!confirm('Rechercher un lien sur Internet pour cette réponse uniquement ? Une recherche peut être facturée. Annuler conserve ta question sans l’envoyer.'))return;
-      args[5]=true;
+    if(!args[0]&&!args[3]&&wantsWebSources($('input').value)){
+      const mode=modelWebMode(cfg.model);
+      if(mode==='unknown'||mode==='unavailable'){
+        alert(mode==='unknown'?'Compatibilité Web non vérifiée. Patiente ou choisis un autre modèle.':'Web indisponible avec ce modèle. Choisis un modèle compatible pour envoyer cette recherche.');
+        return;
+      }
+      if(mode==='optional'){
+        if(!cfg.deepResearch&&!confirm('Rechercher sur Internet pour cette réponse uniquement ? Une recherche peut être facturée. Annuler conserve ta question sans l’envoyer.'))return;
+        args[5]=true;
+      }
     }
     if(!args[0]&&pendingFiles.length){const files=pendingFiles;
       if(files.some(f=>!f.isImage&&(!f.text?.trim()||f.text.length>120000))){alert('Document vide ou trop long. Envoi interrompu.');return}
@@ -1773,8 +1796,8 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
   $('antiHallucinationBtn').onclick=()=>toggleQuickOption('antiHallucination');
   $('mainContent').addEventListener('pointerdown',e=>{if(!mobileLayout()||e.target.closest('.topbar'))return;setMobileHistoryOpen(false);if(!e.target.closest('#settings'))$('settings').classList.remove('open')});
   $('toggleSidebar').onclick=()=>{if(mobileLayout()){setMobileHistoryOpen(!$('app').classList.contains('mobile-history-open'));return}cfg.sidebarCollapsed=!cfg.sidebarCollapsed;save();render()};
-  $('webToggle').onclick=()=>$('deepResearch').click();
-  $('model').onchange=e=>{cfg.model=e.target.value;if(!cfg.agentMode)rememberQuick(cfg.model);cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;updateResearchControl();applyModelPrice();save();setFields();updateQuickToggles();renderMessages()};$('deepResearch').onchange=e=>{cfg.deepResearch=modelSupportsWebResearch(cfg.model)&&e.target.checked;save();updateResearchControl();updateAgentControl();updateParameterSupport()};$('reasoningEffort').onchange=e=>{cfg.reasoningEffort=e.target.value;saveConfig();updateReasoningControl();updateParameterSupport()};
+  $('webToggle').onclick=()=>setWebResearch(!cfg.deepResearch);
+  $('model').onchange=e=>{cfg.model=e.target.value;if(!cfg.agentMode)rememberQuick(cfg.model);cfg.provider=isMistralDirectModel(cfg.model)?'mistral':DEFAULT_CHAT_PROVIDER;updateResearchControl();applyModelPrice();save();setFields();updateQuickToggles();renderMessages()};$('deepResearch').onchange=e=>setWebResearch(e.target.checked);$('reasoningEffort').onchange=e=>{cfg.reasoningEffort=e.target.value;saveConfig();updateReasoningControl();updateParameterSupport()};
   $('stop').onclick=()=>requestController?.abort();$('input').oninput=autoGrow;$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(dictationRequested)stopDictation(true);ask()}};$('signIn').onclick=signIn;$('signUp').onclick=()=>signUp();$('syncNow').onclick=async()=>{if(activeUser&&loadedCloudUserId!==activeUser.id)return updateAuthUI();try{await pushToCloud();if(activeUser)await loadCosts()}catch(e){setSyncStatus(e.message,true)}};$('signOut').onclick=async()=>{if(requestController)return alert('Arrête la génération avant de te déconnecter.');
     try{clearTimeout(syncTimer);await pushToCloud();await pushCosts()}catch(e){if(!confirm('Sauvegarde en attente. Quitter malgré tout ?'))return}
     const {error}=await sb.auth.signOut();if(error)return setSyncStatus(error.message,true);await updateAuthUI()};sb.auth.onAuthStateChange(()=>setTimeout(updateAuthUI,0));

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v290 -->
+<!-- SimpleBrain v291 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -243,23 +243,7 @@
 <style>
   .composer-external-tools{flex-wrap:wrap;min-width:0}
 </style><style>
-  .composer-below { container-type:inline-size; flex-wrap:wrap }
-  .response-options {container-type:inline-size;display:flex;align-items:center;gap:12px;margin:6px auto 0;padding:2px 0;overflow-x:auto}
-  .quick-models {display:flex;align-items:center;gap:4px;flex:none}
-  .quick-models:first-child {margin-left:auto}
-  .quick-models button:focus-visible {outline-offset:-3px}
-  .quick-models button {padding:6px clamp(5px,2cqw,16px);min-height:36px;background:#292929;color:#ddd;border:1px solid #525252;border-radius:10px;font:600 13px system-ui;cursor:pointer}
-  @container (max-width:550px) {
-    .quick-models button {font-size:12px;padding-inline:clamp(3px,calc(5cqw - 14px),10px);min-height:40px}
-  }
-  @container (max-width:325px) {
-    .quick-models:first-child {gap:2px}
-    .quick-models button {font-size:11px;padding-inline:2px}
-  }
-  .quick-models button:hover {border-color:#a3eddb}
-  .quick-models button[aria-pressed=true] {background:#a3eddb;color:#122821;border-color:#a3eddb}
-  .quick-models #ecoBtn[aria-pressed=true] {background:#ffb35d;color:#261706;border-color:#ffd09a}
-  .quick-models button:disabled {opacity:.55;cursor:default}
+  .composer-below {flex-wrap:wrap}
   @media(max-width:390px){
     .topbar {grid-template-columns:34px 32px 40px repeat(3,32px) minmax(0,1fr) 32px 34px;column-gap:2px}
     .topbar .cost-counters {flex-direction:column;gap:0;line-height:14px;padding:1px}
@@ -333,13 +317,11 @@
     </section>
     <div class="chat-workspace" id="chatWorkspace"><div class="conversation-surface">
     <section class="messages" id="messages"></section>
-    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div class="response-options"><div class="quick-models" role="group" aria-label="Modèle de réponse">
-      <button type="button" id="ecoBtn">Ember</button>
-    </div></div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
+    <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false">Web désactivé</button></div></div><div class="study-tools"><button type="button" id="toolsOpen">Outils</button>
       <span id="studyMode"></span>
       <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-    </div><small class="brainshift-version">Brainshift v290</small></section>
+    </div><small class="brainshift-version">Brainshift v291</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -612,7 +594,7 @@ const {data:{session}}=await sb.auth.getSession();if(!session||session.user?.id!
   store.set=(k,v)=>privateKeys.has(k)?(account?rawStore.set(scope(k),v):!!guest.set(k,v)):rawStore.set(k,v);
   $('budgetAlert').value=store.get('simpleIA.alert.'+account,'');
   $('budgetAlert').onchange=()=>store.set('simpleIA.alert.'+account,$('budgetAlert').value);
-  let chats=store.get('simpleIA.chats',[]), activeId=store.get('simpleIA.active',null), cfg=store.get('simpleIA.cfg',{provider:DEFAULT_CHAT_PROVIDER,model:DEFAULT_CHAT_MODEL,temperature:0.2,maxTokens:4096,topP:1,topK:'',frequencyPenalty:0,presencePenalty:0,seed:'',deepResearch:false,reasoningEffort:'auto',antiHallucination:false,expandedAnswer:false,english:false,sidebarCollapsed:false,sidebarWidth:270,inputPrice:0,outputPrice:0,systemPrompt:'',agentMode:false,agentPrompt:DEFAULT_BIOLOGY_AGENT_PROMPT}),dailyLedger=store.get('simpleIA.dailyLedger',{totals:{},recorded:{}}),firstLaunch=!store.get('simpleIA.hasLaunched',false);
+  let chats=store.get('simpleIA.chats',[]), activeId=store.get('simpleIA.active',null), cfg=store.get('simpleIA.cfg',{provider:DEFAULT_CHAT_PROVIDER,model:DEFAULT_CHAT_MODEL,temperature:0.2,topP:1,topK:'',frequencyPenalty:0,presencePenalty:0,seed:'',deepResearch:false,reasoningEffort:'auto',antiHallucination:false,expandedAnswer:false,english:false,sidebarCollapsed:false,sidebarWidth:270,inputPrice:0,outputPrice:0,systemPrompt:'',agentMode:false,agentPrompt:DEFAULT_BIOLOGY_AGENT_PROMPT}),dailyLedger=store.get('simpleIA.dailyLedger',{totals:{},recorded:{}}),firstLaunch=!store.get('simpleIA.hasLaunched',false);
   chats=chats.filter(chat=>chat?.title!==LEGACY_AGENT_SETTINGS_TITLE).map(chat=>{const legacyAgent=agentIdFromTitle(chat.title);chat.title=cleanLegacyAgentTitle(chat.title);if(chat.agentId||legacyAgent)chat.agentId=BIOLOGY_AGENT_ID;return chat});
   if(cfg.model?.startsWith('deepseek/'))cfg.model=DEFAULT_CHAT_MODEL;
   const DIRECT_MODEL_MIGRATIONS={
@@ -631,12 +613,20 @@ Object.assign(cfg,{topP:cfg.topP??1,topK:cfg.topK??'',frequencyPenalty:cfg.frequ
       agentMode:false, deepResearch:false, useSystemPrompt:false});
   }
   resetChatInstructions();
-  const DEFAULT_CHAT_TOKENS = 4096, MAX_CHAT_TOKENS = 12000, MAX_MISTRAL_TOKENS = 8192;
+  const MAX_CHAT_TOKENS = 12000, MAX_MISTRAL_TOKENS = 8192;
+  const DEFAULT_CHAT_TOKENS = MAX_CHAT_TOKENS;
   function normalizeChatTokens(value) {
     if (value == null || value === '' || !Number.isFinite(Number(value))) return DEFAULT_CHAT_TOKENS;
     return Math.min(MAX_CHAT_TOKENS, Math.max(32, Math.floor(Number(value))));
   }
-  cfg.maxTokens = normalizeChatTokens(cfg.maxTokens);
+  function updateChatTokenDefault(settings) {
+    if (!settings.chatTokenDefaultUpdated && Number(settings.maxTokens) === 4096) {
+      settings.maxTokens = DEFAULT_CHAT_TOKENS;
+    }
+    settings.maxTokens = normalizeChatTokens(settings.maxTokens);
+    settings.chatTokenDefaultUpdated = true;
+  }
+  updateChatTokenDefault(cfg);
   delete cfg.autoTokens;
   if ([PREVIOUS_BIOLOGY_AGENT_PROMPT, BIOLOGY_PROMPT_V238, BIOLOGY_PROMPT_V246_1].some(prompt => cfg.agentPrompt.trim() === prompt.trim())) {
     cfg.agentPrompt = DEFAULT_BIOLOGY_AGENT_PROMPT;
@@ -1125,7 +1115,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       applyOpenRouterGenerationParameters(body, model, {maxTokens: limit});
     }
   }
-  function applyOpenRouterGenerationParameters(body,model,options={}){const capability=openRouterCapabilities.get(model)||{},supported=supportedParameters(model),requestedMax=Math.max(32,finiteSetting(options.maxTokens??cfg.maxTokens,4096)),providerMax=Number(capability.maxCompletionTokens),effectiveMax=Number.isFinite(providerMax)&&providerMax>0?Math.min(requestedMax,providerMax):requestedMax,tokenParameter=supported.has('max_completion_tokens')?'max_completion_tokens':supported.has('max_tokens')?'max_tokens':'';if(tokenParameter)body[tokenParameter]=effectiveMax;if(options.sampling!==false){const values={temperature:finiteSetting(options.temperature??cfg.temperature,.2),top_p:finiteSetting(cfg.topP,1),top_k:cfg.topK===''?null:finiteSetting(cfg.topK,null),frequency_penalty:finiteSetting(cfg.frequencyPenalty,0),presence_penalty:finiteSetting(cfg.presencePenalty,0),seed:cfg.seed===''?null:finiteSetting(cfg.seed,null)};for(const [parameter,value] of Object.entries(values))if(value!==null&&supported.has(parameter))body[parameter]=value;applyReasoningEffort(body,model)}body.provider={...(body.provider||{}),require_parameters:true};return body}
+  function applyOpenRouterGenerationParameters(body,model,options={}){const capability=openRouterCapabilities.get(model)||{},supported=supportedParameters(model),requestedMax=normalizeChatTokens(options.maxTokens??cfg.maxTokens),providerMax=Number(capability.maxCompletionTokens),effectiveMax=Number.isFinite(providerMax)&&providerMax>0?Math.min(requestedMax,providerMax):requestedMax,tokenParameter=supported.has('max_completion_tokens')?'max_completion_tokens':supported.has('max_tokens')?'max_tokens':'';if(tokenParameter)body[tokenParameter]=effectiveMax;if(options.sampling!==false){const values={temperature:finiteSetting(options.temperature??cfg.temperature,.2),top_p:finiteSetting(cfg.topP,1),top_k:cfg.topK===''?null:finiteSetting(cfg.topK,null),frequency_penalty:finiteSetting(cfg.frequencyPenalty,0),presence_penalty:finiteSetting(cfg.presencePenalty,0),seed:cfg.seed===''?null:finiteSetting(cfg.seed,null)};for(const [parameter,value] of Object.entries(values))if(value!==null&&supported.has(parameter))body[parameter]=value;applyReasoningEffort(body,model)}body.provider={...(body.provider||{}),require_parameters:true};return body}
   function applyMistralGenerationParameters(body){body.max_tokens=chatTokenLimit(MISTRAL_DIRECT_MODEL);body.temperature=finiteSetting(cfg.temperature,.2);body.top_p=finiteSetting(cfg.topP,1);if(cfg.topK!=='')body.top_k=finiteSetting(cfg.topK,1);body.frequency_penalty=finiteSetting(cfg.frequencyPenalty,0);body.presence_penalty=finiteSetting(cfg.presencePenalty,0);if(cfg.seed!=='')body.random_seed=finiteSetting(cfg.seed,0);return body}
   function updateParameterSupport(){
     updateTokenWarning();
@@ -1483,11 +1473,6 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     $('tokenWarning').textContent=limit<threshold?'Plafond bas · '+limit+' tokens, coupure possible':'';
   }
   function updateStudyTools(){
-    const ember=$('ecoBtn'),missing=openRouterModels&&!openRouterModels.some(model=>model.id===ECO_MODEL);
-    ember.disabled=!!requestController||!!missing;
-    ember.setAttribute('aria-pressed',String(!cfg.agentMode&&!cfg.expandedAnswer&&cfg.model===ECO_MODEL));
-    ember.title='Muse Ember 1.1 · Économique'+(missing?' · Indisponible':' · Sélection sans envoi');
-    ember.setAttribute('aria-label',ember.title);
     updateTokenWarning();
     const c=current(),previous=c?messagesForAPI(c):[];
     $('reuseImage').hidden=!c||!lastImages.has(c.id);
@@ -1922,13 +1907,6 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     if(e.key==='Enter'&&!e.isComposing){e.preventDefault();applyHistorySearch()}
   };
   $('closeHistory').onclick=()=>{setMobileHistoryOpen(false)};
-  $('ecoBtn').onclick=()=>{
-    if(requestController||$('ecoBtn').disabled)return;
-    rememberQuick(ECO_MODEL);
-    cfg.expandedAnswer=false;
-    setAgentMode(false);
-    renderMessages();
-  };
   $('agentBtn').onclick=()=>setAgentMode(!cfg.agentMode);$('agentMode').onchange=e=>setAgentMode(e.target.checked);$('resetAgentPrompt').onclick=()=>{cfg.agentPrompt=DEFAULT_BIOLOGY_AGENT_PROMPT;$('agentPrompt').value=cfg.agentPrompt;saveConfig()};$('englishBtn').onclick=()=>toggleQuickOption('english');$('expandAnswerBtn').onclick=()=>{
     cfg.expandedAnswer = !cfg.expandedAnswer;
     setAgentMode(false);
@@ -2250,9 +2228,9 @@ Produis directement le contenu complet et structuré du document.`;
       {role:'system',content:chapterWritingInstructions(draft)},
       {role:'user',content:prompt}
     ]};
-    if(direct){applyMistralGenerationParameters(body);body.max_tokens=4096}
+    if(direct){applyMistralGenerationParameters(body);body.max_tokens=MAX_MISTRAL_TOKENS}
     else {
-      applyOpenRouterGenerationParameters(body,draft.writer,{maxTokens:12000,sampling:false});
+      applyOpenRouterGenerationParameters(body,draft.writer,{maxTokens:MAX_CHAT_TOKENS,sampling:false});
       const supported=supportedParameters(draft.writer);
       if(supported.has('response_format'))body.response_format={type:'json_object'};
       if(supportedReasoningEfforts(draft.writer)?.includes('low'))body.reasoning={effort:'low'};

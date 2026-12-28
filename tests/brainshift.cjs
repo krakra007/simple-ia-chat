@@ -24,6 +24,11 @@ for (const m of MODELS.openrouter) openRouterCapabilities.set(m.id,{supportedPar
 {
  const start=calls.length;
  updateParameterSupport();
+ const legacyDefault={maxTokens:4096}, custom={maxTokens:5200};
+ updateChatTokenDefault(legacyDefault);updateChatTokenDefault(custom);
+ check(legacyDefault.maxTokens===12000&&custom.maxTokens===5200,'ancien défaut relevé, réglage personnalisé conservé');
+ legacyDefault.maxTokens=4096;updateChatTokenDefault(legacyDefault);
+ check(legacyDefault.maxTokens===4096,'choix manuel après la mise à jour conservé');
  check($('tokenHelp').textContent.includes('Réglage commun')&&!ids.includes('autoTokens'),'plafond modifiable');
  $('maxTokens').oninput({target:{value:'5200'}});
  check(chatTokenLimit()===5200,'plafond saisi');
@@ -47,7 +52,7 @@ const studyAction=mode=>ask(false,STUDY_TASKS[mode],null,null,mode);
 for(const id of ['ecoProfessor','showContext','verifyLast','deepenLast','studySummary'])check(!ids.includes(id),'raccourci retiré '+id);
 for(const id of ['agentBtn','expandAnswerBtn','toolsOpen','reuseImage','compactContext'])check(ids.includes(id),'commande conservée '+id);
 for(const [button,model,goal] of [[null,ECO_MODEL,'Commence par répondre directement'],['expandAnswerBtn',EXPANDED_MODEL,'Approfondis la réponse'],['agentBtn',mistralApiModel(PROFESSOR_MODEL),'Rédige un sous-chapitre universitaire']]){
-  const limit=DEFAULT_CHAT_TOKENS;
+  const limit=button==='agentBtn'?MAX_MISTRAL_TOKENS:DEFAULT_CHAT_TOKENS;
   const question="es topoisomérases récgissent elles avec d'autres moléucles";
   newChat();if(button)$(button).onclick();await send(question);
   check(last().messages.at(-1).content===question,'question inchangée '+limit);
@@ -72,7 +77,7 @@ check(calls.length===3,'aucun appel de titre');
     calls.push(body);
     return Response.json({choices:[{finish_reason:'stop',message:{content:'Explication [Faux](https://inventee.invalid)',annotations:[{url_citation:{url,title:'Exemple'}},{url_citation:{url}}]}}],usage:{cost:0.01}});
   };
-   newChat();$('ecoBtn').onclick();
+   newChat();
    const m=await send('Explique ce phénomène et donne-moi un lien Wikipédia.');
    check(last().model===ECO_MODEL&&last().tools?.[0]?.type==='openrouter:web_search'&&last().tools[0].parameters.max_uses===1,'recherche ponctuelle Ember');
    check(last().messages[0].content.includes('Wikipédia')&&!cfg.deepResearch,'consigne ponctuelle');
@@ -112,7 +117,7 @@ newChat();$('agentBtn').onclick();reason='length';const cut=await send();
 $('agentBtn').onclick();reason='fail';const before=calls.length;
 await Promise.all([continueResponse(1),continueResponse(1)]);
 check(calls.length===before+1,'double clic');
-check(last().model===mistralApiModel(PROFESSOR_MODEL)&&last().max_tokens===DEFAULT_CHAT_TOKENS,'modèle de reprise');
+check(last().model===mistralApiModel(PROFESSOR_MODEL)&&last().max_tokens===MAX_MISTRAL_TOKENS,'modèle de reprise');
 reason='stop';await continueResponse(1);await continueResponse(1);
 check(calls.length===before+2,'reprise unique après échec');
 const restore=m=>cloudMessage({role:m.role,content:cloudContent(m),created_at:new Date().toISOString(),input_tokens:null,output_tokens:null,estimated_cost:null});
@@ -150,7 +155,7 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  await studyAction('verify');check(last().model===ECO_MODEL&&last().max_tokens===DEFAULT_CHAT_TOKENS&&!last().tools&&last().messages.at(-1).content.includes('Vérifie'),'vérification Ember');
  check(cfg.model===DEFAULT_CHAT_MODEL,'pas de bascule après vérification');
  setAgentMode(true);await send();
- check(last().model===mistralApiModel(PROFESSOR_MODEL)&&!last().reasoning&&last().max_tokens===DEFAULT_CHAT_TOKENS,'professeur Mistral');
+ check(last().model===mistralApiModel(PROFESSOR_MODEL)&&!last().reasoning&&last().max_tokens===MAX_MISTRAL_TOKENS,'professeur Mistral');
  $('agentBtn').onclick();await send();check(last().model===ECO_MODEL,'retour Ember');
  newChat();cfg.reasoningEffort='low';await send();check(last().reasoning.effort==='low','réglage manuel');
  cfg.reasoningEffort='auto';$('expandAnswerBtn').onclick();reason='length';await send();$('agentBtn').onclick();reason='stop';await continueResponse(current().messages.length-1);
@@ -158,19 +163,19 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
 }
 {
  newChat();await send('début du fil');const id=activeId,start=calls.length;
- $('ecoBtn').onclick();check(calls.length===start&&cfg.model===ECO_MODEL,'activation économique sans appel');
+ check(calls.length===start&&cfg.model===ECO_MODEL,'Ember actif sans appel supplémentaire');
  await send('suite');
  check(last().model===ECO_MODEL&&last().reasoning.effort==='minimal'&&last().max_tokens===DEFAULT_CHAT_TOKENS,'Ember adaptatif');
  $('agentBtn').onclick();await send('fin');
  check(last().model===mistralApiModel(PROFESSOR_MODEL)&&!last().reasoning,'Mistral sur un fil en cours');
  check(activeId===id&&last().messages[1].content==='début du fil'&&last().messages[3].content==='suite','contexte préservé');
- $('ecoBtn').onclick();check(!cfg.agentMode&&cfg.model===ECO_MODEL,'Professeur vers Ember');
+ $('agentBtn').onclick();check(!cfg.agentMode&&cfg.model===ECO_MODEL,'Professeur vers Ember');
  $('expandAnswerBtn').onclick();$('expandAnswerBtn').onclick();
  check(cfg.model===ECO_MODEL,'retour à Ember après approfondissement');
 }
 {
  const available=modelList().map(model=>model.id);
- check(ids.filter(id=>['ecoBtn','solBtn','heliumBtn','astraBtn'].includes(id)).join(',')==='ecoBtn','unique raccourci Ember');
+ check(!ids.some(id=>['ecoBtn','solBtn','heliumBtn','astraBtn'].includes(id)),'aucun raccourci modèle sous le dialogue');
  check([...RETIRED_CHAT_MODELS].every(model=>!available.includes(model)),'trois modèles retirés du catalogue');
  check(modelList().some(m=>m.id===SONNET_MODEL),'Sonnet au catalogue');
  $('model').onchange({target:{value:SONNET_MODEL}});
@@ -211,6 +216,19 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  newChat();
  check(cfg.maxTokens===11000&&cfg.model===ECO_MODEL,'valeur conservée après ouverture d’un fil');
  cfg.maxTokens=DEFAULT_CHAT_TOKENS;
+}
+{
+ const originalProxy=proxyFetch, caps=[];
+ try{
+   proxyFetch=async(action,body)=>{
+     caps.push([action,body.max_tokens??body.max_completion_tokens]);
+     return Response.json({choices:[{message:{content:'{}'}}]});
+   };
+   const signal=new AbortController().signal;
+   await chapterText({writer:MISTRAL_DIRECT_MODEL,language:'français',level:'Master'},'Prépare le plan',signal);
+   await chapterText({writer:ECO_MODEL,language:'français',level:'Master'},'Prépare le plan',signal);
+   check(JSON.stringify(caps)===JSON.stringify([['mistral-chat',8192],['openrouter-chat',12000]]),'plafonds hauts des chapitres');
+ }finally{proxyFetch=originalProxy}
 }
 check(resolveUsageCost({routerCost:.002,isByok:true,providerCost:.004}).cost===.006,'clé personnelle');
 check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');

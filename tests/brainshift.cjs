@@ -51,18 +51,14 @@ const haiku='anthropic/claude-haiku-5.5';
 const studyAction=mode=>ask(false,STUDY_TASKS[mode],null,null,mode);
 for(const id of ['ecoProfessor','showContext','verifyLast','deepenLast','studySummary'])check(!ids.includes(id),'raccourci retiré '+id);
 for(const id of ['agentBtn','expandAnswerBtn','toolsOpen','reuseImage','compactContext'])check(ids.includes(id),'commande conservée '+id);
-for(const [button,model,goal] of [[null,ECO_MODEL,'Commence par répondre directement'],['expandAnswerBtn',EXPANDED_MODEL,'Approfondis la réponse'],['agentBtn',mistralApiModel(PROFESSOR_MODEL),'Rédige un sous-chapitre universitaire']]){
+for(const [button,model,goal] of [[null,ECO_MODEL,PLAIN_TEXT_FORMAT],['expandAnswerBtn',EXPANDED_MODEL,EXPANDED_CHAT_PROMPT],['agentBtn',mistralApiModel(PROFESSOR_MODEL),DEFAULT_BIOLOGY_AGENT_PROMPT]]){
   const limit=button==='agentBtn'?MAX_MISTRAL_TOKENS:DEFAULT_CHAT_TOKENS;
   const question="es topoisomérases récgissent elles avec d'autres moléucles";
   newChat();if(button)$(button).onclick();await send(question);
   check(last().messages.at(-1).content===question,'question inchangée '+limit);
-  check(last().messages[0].content.split('Distingue ce qui est général de ce qui dépend du sous-type ou des conditions, et ce qui est indispensable de ce qui est facultatif.').length===2,'précision unique '+limit);
   const system=last().messages[0].content;
-  check(system.split(SCIENTIFIC_FRENCH).length===2&&system.includes('Évite les calques de l’anglais'),'français scientifique '+limit);
-  check(system.includes(ABBREVIATION_GUIDE),'développement anglais des sigles '+limit);
-  if(!button)check(system.includes('passage ou le mécanisme étudié'),'lecture générale');
   check(last().model===model&&last().max_tokens===limit,'mode '+limit);
-  check(system.includes(goal)&&system.includes('Unicode')&&!/\d[\d\s]* mots/.test(system),'consignes '+limit);
+  check(system=== (button ? goal+'\n\n'+PLAIN_TEXT_FORMAT : PLAIN_TEXT_FORMAT),'prompt libre '+String(button));
 }
 check(calls.length===3,'aucun appel de titre');
 {
@@ -102,9 +98,16 @@ check(calls.length===3,'aucun appel de titre');
 
 for(const mode of ['adaptive','expanded','professor','summary']){
  const english=chatMessagesWithOptions([],false,{mode,english:true})[0].content;
- check(!english.includes(SCIENTIFIC_FRENCH)&&english.includes('Write the reply in English.'),'anglais conservé '+mode);
+ check(english.endsWith(PLAIN_TEXT_FORMAT)&&english.includes('Write the reply in English.'),'anglais et forme conservés '+mode);
 }
 check(!chatMessagesWithOptions([],true,{mode:'adaptive'}).length,'traitement interne du document inchangé');
+{
+ const originalAgent=cfg.agentPrompt;
+ cfg.agentPrompt='Consigne personnalisée de professeur.';
+ check(chatMessagesWithOptions([],false,{mode:'professor'})[0].content===cfg.agentPrompt+'\n\n'+PLAIN_TEXT_FORMAT,'prompt personnalisé conservé');
+ cfg.agentPrompt=originalAgent;
+}
+check(!chapterWritingInstructions({level:'Master',language:'français'}).includes('prose continue')&&chapterWritingInstructions({level:'Master',language:'français'}).endsWith(PLAIN_TEXT_FORMAT),'chapitre libre en texte simple');
 pendingFiles=[{name:'dossier',text:'DONNEES_DU_FIL_A'}];newChat();await send('B');
 check(last().messages.at(-1).content==='B','isolation des documents');
 check(last().model===DEFAULT_CHAT_MODEL,'nouveau fil');
@@ -130,7 +133,7 @@ check(last().messages.length===2,'question en échec exclue');
 newChat();for(let i=0;i<6;i++)await send('Q'+i);
 cfg.deepResearch=true;await ask(false,STUDY_TASKS.summary,null,null,'summary');
 check(!last().tools&&last().model===SUMMARY_MODEL&&last().messages.length===14,'synthèse sur tout le fil');
-check(last().messages[0].content.includes(SCIENTIFIC_FRENCH),'synthèse en français scientifique');
+check(last().messages[0].content===SUMMARY_PROMPT+'\n\n'+PLAIN_TEXT_FORMAT,'synthèse sans structure imposée');
 compactChat=activeId;await send('suite');
 check(last().messages.length===10&&last().messages[3].content==='Q3','contexte réduit');
 check(last().tools.length===1,'web explicite');
@@ -222,6 +225,7 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  try{
    proxyFetch=async(action,body)=>{
      caps.push([action,body.max_tokens??body.max_completion_tokens]);
+     check(body.messages[0].content.endsWith(PLAIN_TEXT_FORMAT),'format transmis à la rédaction du chapitre');
      return Response.json({choices:[{message:{content:'{}'}}]});
    };
    const signal=new AbortController().signal;

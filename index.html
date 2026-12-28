@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v291 -->
+<!-- SimpleBrain v292 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -321,7 +321,7 @@
       <span id="studyMode"></span>
       <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-    </div><small class="brainshift-version">Brainshift v291</small></section>
+    </div><small class="brainshift-version">Brainshift v292</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -396,6 +396,7 @@
   const DEFAULT_CHAT_PROVIDER='openrouter',MISTRAL_DIRECT_PREFIX='mistral-direct/',MISTRAL_DIRECT_MODEL=MISTRAL_DIRECT_PREFIX+'mistral-small-2603',SONNET_MODEL='anthropic/claude-sonnet-5.5',EXPANDED_MODEL='openai/gpt-6.1-terra',PROFESSOR_MODEL=MISTRAL_DIRECT_MODEL,ECO_MODEL='meta/muse-ember-1.1',SPARK_MODEL='meta/muse-spark-1.3',DEFAULT_CHAT_MODEL=ECO_MODEL,VERIFY_MODEL=ECO_MODEL,SUMMARY_MODEL=EXPANDED_MODEL,REASONING_LEVELS=['none','minimal','low','medium','high','xhigh','max'];
   const RETIRED_CHAT_MODELS=new Set(['google/gemini-helium','openai/gpt-6.2-sol','openai/gpt-6.3-astra']);
   const BIOLOGY_AGENT_ID='biology-professor-researcher';
+  // Ces anciens prompts permettent de mettre à jour les réglages standard enregistrés.
   const BIOLOGY_SPECIAL_MODES=`### 🟡 MODE EXPLIC (questions « explique-moi exhaustivement X avec tous les termes »)
 
 - Définis chaque terme du champ lexical, avec notation et formule.
@@ -483,13 +484,11 @@ Vérifie les prémisses et les termes scientifiques. Distingue faits établis et
 Suis le mécanisme principal jusqu’à l’effet demandé. À chaque transition décisive, nomme l’acteur, sa cible et la modification qui rend possible l’étape suivante. Distingue les actions directes des effets indirects. Explique les rétroactions utiles et leur effet sur le signal. Développe seulement les branches qui éclairent la question.
 
 Avant de répondre, vérifie silencieusement le sens de chaque activation et inhibition, surtout lorsqu’un inhibiteur est lui-même inhibé. Distingue facteur favorisant, condition nécessaire et condition suffisante. Précise si l’effet dépend du variant, du tissu ou du modèle étudié. Vérifie que le texte, les tableaux et la conclusion concordent et que la conclusion conserve les nuances démontrées. Corrige toute contradiction avant de présenter la réponse.`;
-  const DEFAULT_BIOLOGY_AGENT_PROMPT = BIOLOGY_PROMPT_V246_1.replace(
+  const BIOLOGY_PROMPT_V291 = BIOLOGY_PROMPT_V246_1.replace(
     'Adapte la profondeur à la question et au niveau demandé. Pour une question ciblée, réponds directement.',
     'Pour une question ciblée, donne d’abord la réponse puis développe le raisonnement complet.'
   );
-  const PROFESSOR_GUIDE = `Rédige un sous-chapitre universitaire autonome sur la question posée. Adapte la profondeur du cours à la question et à la demande explicite de longueur. Utilise les échanges précédents pour identifier la difficulté. Rappelle les acquis nécessaires puis approfondis ce qui restait implicite. Ne te limite pas à un complément de la réponse précédente. En cas de reprise après coupure, termine seulement la partie manquante.
-
-Relie les bases physiques et chimiques utiles à la structure des acteurs et à leurs interactions. Illustre le dysfonctionnement par un exemple en cancérologie si le lien est établi. Termine par une synthèse. Ne prétends pas avoir consulté un ouvrage indisponible.`;
+  const DEFAULT_BIOLOGY_AGENT_PROMPT = 'Réponds au niveau d’un professeur-chercheur en biologie cellulaire et moléculaire, biochimie, chimie organique et cancérologie moléculaire.';
   const MODEL_GROUPS=[
     {label:'──────── OpenAI ────────',models:[{id:'openai/gpt-6.2-astra-pro',label:'GPT-6.2 Astra Pro'},{id:'openai/gpt-6.2-astra',label:'GPT-6.2 Astra'},{id:'openai/gpt-6.2-sol-pro',label:'GPT-6.2 Sol Pro'},{id:'openai/gpt-6.1-terra-pro',label:'GPT-6.1 Terra Pro'},{id:'openai/gpt-6.1-terra',label:'GPT-6.1 Terra'},{id:'openai/gpt-6.1-sol-pro',label:'GPT-6.1 Sol Pro'},{id:'openai/gpt-6.1-sol',label:'GPT-6.1 Sol'},{id:'openai/gpt-6-luna-pro',label:'GPT-6 Luna Pro'},{id:'openai/gpt-6-luna',label:'GPT-6 Luna'},{id:'openai/gpt-6-sol-pro',label:'GPT-6 Sol Pro'},{id:'openai/gpt-6-sol',label:'GPT-6 Sol'},{id:'openai/gpt-6-astra-pro',label:'GPT-6 Astra Pro'},{id:'openai/gpt-6-astra',label:'GPT-6 Astra'},{id:'openai/gpt-5.6-luna-pro',label:'GPT-5.6 Luna Pro'},{id:'openai/gpt-5.6-luna',label:'GPT-5.6 Luna'},{id:'openai/gpt-5.6-terra-pro',label:'GPT-5.6 Terra Pro'},{id:'openai/gpt-5.6-terra',label:'GPT-5.6 Terra'},{id:'openai/gpt-5.6-sol-pro',label:'GPT-5.6 Sol Pro'},{id:'openai/gpt-5.6-sol',label:'GPT-5.6 Sol'},{id:'openai/gpt-5.5',label:'GPT-5.5'},{id:'openai/gpt-5.4',label:'GPT-5.4'},{id:'openai/gpt-5.4-mini',label:'GPT-5.4 Mini'},{id:'openai/gpt-5.4-nano',label:'GPT-5.4 Nano'},{id:'openai/gpt-5-mini',label:'GPT-5 Mini'},{id:'openai/gpt-4.1',label:'GPT-4.1'},{id:'openai/gpt-oss-120b',label:'GPT-OSS 120B'},{id:'openai/gpt-oss-20b',label:'GPT-OSS 20B'}]},
     {label:'────── Google Gemini ──────',models:[{id:'google/gemini-4-neon',label:'Gemini 4 Neon'},{id:'google/gemini-4-hydrogen',label:'Gemini 4 Hydrogen'},{id:'google/gemini-4-carbon',label:'Gemini 4 Carbon'},{id:'google/gemini-4-argon',label:'Gemini 4 Argon'},{id:'google/gemini-3.8-flash',label:'Gemini 3.8 Flash'},{id:'google/gemini-3.7-flash',label:'Gemini 3.7 Flash'},{id:'google/gemini-3.6-flash',label:'Gemini 3.6 Flash'},{id:'google/gemini-3.5-flash',label:'Gemini 3.5 Flash'},{id:'google/gemini-3.5-flash-lite',label:'Gemini 3.5 Flash-Lite'},{id:'google/gemini-3.1-pro-preview',label:'Gemini 3.1 Pro · aperçu'},{id:'google/gemini-3.1-flash-lite',label:'Gemini 3.1 Flash-Lite'},{id:'google/gemini-3-flash-preview',label:'Gemini 3 Flash · aperçu'},{id:'google/gemini-2.5-pro',label:'Gemini 2.5 Pro'},{id:'google/gemini-2.5-flash',label:'Gemini 2.5 Flash'},{id:'google/gemini-2.5-flash-lite',label:'Gemini 2.5 Flash-Lite'}]},
@@ -628,7 +627,7 @@ Object.assign(cfg,{topP:cfg.topP??1,topK:cfg.topK??'',frequencyPenalty:cfg.frequ
   }
   updateChatTokenDefault(cfg);
   delete cfg.autoTokens;
-  if ([PREVIOUS_BIOLOGY_AGENT_PROMPT, BIOLOGY_PROMPT_V238, BIOLOGY_PROMPT_V246_1].some(prompt => cfg.agentPrompt.trim() === prompt.trim())) {
+  if ([PREVIOUS_BIOLOGY_AGENT_PROMPT, BIOLOGY_PROMPT_V238, BIOLOGY_PROMPT_V246_1, BIOLOGY_PROMPT_V291].some(prompt => cfg.agentPrompt.trim() === prompt.trim())) {
     cfg.agentPrompt = DEFAULT_BIOLOGY_AGENT_PROMPT;
   }
   let launchDraftPending=true;
@@ -1486,29 +1485,20 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const mode=cfg.agentMode?'Professeur-chercheur':cfg.expandedAnswer?'Approfondi':'Adaptatif';
     $('studyMode').textContent=mode+' · '+modelLabel(cfg.model);
   }
-  const SUMMARY_PROMPT = 'Rédige une fiche de révision structurée à partir de tout le fil, y compris les premières questions. Regroupe les notions clés par thème. Relie les acteurs moléculaires, mécanismes et conséquences par des liens de causalité explicites. Indique les conditions, exceptions, corrections, incertitudes et points de vigilance. Termine par les idées essentielles à retenir. Évite les répétitions. Ne prétends pas avoir consulté des documents absents. Utilise uniquement les éléments discutés.';
-  const ADAPTIVE_CHAT_PROMPT = 'Commence par répondre directement à la question. Pour expliquer un mécanisme ou une comparaison complexe, décris les étapes essentielles en expliquant pour chacune comment elle provoque la suivante. Termine par la conséquence concrète et, si cela éclaire le point étudié, un exemple ou une nuance importante. Pour une définition simple ou une précision ciblée, reste bref. Respecte la longueur demandée et évite les répétitions.';
-  const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse en partant du principe général. Explique chaque étape du mécanisme et pourquoi elle entraîne la suivante. Illustre les points difficiles par des exemples pertinents. Précise les conditions, les limites et les exceptions utiles. Respecte la longueur demandée.';
-  const CHEMISTRY_FORMAT = 'Écris les formules chimiques uniquement avec indices et exposants Unicode (NH₃, Ca²⁺, OH⁻). Ni LaTeX, ni HTML, ni indices ou charges en caractères ASCII.';
-
-  const SCIENTIFIC_FRENCH = 'En français, emploie les termes consacrés par les spécialistes de la discipline et une syntaxe naturelle. Évite les calques de l’anglais. Si aucun équivalent français n’est établi, conserve le terme original et explique-le brièvement.';
-  const ABBREVIATION_GUIDE = 'À la première apparition de chaque sigle ou abréviation scientifique dans chaque réponse, même en relance, ajoute immédiatement son nom complet anglais entre parenthèses et en italique Markdown, par exemple E2F (*E2 promoter binding factor*). Ensuite, utilise le sigle seul. Respecte le sens dans le contexte. Ne développe pas les unités ni les formules chimiques. Pour un symbole sans développement reconnu ou incertain, ne devine jamais.';
-  const READING_GUIDE = 'Pour une question de biologie ou de chimie, aide à comprendre le passage ou le mécanisme étudié. Cible la difficulté précise. En relance, reprends la dernière étape utile sans répéter le cours. Relie, si pertinent, structure, interaction, modification moléculaire et effet cellulaire. Distingue faits, modèles simplifiés et hypothèses. Ne prétends pas avoir lu une source indisponible.';
+  const SUMMARY_PROMPT = 'Résume les points importants de l’ensemble de la conversation.';
+  const EXPANDED_CHAT_PROMPT = 'Approfondis la réponse à la demande.';
+  const PLAIN_TEXT_FORMAT = 'Écris en texte simple, sans syntaxe Markdown, LaTeX ou HTML. Utilise des caractères Unicode pour les formules, indices et exposants, par exemple H₂O, Ca²⁺, OH⁻ et ΔG = ΔH − TΔS.';
   function chatMessagesWithOptions(history, globalDocument = false, profile = teachingProfile()) {
     const instructions = [];
     if (!globalDocument) {
-      if (profile.mode === 'summary') instructions.push(SUMMARY_PROMPT, CHEMISTRY_FORMAT);
-      else if (profile.mode === 'professor') instructions.push(cfg.agentPrompt?.trim() || DEFAULT_BIOLOGY_AGENT_PROMPT, CHEMISTRY_FORMAT, PROFESSOR_GUIDE);
-      else instructions.push(profile.mode === 'expanded' ? EXPANDED_CHAT_PROMPT : ADAPTIVE_CHAT_PROMPT, CHEMISTRY_FORMAT);
-      if(profile.mode==='adaptive'||profile.mode==='expanded') instructions.push(READING_GUIDE);
+      if (profile.mode === 'summary') instructions.push(SUMMARY_PROMPT);
+      else if (profile.mode === 'professor') instructions.push(cfg.agentPrompt?.trim() || DEFAULT_BIOLOGY_AGENT_PROMPT);
+      else if (profile.mode === 'expanded') instructions.push(EXPANDED_CHAT_PROMPT);
     }
-    if (!globalDocument && profile.mode !== 'summary') instructions.push(ABBREVIATION_GUIDE);
-    if(!globalDocument)instructions.push('Vérifie les prémisses et les relations de causalité. Distingue faits établis et hypothèses. Signale les incertitudes utiles. Ne fabrique aucune référence.');
-    if (!globalDocument && ['adaptive','expanded','professor'].includes(profile.mode)) instructions[instructions.length-1]+='\nDistingue ce qui est général de ce qui dépend du sous-type ou des conditions, et ce qui est indispensable de ce qui est facultatif.';
     if (profile.rigorous) instructions.push(ANTI_HALLUCINATION_INSTRUCTION);
     if (cfg.useSystemPrompt && cfg.systemPrompt?.trim()) instructions.push(cfg.systemPrompt.trim());
     if (profile.english) instructions.push('Write the reply in English.');
-    else if (!globalDocument) instructions.push(SCIENTIFIC_FRENCH);
+    if (!globalDocument) instructions.push(PLAIN_TEXT_FORMAT);
     if (!instructions.length) return history;
     return [{role:'system',content:instructions.join('\n\n')}, ...history];
   }
@@ -1713,7 +1703,7 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
       const search={type:'openrouter:web_search'};
       if(profile.sourceRequest){
         search.parameters={engine:'exa',max_uses:1,max_results:4};
-        messages.unshift({role:'system',content:'Utilise obligatoirement la recherche Web pour cette demande. Cherche une page pédagogique directement pertinente, de préférence en français. Wikipédia est autorisée. Privilégie les sources universitaires et scientifiques fiables. Respecte les préférences de source de l’utilisateur. Ne transmets pas de données personnelles à la recherche. Explique simplement et cite uniquement les résultats pertinents. Ne rédige ni URL ni rubrique Sources, les liens seront ajoutés par l’application. Si la recherche échoue, indique-le.'});
+        messages.unshift({role:'system',content:'Utilise obligatoirement la recherche Web pour cette demande. Cherche une page pédagogique directement pertinente, de préférence en français. Wikipédia est autorisée. Privilégie les sources universitaires et scientifiques fiables. Respecte les préférences de source de l’utilisateur. Ne transmets pas de données personnelles à la recherche. Cite uniquement les résultats pertinents. Ne rédige ni URL ni rubrique Sources, les liens seront ajoutés par l’application. Si la recherche échoue, indique-le.'});
         if(messages[1]?.role==='system')messages[0].content+='\n'+messages.splice(1,1)[0].content;
       }
       body.tools=[search];
@@ -2210,14 +2200,8 @@ Produis directement le contenu complet et structuré du document.`;
     });
   };
 
-  const CHAPTER_SCIENCE_LEVELS={
-    'Master · Sciences et ingénierie':'Adapte le chapitre à la discipline du sujet, notamment physique, chimie, science des matériaux ou ingénierie. Présente les mécanismes et les modèles dans l’ordre où ils deviennent utiles. Explique les hypothèses, définis les grandeurs et leurs unités SI à leur première apparition, relie les équations aux phénomènes, puis illustre par un exemple et précise les limites du modèle lorsque cela apporte un éclairage.',
-    'Doctorat · Sciences et ingénierie':'Adapte le chapitre à la discipline du sujet, notamment physique, chimie, science des matériaux ou ingénierie. Explicite les hypothèses, les échelles, les conditions aux limites et les domaines de validité pertinents. Dérive les relations centrales au niveau approprié et définis les variables et unités SI. Compare les modèles ou mécanismes concurrents lorsque c’est pertinent. Discute les méthodes de validation, les sources d’incertitude et les questions ouvertes. Distingue clairement loi établie, approximation et hypothèse. N’invente ni données, ni citations.'
-  };
-
   function chapterWritingInstructions(draft){
-    const science=CHAPTER_SCIENCE_LEVELS[draft.level];
-    return 'Tu rédiges un chapitre de manuel au niveau '+draft.level+'. Réponds avec un objet JSON valide uniquement, sans balises Markdown autour. Rédige tout le chapitre en '+draft.language+', y compris le titre, le plan, les sections et les légendes, quelle que soit la langue du sujet. Le texte doit être en prose continue, pédagogique et rigoureuse. Donne le nom complet anglais des protéines à leur première mention si le sujet en comporte. Pour les formules chimiques, utilise les indices et exposants Unicode, sans LaTeX ni HTML. N’invente pas de références.'+' Place les équations mathématiques importantes seules entre doubles signes dollar, sur leurs propres lignes, en LaTeX mathématique, sans numéro ni balise tag. Explique les variables dans le texte. '+(science?' '+science:'');
+    return 'Rédige un chapitre de cours en '+draft.language+' au niveau '+draft.level+'. Renvoie uniquement l’objet JSON demandé. '+PLAIN_TEXT_FORMAT;
   }
 
   async function chapterText(draft,prompt,signal) {
@@ -2294,7 +2278,7 @@ Produis directement le contenu complet et structuré du document.`;
   }
 
   async function chapterFigure(draft,section,signal) {
-    const science=CHAPTER_SCIENCE_LEVELS[draft.level]
+    const science=draft.level?.endsWith(' · Sciences et ingénierie')
       ?' Figure technique de niveau '+draft.level+'. Respecte les conventions de la discipline. Indique les unités et le sens des axes lorsque pertinent. Signale les courbes schématiques et n’invente aucune valeur expérimentale.'
       :'';
     const prompt='Figure de manuel autonome, lisible à la largeur d’une page A4. Une seule illustration compacte. Aucun encadré de cours, titre de chapitre ou longue légende dans l’image. Utilise de courts libellés en '+draft.language+'.'+science+' Idée pédagogique : '+section.figureIdea+'\n'+section.prompt;
@@ -2325,7 +2309,7 @@ Produis directement le contenu complet et structuré du document.`;
       if(!draft.sections.length){
         $('chapterStatus').textContent='Préparation du plan…';
         renderChapter();
-        const ask='Sujet : '+draft.topic+'\nNiveau : '+draft.level+'\nPrépare '+draft.count+' sections dans l’ordre pédagogique, avec exactement '+draft.figures+' figures, au plus une par section. Répartis les figures selon les besoins du texte, en variant les formes (vue d’ensemble, comparaison, illustration de structure, schéma local). Prévois une ouverture, des explications et une synthèse. Schéma JSON attendu : {"title":"titre","sections":[{"title":"intitulé","aim":"notions et progression","figure":"idée de figure ou chaîne vide"}]}.';
+        const ask='Sujet : '+draft.topic+'\nNiveau : '+draft.level+'\nPrépare '+draft.count+' sections avec exactement '+draft.figures+' figures, au plus une par section. Schéma JSON attendu : {"title":"titre","sections":[{"title":"intitulé","aim":"notions et progression","figure":"idée de figure ou chaîne vide"}]}.';
         Object.assign(draft,validateChapterPlan(await chapterText(draft,ask,signal),draft.count,draft.figures));await saveBook(draft);
       }
       const outline=draft.sections.map(({title,aim,number,figureIdea})=>({title,aim,number,figureIdea}));
@@ -2335,8 +2319,8 @@ Produis directement le contenu complet et structuré du document.`;
         $('chapterStatus').textContent='Rédaction de la section '+(index+1)+' sur '+draft.sections.length+'…';
         renderChapter();
         const previous=draft.sections.slice(0,index).map(s=>s.title+'\n'+s.before+'\n'+s.after).join('\n\n');
-        const ask='Sujet : '+draft.topic+'\nNiveau : '+draft.level+'\nPlan commun : '+JSON.stringify(outline)+'\nRédige uniquement la section '+(index+1)+', environ '+draft.words+' mots. Utilise des paragraphes suivis. N’inclus pas son titre dans le texte et évite de répéter les définitions déjà données.\nTexte précédent :\n'+previous+'\n'+(section.number
-          ?'Introduis la figure '+section.number+' dans le dernier paragraphe de before. Écris dans after le commentaire pédagogique puis la suite du texte. Dans prompt, donne une consigne graphique fidèle à la section. Dans caption, donne la légende sans répéter la numérotation.'
+        const ask='Sujet : '+draft.topic+'\nNiveau : '+draft.level+'\nPlan commun : '+JSON.stringify(outline)+'\nRédige uniquement la section '+(index+1)+', environ '+draft.words+' mots pour respecter la longueur prévue du chapitre. Le titre est fourni séparément.\nTexte précédent :\n'+previous+'\n'+(section.number
+          ?'Place la figure '+section.number+' entre before et after. Fournis sa consigne graphique dans prompt et sa légende dans caption.'
           :'Écris toute la section dans before et laisse after, prompt et caption vides.')+'\nSchéma JSON : {"before":"prose","after":"prose","prompt":"consigne de la figure","caption":"légende"}.';
         const result=await chapterText(draft,ask,signal);
         const before=chapterString(result?.before,15000),after=chapterString(result?.after,12000);

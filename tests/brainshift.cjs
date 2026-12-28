@@ -49,9 +49,9 @@ const last=()=>calls.at(-1);
 const haiku='anthropic/claude-haiku-5.5';
 // Simule les actions historiques pour vérifier la compatibilité des anciens fils.
 const studyAction=mode=>ask(false,STUDY_TASKS[mode],null,null,mode);
-for(const id of ['ecoProfessor','showContext','verifyLast','deepenLast','studySummary'])check(!ids.includes(id),'raccourci retiré '+id);
-for(const id of ['agentBtn','expandAnswerBtn','toolsOpen','reuseImage','compactContext'])check(ids.includes(id),'commande conservée '+id);
-for(const [button,model,goal] of [[null,ECO_MODEL,PLAIN_TEXT_FORMAT],['expandAnswerBtn',EXPANDED_MODEL,EXPANDED_CHAT_PROMPT],['agentBtn',mistralApiModel(PROFESSOR_MODEL),DEFAULT_BIOLOGY_AGENT_PROMPT]]){
+for(const id of ['ecoProfessor','showContext','verifyLast','deepenLast','studySummary','expandAnswerBtn'])check(!ids.includes(id),'raccourci retiré '+id);
+for(const id of ['agentBtn','rigourBtn','toolsOpen','reuseImage','compactContext'])check(ids.includes(id),'commande conservée '+id);
+for(const [button,model,goal] of [[null,ECO_MODEL,PLAIN_TEXT_FORMAT],['rigourBtn',ECO_MODEL,'Sois rigoureux.'],['agentBtn',mistralApiModel(PROFESSOR_MODEL),DEFAULT_BIOLOGY_AGENT_PROMPT]]){
   const limit=button==='agentBtn'?MAX_MISTRAL_TOKENS:DEFAULT_CHAT_TOKENS;
   const question="es topoisomérases récgissent elles avec d'autres moléucles";
   newChat();if(button)$(button).onclick();await send(question);
@@ -161,7 +161,7 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  check(last().model===mistralApiModel(PROFESSOR_MODEL)&&!last().reasoning&&last().max_tokens===MAX_MISTRAL_TOKENS,'professeur Mistral');
  $('agentBtn').onclick();await send();check(last().model===ECO_MODEL,'retour Ember');
  newChat();cfg.reasoningEffort='low';await send();check(last().reasoning.effort==='low','réglage manuel');
- cfg.reasoningEffort='auto';$('expandAnswerBtn').onclick();reason='length';await send();$('agentBtn').onclick();reason='stop';await continueResponse(current().messages.length-1);
+ cfg.reasoningEffort='auto';reason='length';await studyAction('expanded');$('agentBtn').onclick();reason='stop';await continueResponse(current().messages.length-1);
  check(last().model===EXPANDED_MODEL&&!last().reasoning,'reprise Terra');
 }
 {
@@ -173,8 +173,17 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  check(last().model===mistralApiModel(PROFESSOR_MODEL)&&!last().reasoning,'Mistral sur un fil en cours');
  check(activeId===id&&last().messages[1].content==='début du fil'&&last().messages[3].content==='suite','contexte préservé');
  $('agentBtn').onclick();check(!cfg.agentMode&&cfg.model===ECO_MODEL,'Professeur vers Ember');
- $('expandAnswerBtn').onclick();$('expandAnswerBtn').onclick();
- check(cfg.model===ECO_MODEL,'retour à Ember après approfondissement');
+ const beforeRigour=calls.length;
+ $('rigourBtn').onclick();
+ check(cfg.model===ECO_MODEL&&cfg.requestRigour&&calls.length===beforeRigour,'activation Rigueur sans appel ni changement de modèle');
+ await send('Vérifie ce point');
+ check(last().messages[0].content==='Sois rigoureux.\n\n'+PLAIN_TEXT_FORMAT&&last().model===ECO_MODEL,'une seule consigne de rigueur');
+ $('agentBtn').onclick();await send('Vérifie cette explication');
+ check(last().model===mistralApiModel(PROFESSOR_MODEL)&&last().messages[0].content.includes('Sois rigoureux.'),'Rigueur disponible sur Mistral');
+ $('rigourBtn').onclick();await send('Suite');
+ check(!last().messages[0].content.includes('Sois rigoureux.')&&cfg.agentMode,'désactivation sans quitter le mode professeur');
+ $('rigourBtn').onclick();newChat();
+ check(!cfg.requestRigour&&cfg.model===ECO_MODEL,'Rigueur inactive à l’ouverture d’un fil');
 }
 {
  const available=modelList().map(model=>model.id);
@@ -182,8 +191,8 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  check([...RETIRED_CHAT_MODELS].every(model=>!available.includes(model)),'trois modèles retirés du catalogue');
  check(modelList().some(m=>m.id===SONNET_MODEL),'Sonnet au catalogue');
  $('model').onchange({target:{value:SONNET_MODEL}});
- $('expandAnswerBtn').onclick();$('expandAnswerBtn').onclick();
- check(cfg.model===SONNET_MODEL&&supportsQuickOptions(cfg.model),'Sonnet conservé après approfondissement');
+ $('rigourBtn').onclick();$('rigourBtn').onclick();
+ check(cfg.model===SONNET_MODEL&&supportsQuickOptions(cfg.model),'Sonnet conservé après bascule Rigueur');
  const cap=openRouterCapabilities.get(SONNET_MODEL);
  openRouterCapabilities.set(SONNET_MODEL,{...cap,supportedParameters:['max_tokens','reasoning_effort'],maxCompletionTokens:3500});
  cfg.maxTokens=9000;cfg.reasoningEffort='high';

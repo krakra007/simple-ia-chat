@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v289 -->
+<!-- SimpleBrain v290 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -339,13 +339,13 @@
       <span id="studyMode"></span>
       <span id="tokenWarning" role="status" style="color:#ffbd83"></span>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-    </div><small class="brainshift-version">Brainshift v289</small></section>
+    </div><small class="brainshift-version">Brainshift v290</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
 <aside class="notes-drawer" id="notesDrawer" aria-label="Carnet de notes" hidden><div class="notes-head"><h2>📓 Carnet de notes</h2><button class="notes-close" id="closeNotes" type="button" aria-label="Fermer le carnet">×</button></div><div class="notes-tools"><input id="notesSearch" type="search" placeholder="Rechercher dans les notes…" autocomplete="off"><button id="reloadNotes" type="button" title="Actualiser le carnet">↻</button><button class="primary" id="newBlankNote" type="button">＋ Note</button></div><div class="notes-list" id="notesList"></div><form class="note-editor" id="noteEditor" hidden><input id="noteId" type="hidden"><label><span>Extrait enregistré</span><div class="note-editor-quote" id="noteQuotePreview"></div></label><label><span>Note personnelle</span><textarea id="notePersonalText" placeholder="Ajoutez votre commentaire…"></textarea></label><label><span>Mots-clés séparés par des virgules</span><input id="noteTags" maxlength="500" placeholder="biologie, chromatine, révision"></label><label class="note-important-line"><input id="noteImportant" type="checkbox"> Marquer comme importante</label><div class="note-editor-actions"><button id="cancelNoteEdit" type="button">Annuler</button><button class="primary" type="submit">Enregistrer</button></div></form><div class="notes-status" id="notesStatus" role="status"></div></aside>
 <div class="selection-research" id="selectionResearch" role="dialog" aria-label="Actions sur le texte sélectionné" hidden><button id="selectionResearchBtn" type="button">Expliquer la sélection · payant</button><span id="selectionNoteStatus" role="status" style="color:#abc5bc;padding:0 8px"></span></div>
-<dialog id="toolsMenu" aria-labelledby="toolsTitle"><button type="button" id="toolsClose" aria-label="Fermer">×</button><h2 id="toolsTitle">Outils de lecture</h2><button class="reading-tool notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6 M9 15l1-4 9-9 3 3-9 9z M17 4l3 3"/></svg><span class="tool-label">Notes</span></button><button class="reading-tool global-document-button" id="globalDocumentBtn" title="Rédiger avec le modèle actif · appel payant" aria-label="Créer un document complet · appel payant"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l4 4v16H5z M14 2v5h5 M9 11h6 M9 15h6 M9 18h4"/></svg><span class="tool-label">Document complet · payant</span></button><button class="reading-tool" id="chapterBtn" type="button" title="Mes chapitres" aria-label="Mes chapitres"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6q3 0 3 3 0-3 3-3h6v15h-6q-3 0-3 2 0-2-3-2H3z M12 8v14 M6 10h3 M6 14h3 M15 10h3 M15 14h3"/></svg><span class="tool-label">Mes chapitres</span></button></dialog>
+<dialog id="toolsMenu" aria-labelledby="toolsTitle"><button type="button" id="toolsClose" aria-label="Fermer">×</button><h2 id="toolsTitle">Outils de lecture</h2><button class="reading-tool notes-button" id="notesBtn" title="Ouvrir le carnet de notes" aria-label="Ouvrir le carnet de notes" aria-expanded="false"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6 M9 15l1-4 9-9 3 3-9 9z M17 4l3 3"/></svg><span class="tool-label">Notes</span></button><button class="reading-tool global-document-button" id="globalDocumentBtn" title="Rédiger avec le modèle actif · appel payant" aria-label="Créer un document complet · appel payant"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l4 4v16H5z M14 2v5h5 M9 11h6 M9 15h6 M9 18h4"/></svg><span class="tool-label">Document complet · payant</span></button><button class="reading-tool" id="chapterBtn" type="button" title="Créer et retrouver mes chapitres de cours" aria-label="Créer et retrouver mes chapitres de cours"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6q3 0 3 3 0-3 3-3h6v15h-6q-3 0-3 2 0-2-3-2H3z M12 8v14 M6 10h3 M6 14h3 M15 10h3 M15 14h3"/></svg><span class="tool-label">Créer et retrouver mes chapitres de cours</span></button></dialog>
 <dialog id="imageZoomDialog" aria-labelledby="imageZoomTitle"><div class="image-zoom-toolbar"><h2 id="imageZoomTitle">Image agrandie</h2><button id="imageZoomOut" type="button" aria-label="Réduire le zoom">−</button><output id="imageZoomLevel" aria-live="polite">100 %</output><button id="imageZoomIn" type="button" aria-label="Augmenter le zoom">＋</button><button id="imageZoomFit" type="button">Ajuster</button><a id="imageZoomDownload" download="simplebrain-image.png">Télécharger</a><button id="imageZoomClose" type="button" aria-label="Fermer l’image agrandie">Fermer ×</button></div><p id="imageZoomHelp">Boutons ＋ / − ou molette pour zoomer · Glisser ou faire défiler pour explorer · Échap pour fermer</p><p id="imageZoomPictureError" role="alert" hidden></p><div id="imageZoomViewport" tabindex="0" aria-label="Image agrandie, défilement horizontal et vertical"><img id="imageZoomPicture" alt="Image scientifique agrandie" draggable="false"></div></dialog>
 <dialog id="drawingDialog" aria-labelledby="drawingTitle"><form id="drawingForm">
 <div class="drawing-head"><h2 id="drawingTitle">Dessiner avec GPT Image</h2><button type="button" id="closeDrawingDialog" aria-label="Fermer">×</button></div>
@@ -380,7 +380,7 @@
 #chapterSaved{padding:0 12px}
 </style>
 <dialog id="chapterLibrary" aria-labelledby="shelfTitle">
-<button id="shelfClose" aria-label="Fermer">×</button><h2 id="shelfTitle">Mes chapitres</h2>
+<button id="shelfClose" aria-label="Fermer">×</button><h2 id="shelfTitle">Mes chapitres de cours</h2>
 <div><button id="shelfCreate">＋ Nouveau chapitre</button><input id="shelfSearch" type="search" placeholder="Rechercher un titre" aria-label="Rechercher un titre"><label><input id="shelfStars" type="checkbox"> Favoris</label><button id="shelfRefresh">Actualiser</button></div>
 <p id="shelfStatus" role="status"></p><div id="shelfList"></div></dialog>
 <dialog id="chapterDialog" aria-labelledby="chapterTitle">
@@ -398,7 +398,7 @@
     </fieldset>
     <div class="chapter-actions">
       <button class="primary" id="chapterCreate" type="submit">Créer le chapitre</button>
-      <button type="button" id="shelfBack">Mes chapitres</button><button id="shelfSave" type="button" hidden>Réessayer la sauvegarde</button>
+      <button type="button" id="shelfBack">Mes chapitres de cours</button><button id="shelfSave" type="button" hidden>Réessayer la sauvegarde</button>
       <button id="chapterNew" type="button" hidden>Nouveau chapitre</button>
       <button id="chapterStop" type="button" hidden>Mettre en pause</button>
       <button id="chapterResume" type="button" hidden>Reprendre</button>
@@ -2119,7 +2119,7 @@ Produis directement le contenu complet et structuré du document.`;
       star.setAttribute('aria-pressed',String(row.favorite));
       actions.append(libraryButton('Ouvrir',()=>readBook(row.id)),star,libraryButton('Word',()=>readBook(row.id,true)),
         libraryButton('Supprimer',async()=>{
-          if(!confirm('Supprimer « '+row.title+' » et ses illustrations de Mes chapitres ? Cette suppression est définitive. Les éventuels originaux de l’historique restent intacts.'))return;
+          if(!confirm('Supprimer « '+row.title+' » et ses illustrations de Mes chapitres de cours ? Cette suppression est définitive. Les éventuels originaux de l’historique restent intacts.'))return;
           const {error}=await sb.from('simplebrain_chapters').delete().eq('user_id',account).eq('id',row.id).eq('revision',row.revision).select('id').single();
           if(error)throw Error('Suppression non confirmée. Actualise la liste.');
           shelfBooks=shelfBooks.filter(item=>item.id!==row.id);showShelf()
@@ -2192,7 +2192,7 @@ Produis directement le contenu complet et structuré du document.`;
       const {data,error}=await sb.rpc('sb_save_chapter_v259',{book_id:bookId,expected_revision:revision||0,book,fig_no:figure?.number??null,picture:figure?.image??null});
       if(error||!Number.isInteger(data))throw error||Error('Révision non confirmée');
       draft.revision=data;unsavedChapter=null;
-      $('chapterSaved').textContent='✓ Enregistré dans Mes chapitres · '+new Date().toLocaleTimeString('fr-FR');
+      $('chapterSaved').textContent='✓ Enregistré dans Mes chapitres de cours · '+new Date().toLocaleTimeString('fr-FR');
     }catch(error){
       const conflict=error?.message?.includes('CHAPTER_CONFLICT')||error?.code==='23505';
       $('chapterSaved').textContent=conflict?'Une autre version existe. Exporte ta copie avant de fermer.':'Enregistrement non confirmé. Garde cette fenêtre ouverte et réessaie.';

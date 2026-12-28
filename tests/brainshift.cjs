@@ -10,16 +10,15 @@ const ids=[...fs.readFileSync(require('node:path').join(__dirname,'..','index.ht
 if(new Set(ids).size!==ids.length)throw Error('Identifiant HTML dupliqué');
 const appHtml=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
 if(/books(?:Dialog|Open|Input|Form|Close|Request|Status)|bookResults|rag-search|alberts|lodish|weinberg/i.test(appHtml))throw Error('Ancien outil de recherche ou consigne liée à un manuel');
-const tools=appHtml.match(/<dialog id="toolsMenu"[^>]*>([\s\S]*?)<\/dialog>/)[1];
-for(const id of ['notesBtn','globalDocumentBtn','chapterBtn']){
- if(!tools.includes('id="'+id+'"')||!s.includes("$('"+id+"').onclick"))throw Error('Outil sans liaison '+id);
+for(const id of ['toolsMenu','toolsOpen','notesBtn','notesDrawer','globalDocumentBtn','chapterBtn','chapterLibrary','chapterCreate','selectionResearch']){
+ if(ids.includes(id)||s.includes("$('"+id+"')"))throw Error('Outil de lecture encore accessible '+id);
 }
 ctx.ids=ids;ctx.sourceCode=s;ctx.appHtml=appHtml
 let passed=0
 ctx.check=(condition,name)=>{if(!condition)throw Error(name);passed++}
 const tests=String.raw`newChat();
 check(!/promptLibrary|prompt-library|prompt-settings|promptCategories|savedPrompts|prompt_categories|saved_prompts|DEFAULT_SCIENCE_CHECK_PROMPT|Mes prompts/i.test(appHtml),'retrait bibliothèque et synchronisation');
-check(['notesBtn','globalDocumentBtn','chapterBtn','drawImage','drawGemini'].every(id=>typeof $(id).onclick==='function'),'outils de lecture et dessin actifs');
+check(['drawImage','drawGemini'].every(id=>typeof $(id).onclick==='function'),'outils de dessin actifs');
 for (const m of MODELS.openrouter) openRouterCapabilities.set(m.id,{supportedParameters:['max_tokens','temperature','tools','reasoning'],reasoning:{supported_efforts:['minimal','low','medium','high']},liveRates:[2,10]});
 {
  const start=calls.length;
@@ -50,7 +49,7 @@ const haiku='anthropic/claude-haiku-5.5';
 // Simule les actions historiques pour vérifier la compatibilité des anciens fils.
 const studyAction=mode=>ask(false,STUDY_TASKS[mode],null,null,mode);
 for(const id of ['ecoProfessor','showContext','verifyLast','deepenLast','studySummary','expandAnswerBtn'])check(!ids.includes(id),'raccourci retiré '+id);
-for(const id of ['agentBtn','rigourBtn','toolsOpen','reuseImage','compactContext'])check(ids.includes(id),'commande conservée '+id);
+for(const id of ['agentBtn','rigourBtn','reuseImage','compactContext'])check(ids.includes(id),'commande conservée '+id);
 for(const [button,model,goal] of [[null,ECO_MODEL,PLAIN_TEXT_FORMAT],['rigourBtn',ECO_MODEL,'Sois rigoureux.'],['agentBtn',mistralApiModel(PROFESSOR_MODEL),DEFAULT_BIOLOGY_AGENT_PROMPT]]){
   const limit=button==='agentBtn'?MAX_MISTRAL_TOKENS:DEFAULT_CHAT_TOKENS;
   const question="es topoisomérases récgissent elles avec d'autres moléucles";
@@ -107,7 +106,6 @@ check(!chatMessagesWithOptions([],true,{mode:'adaptive'}).length,'traitement int
  check(chatMessagesWithOptions([],false,{mode:'professor'})[0].content===cfg.agentPrompt+'\n\n'+PLAIN_TEXT_FORMAT,'prompt personnalisé conservé');
  cfg.agentPrompt=originalAgent;
 }
-check(!chapterWritingInstructions({level:'Master',language:'français'}).includes('prose continue')&&chapterWritingInstructions({level:'Master',language:'français'}).endsWith(PLAIN_TEXT_FORMAT),'chapitre libre en texte simple');
 pendingFiles=[{name:'dossier',text:'DONNEES_DU_FIL_A'}];newChat();await send('B');
 check(last().messages.at(-1).content==='B','isolation des documents');
 check(last().model===DEFAULT_CHAT_MODEL,'nouveau fil');
@@ -230,18 +228,11 @@ check(archive.length===2&&archive[1].content.includes('[A]')&&archive[1].content
  cfg.maxTokens=DEFAULT_CHAT_TOKENS;
 }
 {
- const originalProxy=proxyFetch, caps=[];
- try{
-   proxyFetch=async(action,body)=>{
-     caps.push([action,body.max_tokens??body.max_completion_tokens]);
-     check(body.messages[0].content.endsWith(PLAIN_TEXT_FORMAT),'format transmis à la rédaction du chapitre');
-     return Response.json({choices:[{message:{content:'{}'}}]});
-   };
-   const signal=new AbortController().signal;
-   await chapterText({writer:MISTRAL_DIRECT_MODEL,language:'français',level:'Master'},'Prépare le plan',signal);
-   await chapterText({writer:ECO_MODEL,language:'français',level:'Master'},'Prépare le plan',signal);
-   check(JSON.stringify(caps)===JSON.stringify([['mistral-chat',8192],['openrouter-chat',12000]]),'plafonds hauts des chapitres');
- }finally{proxyFetch=originalProxy}
+ const conversation=current(), button=document.createElement('button'), previousCalls=calls.length;
+ const archived={chapterData:{title:'Cours archivé',language:'français',sections:[{title:'Introduction',before:'Texte conservé.'}]}};
+ await reopenChapter(conversation,archived,button);
+ check(chapter.title==='Cours archivé'&&chapter.sections[0].before==='Texte conservé.','ancien chapitre accessible depuis son message');
+ check(calls.length===previousCalls,'lecture d’un ancien chapitre sans appel à un modèle');
 }
 check(resolveUsageCost({routerCost:.002,isByok:true,providerCost:.004}).cost===.006,'clé personnelle');
 check(boundedRates(DEFAULT_CHAT_MODEL)[0]>=2,'tarif de réservation');

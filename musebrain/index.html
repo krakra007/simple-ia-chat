@@ -7,10 +7,11 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./muse-180.png?v=musechat">
 <link rel="icon" href="./muse-192.png?v=musechat" type="image/png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://openrouter.ai; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src https://openrouter.ai https://bbfqsduftbemocruvxoy.supabase.co; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="MuseChat">
 <title>MuseChat</title>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
 <style>
   :root {
     color-scheme: light;
@@ -123,7 +124,12 @@
   .fields textarea { resize: vertical; }
   .fields .check-setting { display: flex; align-items: center; gap: 8px; min-height: 32px; }
   .fields .check-setting input { width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
-  #key-storage-status:empty { display: none; }
+  #key-storage-status:empty, #history-sync-status:empty { display: none; }
+  .history-sync { display: grid; gap: 9px; margin-top: 5px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .history-sync h3 { margin: 0; font-size: 15px; }
+  .history-sync form, #history-account { display: grid; gap: 8px; }
+  #history-account-name, #history-sync-status { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .history-sync .button { justify-self: start; text-align: left; }
   .drawer-backdrop { display: none; }
   @media (pointer: coarse) {
     .button, .model, .search { min-height: 44px; }
@@ -252,6 +258,25 @@
     <label>Instruction système
       <textarea id="system" rows="3" placeholder="Facultatif"></textarea>
     </label>
+    <section class="history-sync" aria-labelledby="history-sync-title">
+      <h3 id="history-sync-title">Synchronisation de l’historique</h3>
+      <form id="history-login" hidden>
+        <label>E-mail SimpleBrain
+          <input id="history-email" type="email" autocomplete="username" required>
+        </label>
+        <label>Mot de passe SimpleBrain
+          <input id="history-password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="button" id="history-connect" type="submit">Se connecter</button>
+      </form>
+      <div id="history-account" hidden>
+        <div id="history-account-name"></div>
+        <button class="button" id="history-import" type="button" hidden>Importer l’historique de cet appareil</button>
+        <button class="button" id="history-refresh" type="button">Synchroniser maintenant</button>
+        <button class="button" id="history-logout" type="button">Se déconnecter</button>
+      </div>
+      <div id="history-sync-status" role="status"></div>
+    </section>
   </div>
 </dialog>
 <script>
@@ -317,7 +342,7 @@ try {
 } catch {
   saved = null;
 }
-const threads = Array.isArray(saved?.threads) ? saved.threads : [];
+let threads = Array.isArray(saved?.threads) ? saved.threads : [];
 const preferences = saved?.preferences ?? {};
 let currentId = saved?.currentId ?? null;
 let idleModel = modelIds.includes(saved?.idleModel) ? saved.idleModel : defaultModel;
@@ -338,7 +363,10 @@ function status(message = '') {
 
 function persist() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ threads, preferences, currentId, idleModel, responseWords: responseLength.value }));
+    const history = { threads, currentId };
+    if (historyUser) localStorage.setItem(historyKey(historyUser), JSON.stringify(history));
+    const localHistory = historyUser ? storedHistory(storageKey) : history;
+    localStorage.setItem(storageKey, JSON.stringify({ ...localHistory, preferences, idleModel, responseWords: responseLength.value }));
     storageFailed = false;
   } catch {
     storageFailed = true;
@@ -702,6 +730,7 @@ async function send({ retry = false } = {}) {
       if (finished && reply.content.trim()) {
         thread.messages[thread.messages.length - 1] = reply;
         thread.updated = Date.now();
+        if (historyUser) thread.dirty = true;
         paintReply();
       } else {
         showConversation();
@@ -709,6 +738,7 @@ async function send({ retry = false } = {}) {
     } else if (reply.content.trim()) {
       paintReply();
       thread.messages.push(reply);
+      if (historyUser) thread.dirty = true;
     } else {
       thread.messages.pop();
       if (isNew) {
@@ -726,6 +756,12 @@ async function send({ retry = false } = {}) {
     updateControls();
     if (follow) bottom();
     renderHistory();
+    if (pendingHistoryUser !== undefined) {
+      const account = pendingHistoryUser;
+      pendingHistoryUser = undefined;
+      useHistoryAccount(account);
+    }
+    scheduleHistorySync();
   }
 }
 
@@ -785,6 +821,263 @@ input.addEventListener('keydown', event => {
     void send();
   }
 });
+
+const historyTable = 'musechat_conversations';
+let historyClient;
+let historyUser = null;
+let pendingHistoryUser;
+let historyTask = null;
+let historyQueued = false;
+let historyTimer;
+
+function storedHistory(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return { threads: Array.isArray(value?.threads) ? value.threads : [], currentId: value?.currentId ?? null };
+  } catch {
+    return { threads: [], currentId: null };
+  }
+}
+
+function historyKey(user) {
+  return storageKey + '.history.' + user.id;
+}
+
+function historyStatus(message) {
+  $('history-sync-status').textContent = message;
+}
+
+function renderHistoryAccount() {
+  $('history-login').hidden = Boolean(historyUser) || !historyClient;
+  $('history-account').hidden = !historyUser;
+  $('history-account-name').textContent = historyUser?.email ?? '';
+  $('history-import').hidden = !historyUser || !storedHistory(storageKey).threads.some(thread =>
+    thread.messages.length && !threads.some(imported => imported.id === thread.id || imported.importedFrom === thread.id)
+  );
+}
+
+function useHistoryAccount(user) {
+  if (running) {
+    pendingHistoryUser = user;
+    return;
+  }
+  if ((historyUser?.id ?? null) === (user?.id ?? null)) {
+    if (user) scheduleHistorySync();
+    return;
+  }
+
+  persist();
+  clearTimeout(historyTimer);
+  historyUser = user;
+  const cached = storedHistory(user ? historyKey(user) : storageKey);
+  threads = cached.threads;
+  currentId = cached.currentId;
+  renderHistoryAccount();
+  renderModels();
+  updateControls();
+  renderHistory();
+  showConversation();
+  historyStatus(user ? 'Chargement de l’historique…' : 'Historique enregistré sur cet appareil.');
+  if (user) scheduleHistorySync();
+}
+
+function threadRow(thread, user) {
+  return {
+    id: thread.id, user_id: user.id, title: thread.title, model: thread.model,
+    messages: thread.messages, updated_ms: thread.updated
+  };
+}
+
+function remoteThread(row) {
+  return {
+    id: row.id, title: row.title, model: row.model, messages: row.messages,
+    updated: Number(row.updated_ms), revision: row.revision
+  };
+}
+
+function sameMessages(first, second) {
+  return first.length === second.length && first.every((message, index) => {
+    const other = second[index];
+    return message.role === other.role && message.content === other.content && message.model === other.model;
+  });
+}
+
+function sameThread(thread, row) {
+  return thread.title === row.title && thread.model === row.model &&
+    sameMessages(thread.messages, row.messages);
+}
+
+async function pullHistory(user) {
+  const rows = [];
+  const pageSize = 100;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await historyClient.from(historyTable)
+      .select('id,title,model,messages,updated_ms,revision')
+      .eq('user_id', user.id).order('id').range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    if (historyUser !== user) return [];
+    rows.push(...data);
+    if (data.length < pageSize) return rows;
+  }
+}
+
+function mergeHistory(rows) {
+  const local = new Map(threads.map(thread => [thread.id, thread]));
+  let changed = false;
+  for (const row of rows) {
+    const thread = local.get(row.id);
+    if (!thread) {
+      local.set(row.id, remoteThread(row));
+      changed = true;
+      continue;
+    }
+    if (thread.revision === row.revision) continue;
+    if (thread.dirty && sameThread(thread, row)) {
+      thread.revision = row.revision;
+      thread.dirty = false;
+      continue;
+    }
+    if (thread.dirty) {
+      const copy = { ...thread, id: crypto.randomUUID(), title: thread.title + ' (copie locale)', revision: 0 };
+      local.set(copy.id, copy);
+      if (currentId === thread.id) currentId = copy.id;
+    }
+    local.set(row.id, { ...remoteThread(row), importedFrom: thread.importedFrom });
+    changed = true;
+  }
+  threads = [...local.values()];
+  return changed;
+}
+
+async function pushHistory(user, thread) {
+  const row = threadRow(thread, user);
+  const oldRevision = thread.revision || 0;
+  const revision = oldRevision + 1;
+  const query = historyClient.from(historyTable);
+  const write = oldRevision
+    ? query.update({ ...row, revision }).eq('user_id', user.id).eq('id', thread.id).eq('revision', oldRevision)
+    : query.insert({ ...row, revision });
+  const { data, error } = await write.select('revision').maybeSingle();
+  if (error && error.code !== '23505') throw error;
+  if (historyUser !== user) return false;
+  if (!data) return true;
+  thread.revision = data.revision;
+  if (thread.updated === row.updated_ms && thread.model === row.model) thread.dirty = false;
+  return false;
+}
+
+function scheduleHistorySync(delay = 350) {
+  if (!historyUser || running) return;
+  if (historyTask) {
+    historyQueued = true;
+    return;
+  }
+  clearTimeout(historyTimer);
+  historyTimer = setTimeout(syncHistory, delay);
+}
+
+async function syncHistory() {
+  if (!historyUser || running || historyTask) return;
+  const user = historyUser;
+  historyQueued = false;
+  let retry = false;
+  historyStatus('Synchronisation…');
+  historyTask = (async () => {
+    const rows = await pullHistory(user);
+    if (historyUser !== user || running) return;
+    if (mergeHistory(rows)) {
+      renderModels();
+      updateControls();
+      renderHistory();
+      showConversation();
+    }
+    renderHistoryAccount();
+    persist();
+    const remoteIds = new Set(rows.map(row => row.id));
+    for (const thread of threads.filter(thread => thread.dirty)) {
+      if (historyUser !== user || running) return;
+      if (!remoteIds.has(thread.id)) thread.revision = 0;
+      if (await pushHistory(user, thread)) retry = true;
+      if (historyUser === user) persist();
+    }
+    if (historyUser === user) historyStatus(retry ? 'Mise à jour de l’historique…' : 'Historique synchronisé.');
+  })();
+  try {
+    await historyTask;
+  } catch {
+    if (historyUser === user) historyStatus('Synchronisation indisponible. Tes échanges restent sur cet appareil.');
+  } finally {
+    historyTask = null;
+    if (historyUser && (historyUser !== user || retry || historyQueued)) scheduleHistorySync();
+  }
+}
+
+function startHistorySync() {
+  if (!window.supabase) {
+    historyStatus('Connexion à l’historique indisponible.');
+    return;
+  }
+  historyClient = window.supabase.createClient(
+    'https://bbfqsduftbemocruvxoy.supabase.co',
+    'sb_publishable_zt7X6ZPmIC0e7wogtLE3_w_Ly4Juefu',
+    { auth: { storageKey: 'musechat.supabase.session', detectSessionInUrl: false } }
+  );
+  renderHistoryAccount();
+  historyClient.auth.onAuthStateChange((_event, session) => {
+    setTimeout(() => useHistoryAccount(session?.user ?? null), 0);
+  });
+
+  $('history-login').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = $('history-connect');
+    button.disabled = true;
+    historyStatus('Connexion…');
+    try {
+      const { data, error } = await historyClient.auth.signInWithPassword({
+        email: $('history-email').value.trim(), password: $('history-password').value
+      });
+      if (error) throw error;
+      $('history-password').value = '';
+      useHistoryAccount(data.user);
+    } catch {
+      historyStatus('Connexion impossible. Vérifie ton e-mail et ton mot de passe SimpleBrain.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('history-logout').addEventListener('click', async () => {
+    if (running) return;
+    try {
+      const { error } = await historyClient.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      useHistoryAccount(null);
+    } catch {
+      historyStatus('La déconnexion n’a pas abouti. Réessaie.');
+    }
+  });
+
+  $('history-import').addEventListener('click', () => {
+    if (!historyUser || running) return;
+    const known = new Set(threads.flatMap(thread => [thread.id, thread.importedFrom]));
+    for (const thread of storedHistory(storageKey).threads) {
+      if (!thread.messages.length || known.has(thread.id)) continue;
+      threads.push({ ...thread, dirty: true, importedFrom: thread.id });
+    }
+    persist();
+    renderHistory();
+    renderHistoryAccount();
+    scheduleHistorySync(0);
+  });
+
+  $('history-refresh').addEventListener('click', () => scheduleHistorySync(0));
+  window.addEventListener('online', () => scheduleHistorySync(0));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) scheduleHistorySync(0);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', startHistorySync);
 
 // Safari overlays its keyboard on the layout viewport.
 const viewport = window.visualViewport;

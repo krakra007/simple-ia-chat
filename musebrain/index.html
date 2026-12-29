@@ -56,7 +56,12 @@
   .thread[aria-current="true"] { font-weight: 650; color: #245940; }
   .hint { margin: 4px 7px; font-size: 13px; color: var(--muted); }
   main { min-width: 0; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
-  header { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 64px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; min-height: 64px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+  .cost-totals { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px 8px; }
+  .cost-total { display: inline-flex; gap: 5px; align-items: baseline; padding: 3px 8px; border-radius: 7px; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cost-total output { font-weight: 700; }
+  .cost-day { background: #e5eee7; color: #245940; }
+  .cost-month { background: #e8eff9; color: #254c7e; }
   .header-left { display: flex; gap: 8px; align-items: center; min-width: 0; }
   .header-right { display: flex; gap: 8px; align-items: center; flex: none; }
   #new-header { min-width: 40px; padding: 0; font-size: 23px; line-height: 1; background: transparent; }
@@ -168,7 +173,8 @@
     #sidebar.drawer-open { display: flex; position: fixed; inset: 0 auto 0 0; width: min(84vw, 285px); z-index: 4; }
     .drawer-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 3; background: rgb(26 36 31 / .28); border: 0; }
     #toggle-history { display: inline-block; padding-inline: 9px; }
-    header { padding: 10px; gap: 6px; }
+    header { grid-template-columns: minmax(0, 1fr) auto; padding: 10px; gap: 5px 6px; }
+    .cost-totals { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
     .header-right { gap: 4px; }
     .model { padding-left: 5px; }
     #open-settings { padding-inline: 7px; }
@@ -207,6 +213,10 @@
       <div class="header-left">
         <button id="toggle-history" class="button" type="button" aria-label="Ouvrir l’historique" aria-controls="sidebar" aria-expanded="false">☰</button>
         <select id="model" class="model" aria-label="Modèle Muse"></select>
+      </div>
+      <div class="cost-totals" role="group" aria-label="Coûts MuseChat en dollars US" title="Coûts MuseChat en dollars US · Heure de Paris">
+        <span class="cost-total cost-day"><span id="cost-day-label">Jour</span> <output id="cost-day" aria-labelledby="cost-day-label">0,00 $</output></span>
+        <span class="cost-total cost-month"><span id="cost-month-label">Mois</span> <output id="cost-month" aria-labelledby="cost-month-label">0,00 $</output></span>
       </div>
       <div class="header-right">
         <button class="button" id="new-header" type="button" aria-label="Nouvelle conversation" title="Nouvelle conversation">+</button>
@@ -676,7 +686,7 @@ async function streamReply(response, onText, onWebData) {
     const data = await response.json();
     if (data.error) throw new Error(data.error.message || 'Erreur OpenRouter.');
     const choice = data.choices?.[0];
-    onWebData(choice?.message?.annotations ?? data.annotations, data.usage);
+    onWebData(choice?.message?.annotations ?? data.annotations, data.usage, data.id);
     if (typeof choice?.message?.content === 'string') onText(choice.message.content);
     return choice?.finish_reason;
   }
@@ -704,7 +714,7 @@ async function streamReply(response, onText, onWebData) {
         if (chunk.error || choice?.error || choice?.finish_reason === 'error') {
           throw new Error(chunk.error?.message || choice?.error?.message || 'OpenRouter a interrompu la génération.');
         }
-        onWebData(choice?.delta?.annotations ?? choice?.message?.annotations ?? chunk.annotations, chunk.usage);
+        onWebData(choice?.delta?.annotations ?? choice?.message?.annotations ?? chunk.annotations, chunk.usage, chunk.id);
         if (typeof choice?.delta?.content === 'string') onText(choice.delta.content);
         if (choice?.finish_reason) reason = choice.finish_reason;
       }
@@ -778,6 +788,7 @@ async function send({ retry = false } = {}) {
   const reply = { role: 'assistant', content: '', model: model.id };
 
   const controller = new AbortController();
+  const billing = { scope: costScope(), userId: historyUser?.id, day: costDayFormat.format(new Date()), id: '', amount: null };
   running = controller;
   if (!retry) {
     input.value = '';
@@ -806,11 +817,17 @@ async function send({ retry = false } = {}) {
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify(body), signal: controller.signal
     });
+    billing.id = response.headers.get('x-generation-id') || '';
     const finish = await streamReply(response, text => {
       if (!text) return;
       reply.content += text;
       if (frame === null) frame = requestAnimationFrame(paintReply);
-    }, (annotations, usage) => collectWebSources(reply, annotations, usage));
+    }, (annotations, usage, id) => {
+      collectWebSources(reply, annotations, usage);
+      if (!billing.id && typeof id === 'string') billing.id = id;
+      const amount = costAmount(usage?.cost);
+      if (amount !== null) billing.amount = amount;
+    });
     finished = !controller.signal.aborted;
     if (finish === 'length') notice = 'Limite de génération atteinte. Vous pouvez l’augmenter dans Paramètres.';
     else if (!reply.content.trim()) notice = 'Le modèle n’a renvoyé aucun texte.';
@@ -820,6 +837,7 @@ async function send({ retry = false } = {}) {
       String(error.message || 'Erreur OpenRouter.').split(key).join('[clé masquée]');
   } finally {
     if (frame !== null) cancelAnimationFrame(frame);
+    void settleRequestCost(billing, key);
     if (retry) {
       if (finished && reply.content.trim()) {
         thread.messages[thread.messages.length - 1] = reply;
@@ -928,6 +946,148 @@ let historyTask = null;
 let historyQueued = false;
 let historyTimer;
 
+const costTable = 'musechat_costs';
+const costDayFormat = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+const costMoneyFormat = new Intl.NumberFormat('fr-FR', {
+  style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol',
+  minimumFractionDigits: 2, maximumFractionDigits: 6
+});
+const costCaches = new Map();
+let costSyncTask = null;
+let costSyncQueued = false;
+
+function costScope(user = historyUser) {
+  return storageKey + '.costs.' + (user?.id ?? 'local');
+}
+
+function costAmount(value) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount >= 0 ? amount : null;
+}
+
+function readCosts(scope) {
+  const local = costCaches.get(scope);
+  if (local) return local;
+  try {
+    const saved = JSON.parse(localStorage.getItem(scope));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCosts(scope, entries) {
+  try {
+    localStorage.setItem(scope, JSON.stringify(entries));
+    costCaches.delete(scope);
+  } catch {
+    costCaches.set(scope, entries);
+  }
+}
+
+function renderCostTotals() {
+  const today = costDayFormat.format(new Date());
+  let day = 0;
+  let month = 0;
+  for (const entry of readCosts(costScope())) {
+    if (entry.day === today) day += entry.usd;
+    if (entry.day.slice(0, 7) === today.slice(0, 7)) month += entry.usd;
+  }
+  for (const [id, value] of [['cost-day', day], ['cost-month', month]]) {
+    const number = $(id);
+    const formatted = (value > 0 && value < 0.000001 ? '< ' : '') +
+      costMoneyFormat.format(value > 0 && value < 0.000001 ? 0.000001 : value);
+    if (number.textContent !== formatted) number.textContent = formatted;
+  }
+}
+
+function saveRequestCost(billing) {
+  if (billing.amount === null) return;
+  const id = billing.id || crypto.randomUUID();
+  const entries = readCosts(billing.scope);
+  if (!entries.some(entry => entry.id === id)) {
+    saveCosts(billing.scope, [...entries, { id, day: billing.day, usd: billing.amount, pending: Boolean(billing.userId) }]);
+  }
+  if (billing.scope === costScope()) {
+    renderCostTotals();
+    if (billing.userId) void syncCosts();
+  }
+}
+
+async function settleRequestCost(billing, key) {
+  if (billing.amount === null && billing.id) {
+    for (const delay of [800, 2000, 4200]) {
+      await new Promise(resolve => setTimeout(resolve, delay));
+      try {
+        const response = await fetch(api + '/generation?id=' + encodeURIComponent(billing.id), {
+          headers: { Authorization: 'Bearer ' + key }, signal: AbortSignal.timeout(6000)
+        });
+        if (response.status === 401 || response.status === 403) break;
+        if (!response.ok) continue;
+        const { data } = await response.json();
+        billing.amount = costAmount(data?.total_cost);
+        if (billing.amount !== null) break;
+      } catch {
+        // A cancelled or interrupted request may take time to appear.
+      }
+    }
+  }
+  saveRequestCost(billing);
+}
+
+async function syncCosts() {
+  if (!historyUser || !historyClient) return;
+  if (costSyncTask) {
+    costSyncQueued = true;
+    return;
+  }
+  const user = historyUser;
+  const scope = costScope(user);
+  costSyncQueued = false;
+  costSyncTask = (async () => {
+    const pending = readCosts(scope).filter(entry => entry.pending);
+    for (let offset = 0; offset < pending.length && historyUser === user; offset += 100) {
+      const part = pending.slice(offset, offset + 100);
+      const ids = new Set(part.map(entry => entry.id));
+      const { error } = await historyClient.from(costTable).upsert(part.map(entry => ({
+        user_id: user.id, generation_id: entry.id, billing_day: entry.day, cost_usd: entry.usd
+      })), { onConflict: 'user_id,generation_id', ignoreDuplicates: true });
+      if (error) throw error;
+      saveCosts(scope, readCosts(scope).map(entry => ids.has(entry.id) ? { ...entry, pending: false } : entry));
+    }
+
+    const firstOfMonth = costDayFormat.format(new Date()).slice(0, 7) + '-01';
+    const pageSize = 250;
+    const remote = [];
+    for (let offset = 0; historyUser === user; offset += pageSize) {
+      const { data, error } = await historyClient.from(costTable).select('generation_id,billing_day,cost_usd')
+        .eq('user_id', user.id).gte('billing_day', firstOfMonth).order('generation_id').range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      remote.push(...data);
+      if (data.length < pageSize) break;
+    }
+    if (historyUser !== user) return;
+    const entries = new Map(readCosts(scope).map(entry => [entry.id, entry]));
+    for (const row of remote) {
+      const usd = costAmount(row.cost_usd);
+      if (usd !== null) entries.set(row.generation_id, { id: row.generation_id, day: row.billing_day, usd, pending: false });
+    }
+    saveCosts(scope, [...entries.values()]);
+    renderCostTotals();
+  })();
+  try {
+    await costSyncTask;
+  } catch {
+    // Keep unsent costs available and retry when connectivity returns.
+  } finally {
+    costSyncTask = null;
+    if (historyUser && (costSyncQueued || historyUser !== user)) void syncCosts();
+  }
+}
+
 function storedHistory(key) {
   try {
     const value = JSON.parse(localStorage.getItem(key));
@@ -977,7 +1137,11 @@ function useHistoryAccount(user) {
   renderHistory();
   showConversation();
   historyStatus(user ? 'Chargement de l’historique…' : 'Historique enregistré sur cet appareil.');
-  if (user) scheduleHistorySync();
+  renderCostTotals();
+  if (user) {
+    scheduleHistorySync();
+    void syncCosts();
+  }
 }
 
 function threadRow(thread, user) {
@@ -1175,9 +1339,15 @@ function startHistorySync() {
   });
 
   $('history-refresh').addEventListener('click', () => scheduleHistorySync(0));
-  window.addEventListener('online', () => scheduleHistorySync(0));
+  window.addEventListener('online', () => {
+    scheduleHistorySync(0);
+    void syncCosts();
+  });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) scheduleHistorySync(0);
+    if (document.hidden) return;
+    scheduleHistorySync(0);
+    renderCostTotals();
+    void syncCosts();
   });
 }
 
@@ -1198,6 +1368,11 @@ renderModels();
 renderHistory();
 showConversation();
 updateControls();
+renderCostTotals();
+window.addEventListener('storage', event => {
+  if (event.key === costScope()) renderCostTotals();
+});
+setInterval(renderCostTotals, 60000);
 void refreshModels();
 </script>
 </body>

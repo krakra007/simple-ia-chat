@@ -266,7 +266,8 @@ const professionalLayout = [
   'Adapte la structure à la longueur et à la demande. Pour un développement, écris chaque titre court en gras, seul sur sa ligne, au format **Titre**. Saute une ligne avant le paragraphe suivant. Réserve les listes aux énumérations, les listes numérotées aux étapes et les comparaisons structurées aux différences utiles.',
   'Écris le reste en texte simple, sans autre syntaxe Markdown, LaTeX ou HTML. Utilise des caractères Unicode pour les formules chimiques, les indices et les exposants, par exemple H₂O, Ca²⁺ et OH⁻. Respecte un format de sortie explicitement demandé.'
 ].join(' ');
-const fallbackNames = {
+const modelIds = [defaultModel, 'meta/muse-glimmer-1.5', 'meta/muse-spark-1.3'];
+const modelNames = {
   'meta/muse-ember-1.1': 'Muse Ember 1.1',
   'meta/muse-ember': 'Muse Ember',
   'meta/muse-glimmer-1.5': 'Muse Glimmer 1.5',
@@ -278,7 +279,7 @@ const fallbackNames = {
   'meta/muse-spark-open': 'Muse Spark Open',
   'meta/muse-wonder': 'Muse Wonder'
 };
-let models = Object.entries(fallbackNames).map(([id, name]) => ({ id, name }));
+let models = modelIds.map(id => ({ id, name: modelNames[id] }));
 const $ = id => document.getElementById(id);
 const input = $('prompt');
 const chooseModel = $('model');
@@ -319,7 +320,7 @@ try {
 const threads = Array.isArray(saved?.threads) ? saved.threads : [];
 const preferences = saved?.preferences ?? {};
 let currentId = saved?.currentId ?? null;
-let idleModel = saved?.idleModel ?? defaultModel;
+let idleModel = modelIds.includes(saved?.idleModel) ? saved.idleModel : defaultModel;
 const responseLength = $('response-length');
 if (['300', '500', '1000'].includes(saved?.responseWords)) responseLength.value = saved.responseWords;
 let running = null;
@@ -328,7 +329,7 @@ let storageFailed = false;
 const current = () => threads.find(thread => thread.id === currentId);
 const selected = () => current()?.model ?? idleModel;
 const activeModel = () => models.find(model => model.id === selected()) ?? models[0];
-const modelName = id => models.find(model => model.id === id)?.name ?? fallbackNames[id] ?? id;
+const modelName = id => models.find(model => model.id === id)?.name ?? modelNames[id] ?? id;
 const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 function status(message = '') {
@@ -368,17 +369,18 @@ async function refreshModels() {
     if (!response.ok) return;
     const { data } = await response.json();
     const available = data.filter(model =>
-      /^meta\/muse-[\w.:-]+$/.test(model.id) &&
-      !model.id.endsWith(':batch') &&
+      modelIds.includes(model.id) &&
       model.architecture?.input_modalities?.includes('text') &&
       model.architecture?.output_modalities?.includes('text')
     );
     if (!available.length) return;
-    models = available.map(model => ({
-      id: model.id, name: model.name.replace(/^Meta:\s*/i, ''),
-      parameters: model.supported_parameters,
-      limit: model.top_provider?.max_completion_tokens
-    }));
+    models = modelIds.map(id => {
+      const model = available.find(item => item.id === id);
+      return {
+        id, name: modelNames[id], parameters: model?.supported_parameters,
+        limit: model?.top_provider?.max_completion_tokens
+      };
+    });
     renderModels();
     renderSettings();
   } catch {
@@ -534,7 +536,7 @@ function drawer(open) {
 
 function switchTo(id) {
   if (running) return;
-  if (!id) idleModel = activeModel().id;
+  if (!id) idleModel = defaultModel;
   currentId = id;
   input.value = '';
   resizePrompt();

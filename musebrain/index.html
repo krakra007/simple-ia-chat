@@ -77,6 +77,7 @@
   .assistant { padding: 0 3px; }
   .assistant h2 { color: var(--green); margin-bottom: 8px; font-weight: 650; }
   .assistant p { font-size: 17px; line-height: 1.67; }
+  .assistant .reply-title { font-weight: 720; color: var(--ink); }
   .reply-actions {
     max-width: var(--chat-width); margin: 15px auto 0; padding-top: 6px;
     border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 4px;
@@ -251,8 +252,8 @@ const keyStorageName = 'musebrain.openrouter-key';
 const defaultModel = 'meta/muse-ember-1.1';
 const professionalLayout = [
   'Présente la réponse dans un style clair, sobre et professionnel. Utilise la langue demandée et commence directement par la réponse utile.',
-  'Adapte la structure à la longueur et à la demande. Pour un développement, utilise des titres courts sur des lignes distinctes et des paragraphes aérés. Réserve les listes aux énumérations, les listes numérotées aux étapes et les comparaisons structurées aux différences utiles.',
-  'Pour cette présentation, écris en texte simple, sans syntaxe Markdown, LaTeX ou HTML. Utilise des caractères Unicode pour les formules chimiques, les indices et les exposants, par exemple H₂O, Ca²⁺ et OH⁻. Respecte un format de sortie explicitement demandé.'
+  'Adapte la structure à la longueur et à la demande. Pour un développement, écris chaque titre court en gras, seul sur sa ligne, au format **Titre**. Saute une ligne avant le paragraphe suivant. Réserve les listes aux énumérations, les listes numérotées aux étapes et les comparaisons structurées aux différences utiles.',
+  'Écris le reste en texte simple, sans autre syntaxe Markdown, LaTeX ou HTML. Utilise des caractères Unicode pour les formules chimiques, les indices et les exposants, par exemple H₂O, Ca²⁺ et OH⁻. Respecte un format de sortie explicitement demandé.'
 ].join(' ');
 const fallbackNames = {
   'meta/muse-ember-1.1': 'Muse Ember 1.1',
@@ -444,13 +445,48 @@ function renderHistory() {
   }
 }
 
+function replyParts(text) {
+  const parts = [];
+  let from = 0;
+  let fence = '';
+  for (const match of text.matchAll(/^[ \t]*(?:(`{3,}|~{3,})([^\r\n]*)|\*\*([^*\r\n]+)\*\*[ \t]*)(?=\r?$)/gm)) {
+    const [, marker, afterMarker, title] = match;
+    if (marker) {
+      if (!fence) fence = marker;
+      else if (marker.startsWith(fence) && !afterMarker.trim()) fence = '';
+    } else if (!fence && title.trim()) {
+      if (from < match.index) parts.push({ text: text.slice(from, match.index) });
+      parts.push({ text: title.trim(), title: true });
+      from = match.index + match[0].length;
+    }
+  }
+  if (from < text.length) parts.push({ text: text.slice(from) });
+  return parts;
+}
+
+function renderReplyText(body, text) {
+  const parts = replyParts(text);
+  if (!parts.some(part => part.title)) {
+    body.textContent = text;
+    return;
+  }
+  body.replaceChildren(...parts.map(part => {
+    if (!part.title) return document.createTextNode(part.text);
+    const heading = document.createElement('strong');
+    heading.className = 'reply-title';
+    heading.textContent = part.text;
+    return heading;
+  }));
+}
+
 function addMessage(message) {
   const item = document.createElement('article');
   item.className = 'message ' + message.role;
   const label = document.createElement('h2');
   label.textContent = message.role === 'user' ? 'Vous' : modelName(message.model);
   const body = document.createElement('p');
-  body.textContent = message.content;
+  if (message.role === 'assistant') renderReplyText(body, message.content);
+  else body.textContent = message.content;
   item.append(label, body);
   $('messages').append(item);
   return body;
@@ -620,7 +656,7 @@ async function send({ retry = false } = {}) {
   function paintReply() {
     frame = null;
     const follow = nearBottom();
-    output.textContent = reply.content;
+    renderReplyText(output, reply.content);
     if (follow) bottom();
   }
 
@@ -706,7 +742,7 @@ $('copy-reply').addEventListener('click', async event => {
   if (running || reply?.role !== 'assistant') return;
   const button = event.currentTarget;
   try {
-    await navigator.clipboard.writeText(reply.content);
+    await navigator.clipboard.writeText(replyParts(reply.content).map(part => part.text).join(''));
     $('copy-label').textContent = 'Copié';
     button.setAttribute('data-copied', '');
     clearTimeout(copyFeedbackTimer);

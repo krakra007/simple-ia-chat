@@ -59,6 +59,9 @@
   .message p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
   .user { justify-self: end; max-width: 92%; background: var(--pale); padding: 10px 15px; border-radius: 16px 16px 4px 16px; }
   .assistant { padding: 0 6px; }
+  .reply-actions { max-width: 740px; margin: 12px auto 0; display: flex; justify-content: flex-end; gap: 8px; }
+  .reply-actions .button { background: transparent; }
+  .reply-actions .button:hover { background: var(--hover); }
   #composer { width: min(100%, 790px); margin: 0 auto; padding: 12px 25px 22px; }
   .prompt { display: flex; align-items: end; gap: 10px; background: var(--paper); border: 1px solid #d6dacd; border-radius: 21px; padding: 10px; box-shadow: 0 8px 32px rgb(27 41 31 / .07); }
   .prompt:focus-within { border-color: #648773; }
@@ -142,6 +145,10 @@
       <div id="feed">
         <h1 class="welcome" id="welcome">Que souhaitez-vous explorer ?</h1>
         <div id="messages" role="log" aria-label="Conversation"></div>
+        <div id="reply-actions" class="reply-actions" hidden>
+          <button class="button" id="retry-reply" type="button">Refaire</button>
+          <button class="button" id="copy-reply" type="button">Copier</button>
+        </div>
       </div>
       <form id="composer" autocomplete="off">
         <div class="prompt">
@@ -285,6 +292,7 @@ function updateControls() {
   $('send').disabled = !input.value.trim();
   $('send').hidden = Boolean(running);
   $('stop').hidden = !running;
+  $('reply-actions').hidden = Boolean(running) || current()?.messages.at(-1)?.role !== 'assistant';
   $('new').disabled = Boolean(running);
   chooseModel.disabled = Boolean(running);
 }
@@ -410,8 +418,12 @@ function bottom() {
   feed.scrollTop = feed.scrollHeight;
 }
 
-function showConversation() {
-  const messages = current()?.messages ?? [];
+function nearBottom() {
+  const feed = $('feed');
+  return feed.scrollHeight - feed.scrollTop - feed.clientHeight < 75;
+}
+
+function showConversation(messages = current()?.messages ?? []) {
   $('workspace').classList.toggle('empty', !messages.length);
   $('welcome').hidden = Boolean(messages.length);
   $('messages').replaceChildren();
@@ -438,8 +450,8 @@ function switchTo(id) {
   drawer(false);
   renderModels();
   renderHistory();
-  showConversation();
   updateControls();
+  showConversation();
   persist();
   input.focus();
 }
@@ -495,9 +507,15 @@ async function streamReply(response, onText) {
   }
 }
 
-async function send() {
-  const prompt = input.value.trim();
-  if (!prompt || running) return;
+async function send({ retry = false } = {}) {
+  if (running) return;
+  let thread = current();
+  const lastReply = thread?.messages.at(-1);
+  const lastQuestion = thread?.messages.at(-2);
+  if (retry && (lastReply?.role !== 'assistant' || lastQuestion?.role !== 'user')) return;
+
+  const prompt = retry ? lastQuestion.content : input.value.trim();
+  if (!prompt) return;
   const key = keyInput.value.trim();
   if (!key) {
     openSettings(true);
@@ -521,7 +539,6 @@ async function send() {
     if (settings.reasoning) body.reasoning.effort = settings.reasoning;
   }
 
-  let thread = current();
   const isNew = !thread;
   if (isNew) {
     const title = prompt.replace(/\s+/g, ' ');
@@ -533,33 +550,39 @@ async function send() {
     currentId = thread.id;
   }
   thread.model = model.id;
-  body.messages.push(...thread.messages.map(({ role, content }) => ({ role, content })));
-  body.messages.push({ role: 'user', content: prompt });
+  const previous = retry ? thread.messages.slice(0, -1) : thread.messages;
+  body.messages.push(...previous.map(({ role, content }) => ({ role, content })));
+  if (!retry) {
+    const question = { role: 'user', content: prompt };
+    body.messages.push(question);
+    thread.messages.push(question);
+    thread.updated = Date.now();
+  }
   const reply = { role: 'assistant', content: '', model: model.id };
-  thread.messages.push({ role: 'user', content: prompt });
-  thread.updated = Date.now();
 
   const controller = new AbortController();
   running = controller;
-  input.value = '';
-  resizePrompt();
+  if (!retry) {
+    input.value = '';
+    resizePrompt();
+  }
   status();
   updateControls();
   renderHistory();
-  showConversation();
+  showConversation(previous);
   const output = addMessage({ ...reply, content: 'Réponse en cours…' });
   bottom();
 
   let frame = null;
   function paintReply() {
     frame = null;
-    const feed = $('feed');
-    const follow = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 75;
+    const follow = nearBottom();
     output.textContent = reply.content;
     if (follow) bottom();
   }
 
   let notice = '';
+  let finished = false;
   try {
     const response = await fetch(api + '/chat/completions', {
       method: 'POST',
@@ -571,6 +594,7 @@ async function send() {
       reply.content += text;
       if (frame === null) frame = requestAnimationFrame(paintReply);
     });
+    finished = !controller.signal.aborted;
     if (finish === 'length') notice = 'Limite de génération atteinte. Vous pouvez l’augmenter dans Paramètres.';
     else if (!reply.content.trim()) notice = 'Le modèle n’a renvoyé aucun texte.';
   } catch (error) {
@@ -579,7 +603,15 @@ async function send() {
       String(error.message || 'Erreur OpenRouter.').split(key).join('[clé masquée]');
   } finally {
     if (frame !== null) cancelAnimationFrame(frame);
-    if (reply.content.trim()) {
+    if (retry) {
+      if (finished && reply.content.trim()) {
+        thread.messages[thread.messages.length - 1] = reply;
+        thread.updated = Date.now();
+        paintReply();
+      } else {
+        showConversation();
+      }
+    } else if (reply.content.trim()) {
       paintReply();
       thread.messages.push(reply);
     } else {
@@ -595,7 +627,9 @@ async function send() {
     running = null;
     persist();
     status(notice);
+    const follow = nearBottom();
     updateControls();
+    if (follow) bottom();
     renderHistory();
   }
 }
@@ -622,6 +656,19 @@ document.addEventListener('keydown', event => {
   }
 });
 $('stop').addEventListener('click', () => running?.abort());
+$('retry-reply').addEventListener('click', () => void send({ retry: true }));
+$('copy-reply').addEventListener('click', async event => {
+  const reply = current()?.messages.at(-1);
+  if (running || reply?.role !== 'assistant') return;
+  const button = event.currentTarget;
+  try {
+    await navigator.clipboard.writeText(reply.content);
+    button.textContent = 'Copié';
+    setTimeout(() => { button.textContent = 'Copier'; }, 1400);
+  } catch {
+    status('Impossible de copier la réponse dans le presse-papiers.');
+  }
+});
 $('composer').addEventListener('submit', event => {
   event.preventDefault();
   void send();

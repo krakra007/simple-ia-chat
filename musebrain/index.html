@@ -279,12 +279,16 @@ async function refreshModels() {
 
 const controls = ['temperature', 'max_tokens', 'reasoning', 'system'];
 
+function reasoningEffort(modelId) {
+  return preferences[modelId]?.reasoning ?? (modelId === defaultModel ? 'low' : '');
+}
+
 function renderSettings() {
   const model = activeModel();
   const values = preferences[model.id] ?? {};
   for (const name of controls) {
     const field = $(name);
-    field.value = values[name] ?? '';
+    field.value = name === 'reasoning' ? reasoningEffort(model.id) : values[name] ?? '';
     field.disabled = name !== 'system' && Array.isArray(model.parameters) &&
       !model.parameters.includes(name);
     if (name === 'max_tokens') {
@@ -464,7 +468,8 @@ async function send() {
   }
   if (supports('reasoning')) {
     body.reasoning = { exclude: true };
-    if (settings.reasoning) body.reasoning.effort = settings.reasoning;
+    const effort = reasoningEffort(model.id);
+    if (effort) body.reasoning.effort = effort;
   }
 
   let thread = current();
@@ -496,6 +501,15 @@ async function send() {
   const output = addMessage({ ...reply, content: 'Réponse en cours…' });
   bottom();
 
+  let frame = null;
+  function paintReply() {
+    frame = null;
+    const feed = $('feed');
+    const follow = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 75;
+    output.textContent = reply.content;
+    if (follow) bottom();
+  }
+
   let notice = '';
   try {
     const response = await fetch(api + '/chat/completions', {
@@ -504,11 +518,9 @@ async function send() {
       body: JSON.stringify(body), signal: controller.signal
     });
     const finish = await streamReply(response, text => {
-      const feed = $('feed');
-      const follow = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 75;
+      if (!text) return;
       reply.content += text;
-      output.textContent = reply.content;
-      if (follow) bottom();
+      if (frame === null) frame = requestAnimationFrame(paintReply);
     });
     if (finish === 'length') notice = 'Limite de génération atteinte. Vous pouvez l’augmenter dans Paramètres.';
     else if (!reply.content.trim()) notice = 'Le modèle n’a renvoyé aucun texte.';
@@ -517,7 +529,9 @@ async function send() {
       error instanceof TypeError ? 'Connexion à OpenRouter indisponible.' :
       String(error.message || 'Erreur OpenRouter.').split(key).join('[clé masquée]');
   } finally {
+    if (frame !== null) cancelAnimationFrame(frame);
     if (reply.content.trim()) {
+      paintReply();
       thread.messages.push(reply);
     } else {
       thread.messages.pop();

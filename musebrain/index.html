@@ -39,6 +39,8 @@
   :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
   [hidden] { display: none !important; }
   .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: var(--app-height, 100dvh); }
+  .app.history-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .app.history-collapsed #sidebar { display: none; }
   #sidebar { min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 25px 17px 18px; background: var(--side); border-right: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: 10px; padding: 0 7px; font-size: 19px; font-weight: 690; letter-spacing: -.025em; }
   .mark { width: 32px; height: 32px; border-radius: 9px; }
@@ -63,13 +65,20 @@
   .cost-day { background: #e5eee7; color: #245940; }
   .cost-month { background: #e8eff9; color: #254c7e; }
   .header-left { display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .history-tools { display: flex; gap: 4px; flex: none; }
   .header-right { display: flex; gap: 8px; align-items: center; flex: none; }
   #new-header { min-width: 40px; padding: 0; font-size: 23px; line-height: 1; background: transparent; }
   #new-header:hover:not(:disabled) { background: var(--hover); }
   .model { font-weight: 630; min-width: 0; max-width: 100%; background: transparent; padding-right: 10px; }
   #open-settings { background: transparent; color: var(--muted); }
   #open-settings:hover { background: var(--hover); color: var(--ink); }
-  #toggle-history { display: none; }
+  .history-tool { position: relative; flex: none; width: 36px; padding: 0; background: transparent; color: var(--muted); }
+  .history-tool:hover:not(:disabled), .history-tool[aria-expanded="true"] { color: var(--ink); }
+  .history-icon { position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; }
+  .history-icon::before, .history-icon::after { content: ''; position: absolute; }
+  .menu-icon::before { top: 8px; left: 1px; width: 16px; height: 1.5px; background: currentColor; box-shadow: 0 -5px currentColor, 0 5px currentColor; border-radius: 2px; }
+  .search-icon::before { top: 1px; left: 1px; width: 10px; height: 10px; border: 1.5px solid currentColor; border-radius: 50%; }
+  .search-icon::after { top: 12px; left: 11px; width: 7px; height: 1.5px; background: currentColor; border-radius: 2px; transform: rotate(45deg); transform-origin: left center; }
   .workspace { min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
   .workspace.empty { grid-template-rows: auto auto; align-content: center; padding-bottom: min(12dvh, 85px); }
   #feed { overflow-y: auto; min-height: 0; padding: 30px 26px 14px; }
@@ -148,6 +157,7 @@
   @media (pointer: coarse) {
     .button, .model, .search { min-height: 44px; }
     #new-header { min-width: 44px; }
+    .history-tool { width: 44px; }
     .search, .model, .fields input, .fields select, .fields textarea { font-size: 16px; }
     .thread, .reply-actions .button, .response-length select, .web-option { min-height: 44px; }
     .response-length select { font-size: 16px; }
@@ -161,26 +171,33 @@
     }
     #sidebar { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
     #composer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-    #sidebar.drawer-open {
-      top: env(safe-area-inset-top);
-      left: env(safe-area-inset-left);
-    }
     #settings { margin-top: calc(74px + env(safe-area-inset-top)); }
+  }
+  @media (max-width: 950px) {
+    header { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; }
+    .cost-totals { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
   }
   @media (max-width: 650px) {
     .app { grid-template-columns: minmax(0, 1fr); }
     #sidebar { display: none; }
-    #sidebar.drawer-open { display: flex; position: fixed; inset: 0 auto 0 0; width: min(84vw, 285px); z-index: 4; }
-    .drawer-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 3; background: rgb(26 36 31 / .28); border: 0; }
-    #toggle-history { display: inline-block; padding-inline: 9px; }
-    header { grid-template-columns: minmax(0, 1fr) auto; padding: 10px; gap: 5px 6px; }
-    .cost-totals { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
+    #sidebar.drawer-open { display: flex; position: fixed; inset: var(--history-drawer-top, 0px) auto 0 env(safe-area-inset-left); width: min(84vw, 285px); z-index: 4; }
+    .drawer-backdrop:not([hidden]) { display: block; position: fixed; inset: var(--history-drawer-top, 0px) 0 0; z-index: 3; background: rgb(26 36 31 / .28); border: 0; }
+    .header-left { gap: 4px; }
+    header { padding: 10px; gap: 5px 6px; }
     .header-right { gap: 4px; }
     .model { padding-left: 5px; }
     #open-settings { padding-inline: 7px; }
     #feed { padding-inline: 14px; }
     #composer { padding: 8px 12px max(12px, env(safe-area-inset-bottom)); }
     #settings { margin: calc(60px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) auto auto; max-height: calc(var(--app-height, 100dvh) - 75px - env(safe-area-inset-top)); }
+  }
+  @media (max-width: 380px) {
+    .header-left { display: contents; }
+    .history-tools { grid-column: 1; grid-row: 1; }
+    .header-right { grid-column: 2; grid-row: 1; }
+    .model { grid-column: 1; grid-row: 2; justify-self: start; }
+    .cost-totals { grid-column: 2; grid-row: 2; gap: 4px; }
+    .cost-total { font-size: 12px; padding-inline: 5px; }
   }
   @media (max-width: 650px), (max-width: 1440px) and (any-pointer: coarse) {
     .assistant p { font-size: clamp(18px, 2.5vw, 19px); line-height: 1.65; }
@@ -200,7 +217,7 @@
     <div class="brand"><img class="mark" src="./muse-192.png?v=musechat" alt="">MuseChat</div>
     <div class="actions">
       <button class="button new" id="new" type="button"><span aria-hidden="true">＋</span> Nouvelle conversation</button>
-      <input class="search" id="search" type="search" aria-label="Rechercher dans l’historique" placeholder="Rechercher dans l’historique">
+      <input class="search" id="search" type="search" aria-label="Rechercher dans l’historique" placeholder="Dans l’historique…" hidden>
     </div>
     <section class="history" aria-labelledby="history-title">
       <h2 id="history-title">Historique</h2>
@@ -211,7 +228,10 @@
   <main>
     <header>
       <div class="header-left">
-        <button id="toggle-history" class="button" type="button" aria-label="Ouvrir l’historique" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <div class="history-tools">
+          <button id="toggle-history" class="button history-tool" type="button" aria-label="Replier l’historique" title="Replier l’historique" aria-controls="sidebar" aria-expanded="true"><span class="history-icon menu-icon" aria-hidden="true"></span></button>
+          <button id="toggle-history-search" class="button history-tool" type="button" aria-label="Rechercher dans l’historique" title="Rechercher dans l’historique" aria-controls="search" aria-expanded="false"><span class="history-icon search-icon" aria-hidden="true"></span></button>
+        </div>
         <select id="model" class="model" aria-label="Modèle Muse"></select>
       </div>
       <div class="cost-totals" role="group" aria-label="Coûts MuseChat en dollars US" title="Coûts MuseChat en dollars US · Heure de Paris">
@@ -651,13 +671,59 @@ function showConversation(messages = current()?.messages ?? []) {
   bottom();
 }
 
+const historyMedia = matchMedia('(max-width: 650px)');
+const historySidebar = $('sidebar');
+const historySearch = $('search');
+const historyHeader = document.querySelector('main > header');
+let desktopHistoryOpen = true;
+
+function isHistoryOpen() {
+  return historyMedia.matches ? historySidebar.classList.contains('drawer-open') : desktopHistoryOpen;
+}
+
+function positionDrawer() {
+  if (!historyMedia.matches || !isHistoryOpen()) return;
+  document.documentElement.style.setProperty('--history-drawer-top', historyHeader.getBoundingClientRect().bottom + 'px');
+}
+
+function updateHistoryDisplay() {
+  const open = isHistoryOpen();
+  const toggle = $('toggle-history');
+  const label = open ? 'Replier l’historique' : 'Ouvrir l’historique';
+  document.querySelector('.app').classList.toggle('history-collapsed', !historyMedia.matches && !open);
+  $('drawer-backdrop').hidden = !historyMedia.matches || !open;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', label);
+  toggle.title = label;
+  $('toggle-history-search').setAttribute('aria-expanded', String(open && !historySearch.hidden));
+  positionDrawer();
+}
+
+function setHistorySearch(open) {
+  historySearch.hidden = !open;
+  if (!open && historySearch.value) {
+    historySearch.value = '';
+    renderHistory();
+  }
+  updateHistoryDisplay();
+  if (open) historySearch.focus();
+}
+
 function drawer(open) {
-  if (open && !matchMedia('(max-width: 650px)').matches) return;
-  $('sidebar').classList.toggle('drawer-open', open);
-  $('drawer-backdrop').hidden = !open;
-  $('toggle-history').setAttribute('aria-expanded', String(open));
-  $('toggle-history').setAttribute('aria-label', open ? 'Fermer l’historique' : 'Ouvrir l’historique');
-  if (open) $('search').focus();
+  if (!historyMedia.matches) return;
+  historySidebar.classList.toggle('drawer-open', open);
+  if (open) updateHistoryDisplay();
+  else setHistorySearch(false);
+}
+
+function toggleHistory() {
+  if (historyMedia.matches) {
+    drawer(!isHistoryOpen());
+  } else {
+    desktopHistoryOpen = !desktopHistoryOpen;
+    if (desktopHistoryOpen) updateHistoryDisplay();
+    else setHistorySearch(false);
+  }
 }
 
 function switchTo(id) {
@@ -890,13 +956,29 @@ chooseModel.addEventListener('change', () => {
 $('search').addEventListener('input', renderHistory);
 for (const id of ['new', 'new-header']) $(id).addEventListener('click', () => switchTo(null));
 $('open-settings').addEventListener('click', () => openSettings());
-$('toggle-history').addEventListener('click', () => drawer(!$('sidebar').classList.contains('drawer-open')));
+$('toggle-history').addEventListener('click', toggleHistory);
+$('toggle-history-search').addEventListener('click', () => {
+  if (!isHistoryOpen()) toggleHistory();
+  setHistorySearch(historySearch.hidden);
+});
+historyMedia.addEventListener('change', () => {
+  historySidebar.classList.remove('drawer-open');
+  if (isHistoryOpen()) updateHistoryDisplay();
+  else setHistorySearch(false);
+});
+const drawerObserver = new ResizeObserver(positionDrawer);
+drawerObserver.observe(historyHeader);
+updateHistoryDisplay();
 $('drawer-backdrop').addEventListener('click', () => {
   drawer(false);
   $('toggle-history').focus();
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && $('sidebar').classList.contains('drawer-open')) {
+  if (event.key !== 'Escape' || dialog.open) return;
+  if (!historySearch.hidden) {
+    setHistorySearch(false);
+    $('toggle-history-search').focus();
+  } else if (historyMedia.matches && isHistoryOpen()) {
     drawer(false);
     $('toggle-history').focus();
   }

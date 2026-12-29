@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
-<meta name="theme-color" content="#212323">
+<meta name="theme-color" content="#faf9f6">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./muse-180.png?v=musechat">
 <link rel="icon" href="./muse-192.png?v=musechat" type="image/png">
@@ -13,20 +13,20 @@
 <title>MuseChat</title>
 <style>
   :root {
-    color-scheme: dark;
+    color-scheme: light;
     font: 16px/1.55 system-ui, -apple-system, sans-serif;
-    --canvas: #212323;
-    --paper: #2b2e2e;
-    --side: #181a1a;
-    --ink: #f3f5f4;
-    --muted: #adb7b3;
-    --line: #3a4040;
-    --hover: #363c3b;
-    --green: #91d6b7;
-    --green-hover: #ace6cc;
-    --green-ink: #14281f;
-    --user-bubble: #303936;
-    --error: #ffb6a7;
+    --canvas: #faf9f6;
+    --paper: #ffffff;
+    --side: #f0eee8;
+    --ink: #1d2722;
+    --muted: #565f58;
+    --line: #dedfd6;
+    --hover: #e7e8df;
+    --green: #245940;
+    --green-hover: #18432e;
+    --green-ink: #ffffff;
+    --user-bubble: #e5eee7;
+    --error: #9a3626;
     --chat-width: 760px;
   }
   * { box-sizing: border-box; }
@@ -52,7 +52,7 @@
   #threads { display: grid; align-content: start; gap: 3px; overflow-y: auto; padding: 3px; }
   .thread { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; padding: 8px; border: 0; border-radius: 7px; background: none; font-size: 14px; }
   .thread:hover, .thread[aria-current="true"] { background: var(--hover); }
-  .thread[aria-current="true"] { font-weight: 650; color: #d3f0e2; }
+  .thread[aria-current="true"] { font-weight: 650; color: #245940; }
   .hint { margin: 4px 7px; font-size: 13px; color: var(--muted); }
   main { min-width: 0; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
   header { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 64px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
@@ -101,7 +101,7 @@
   .prompt {
     display: flex; align-items: end; gap: 10px; background: var(--paper);
     border: 1px solid var(--line); border-radius: 20px; padding: 9px;
-    box-shadow: 0 8px 28px rgb(0 0 0 / .18);
+    box-shadow: 0 8px 28px rgb(27 41 31 / .07);
   }
   .prompt:focus-within { border-color: var(--green); }
   #prompt { flex: 1; width: 0; min-height: 43px; max-height: 176px; resize: none; border: 0; background: transparent; padding: 9px 5px 5px; outline: none; }
@@ -110,7 +110,7 @@
   #status { margin: 8px 4px 0; font-size: 13px; color: var(--error); }
   #status:empty { display: none; }
   dialog { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 16px; }
-  dialog::backdrop { background: rgb(0 0 0 / .45); }
+  dialog::backdrop { background: rgb(26 36 31 / .28); }
   #settings { margin: 74px 22px auto auto; width: min(360px, calc(100vw - 28px)); max-height: calc(var(--app-height, 100dvh) - 90px); padding: 19px; }
   .settings-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; }
   .settings-head h2 { font-size: 18px; margin: 0; }
@@ -147,7 +147,7 @@
     .app { grid-template-columns: minmax(0, 1fr); }
     #sidebar { display: none; }
     #sidebar.drawer-open { display: flex; position: fixed; inset: 0 auto 0 0; width: min(84vw, 285px); z-index: 4; }
-    .drawer-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 3; background: rgb(0 0 0 / .45); border: 0; }
+    .drawer-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 3; background: rgb(26 36 31 / .28); border: 0; }
     #toggle-history { display: inline-block; padding-inline: 9px; }
     header { padding: 10px; gap: 6px; }
     .model { padding-left: 5px; }

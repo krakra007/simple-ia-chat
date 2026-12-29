@@ -162,9 +162,18 @@
     .model { padding-left: 5px; }
     #open-settings { padding-inline: 7px; }
     #feed { padding-inline: 14px; }
-    .assistant p { font-size: 16px; line-height: 1.65; }
     #composer { padding: 8px 12px max(12px, env(safe-area-inset-bottom)); }
     #settings { margin: calc(60px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) auto auto; max-height: calc(var(--app-height, 100dvh) - 75px - env(safe-area-inset-top)); }
+  }
+  @media (max-width: 650px), (max-width: 1440px) and (any-pointer: coarse) {
+    .assistant p { font-size: clamp(18px, 2.5vw, 19px); line-height: 1.65; }
+    .user p, #prompt { font-size: 18px; }
+    .message h2, .response-length, #status, #history-account-name, #history-sync-status { font-size: 14px; }
+    .button, .reply-actions .button, .thread, .fields label { font-size: 15px; }
+    .model, .search, .response-length select, .fields input, .fields select, .fields textarea { font-size: 16px; }
+    .settings-head h2 { font-size: 20px; }
+    .history-sync h3 { font-size: 17px; }
+    .fields small { font-size: 14px; }
   }
 </style>
 </head>

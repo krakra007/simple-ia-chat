@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./muse-180.png?v=musechat">
 <link rel="icon" href="./muse-192.png?v=musechat" type="image/png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src https://openrouter.ai https://bbfqsduftbemocruvxoy.supabase.co wss://bbfqsduftbemocruvxoy.supabase.co; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src https://openrouter.ai https://bbfqsduftbemocruvxoy.supabase.co; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="MuseChat">
 <title>MuseChat</title>
@@ -373,8 +373,8 @@ try {
 }
 let threads = Array.isArray(saved?.threads) ? saved.threads : [];
 const preferences = saved?.preferences ?? {};
-let currentId = saved?.currentId ?? null;
-let idleModel = modelIds.includes(saved?.idleModel) ? saved.idleModel : defaultModel;
+let currentId = null;
+let idleModel = defaultModel;
 const responseLength = $('response-length');
 const webEnabled = $('web-enabled');
 webEnabled.checked = saved?.webSearch !== false;
@@ -394,10 +394,10 @@ function status(message = '') {
 
 function persist() {
   try {
-    const history = { threads, currentId };
-    if (historyUser) localStorage.setItem(historyKey(historyUser), JSON.stringify({ ...history, lastSharedLaunch }));
+    const history = { threads };
+    if (historyUser) localStorage.setItem(historyKey(historyUser), JSON.stringify(history));
     const localHistory = historyUser ? storedHistory(storageKey) : history;
-    localStorage.setItem(storageKey, JSON.stringify({ ...localHistory, preferences, idleModel, responseWords: responseLength.value, webSearch: webEnabled.checked }));
+    localStorage.setItem(storageKey, JSON.stringify({ ...localHistory, preferences, responseWords: responseLength.value, webSearch: webEnabled.checked }));
     storageFailed = false;
   } catch {
     storageFailed = true;
@@ -650,7 +650,7 @@ function drawer(open) {
   if (open) $('search').focus();
 }
 
-function switchTo(id, { focus = true } = {}) {
+function switchTo(id) {
   if (running) return;
   if (!id) idleModel = defaultModel;
   currentId = id;
@@ -663,22 +663,7 @@ function switchTo(id, { focus = true } = {}) {
   updateControls();
   showConversation();
   persist();
-  if (focus) input.focus();
-}
-
-function startConversation() {
-  if (running) return;
-  if (!historyUser) {
-    switchTo(null);
-    return;
-  }
-  const thread = {
-    id: crypto.randomUUID(), title: 'Nouvelle conversation', model: defaultModel,
-    updated: Date.now(), messages: [], dirty: true, sharedStart: true
-  };
-  threads.push(thread);
-  switchTo(thread.id);
-  scheduleHistorySync(0);
+  input.focus();
 }
 
 async function streamReply(response, onText, onWebData) {
@@ -772,13 +757,11 @@ async function send({ retry = false } = {}) {
   }
 
   const isNew = !thread;
-  const isFirstMessage = !thread?.messages.length;
-  const title = prompt.replace(/\s+/g, ' ');
-  const shortTitle = title.length > 56 ? title.slice(0, 55) + '…' : title;
   if (isNew) {
+    const title = prompt.replace(/\s+/g, ' ');
     thread = {
-      id: crypto.randomUUID(), model: model.id, updated: Date.now(), title: shortTitle,
-      messages: [], sharedStart: Boolean(historyUser)
+      id: crypto.randomUUID(), model: model.id, updated: Date.now(),
+      title: title.length > 56 ? title.slice(0, 55) + '…' : title, messages: []
     };
     threads.push(thread);
     currentId = thread.id;
@@ -849,7 +832,6 @@ async function send({ retry = false } = {}) {
     } else if (reply.content.trim()) {
       paintReply();
       thread.messages.push(reply);
-      if (isFirstMessage) thread.title = shortTitle;
       if (historyUser) thread.dirty = true;
     } else {
       thread.messages.pop();
@@ -888,7 +870,7 @@ chooseModel.addEventListener('change', () => {
   persist();
 });
 $('search').addEventListener('input', renderHistory);
-for (const id of ['new', 'new-header']) $(id).addEventListener('click', startConversation);
+for (const id of ['new', 'new-header']) $(id).addEventListener('click', () => switchTo(null));
 $('open-settings').addEventListener('click', () => openSettings());
 $('toggle-history').addEventListener('click', () => drawer(!$('sidebar').classList.contains('drawer-open')));
 $('drawer-backdrop').addEventListener('click', () => {
@@ -930,7 +912,6 @@ $('composer').addEventListener('submit', event => {
 input.addEventListener('input', () => {
   resizePrompt();
   updateControls();
-  if (pendingSharedLaunch && !input.value.trim()) scheduleHistorySync(0);
 });
 input.addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
@@ -946,20 +927,13 @@ let pendingHistoryUser;
 let historyTask = null;
 let historyQueued = false;
 let historyTimer;
-let historyChannel;
-let historyFallback;
-let lastSharedLaunch = '';
-let pendingSharedLaunch = false;
 
 function storedHistory(key) {
   try {
     const value = JSON.parse(localStorage.getItem(key));
-    return {
-      threads: Array.isArray(value?.threads) ? value.threads : [], currentId: value?.currentId ?? null,
-      lastSharedLaunch: typeof value?.lastSharedLaunch === 'string' ? value.lastSharedLaunch : ''
-    };
+    return { threads: Array.isArray(value?.threads) ? value.threads : [] };
   } catch {
-    return { threads: [], currentId: null, lastSharedLaunch: '' };
+    return { threads: [] };
   }
 }
 
@@ -992,66 +966,18 @@ function useHistoryAccount(user) {
 
   persist();
   clearTimeout(historyTimer);
-  clearInterval(historyFallback);
-  if (historyChannel) {
-    void historyClient.removeChannel(historyChannel);
-    historyChannel = null;
-  }
   historyUser = user;
   const cached = storedHistory(user ? historyKey(user) : storageKey);
   threads = cached.threads;
-  currentId = cached.currentId;
-  lastSharedLaunch = cached.lastSharedLaunch;
-  pendingSharedLaunch = false;
+  currentId = null;
+  idleModel = defaultModel;
   renderHistoryAccount();
   renderModels();
   updateControls();
   renderHistory();
   showConversation();
   historyStatus(user ? 'Chargement de l’historique…' : 'Historique enregistré sur cet appareil.');
-  if (user) {
-    subscribeHistory(user);
-    scheduleHistorySync();
-  }
-}
-
-function subscribeHistory(user) {
-  let subscribed = false;
-  const changed = () => {
-    if (historyUser === user) scheduleHistorySync(0);
-  };
-  const filter = { schema: 'public', table: historyTable, filter: 'user_id=eq.' + user.id };
-  historyChannel = historyClient.channel('musechat-history:' + user.id)
-    .on('postgres_changes', { ...filter, event: 'INSERT' }, changed)
-    .on('postgres_changes', { ...filter, event: 'UPDATE' }, changed)
-    .subscribe(status => {
-      subscribed = status === 'SUBSCRIBED';
-      if (subscribed) changed();
-    });
-  historyFallback = setInterval(() => {
-    if (!subscribed && !document.hidden) changed();
-  }, 20000);
-}
-
-function sharedLaunchKey(row) {
-  return row.open_on_devices && row.inserted_at ? row.inserted_at + '|' + row.id : '';
-}
-
-function openLatestSharedThread(rows) {
-  let latest = null;
-  let latestKey = lastSharedLaunch;
-  for (const row of rows) {
-    const key = sharedLaunchKey(row);
-    if (key > latestKey) {
-      latest = row;
-      latestKey = key;
-    }
-  }
-  pendingSharedLaunch = Boolean(latest);
-  if (!latest || running || input.value.trim() || (current()?.sharedStart && !current()?.revision)) return;
-  lastSharedLaunch = latestKey;
-  pendingSharedLaunch = false;
-  if (currentId !== latest.id) switchTo(latest.id, { focus: false });
+  if (user) scheduleHistorySync();
 }
 
 function threadRow(thread, user) {
@@ -1064,7 +990,7 @@ function threadRow(thread, user) {
 function remoteThread(row) {
   return {
     id: row.id, title: row.title, model: row.model, messages: row.messages,
-    updated: Number(row.updated_ms), revision: row.revision, sharedStart: row.open_on_devices === true
+    updated: Number(row.updated_ms), revision: row.revision
   };
 }
 
@@ -1090,7 +1016,7 @@ async function pullHistory(user) {
   const pageSize = 100;
   for (let offset = 0; ; offset += pageSize) {
     const { data, error } = await historyClient.from(historyTable)
-      .select('id,title,model,messages,updated_ms,revision,open_on_devices,inserted_at')
+      .select('id,title,model,messages,updated_ms,revision')
       .eq('user_id', user.id).order('id').range(offset, offset + pageSize - 1);
     if (error) throw error;
     if (historyUser !== user) return [];
@@ -1116,7 +1042,7 @@ function mergeHistory(rows) {
       continue;
     }
     if (thread.dirty) {
-      const copy = { ...thread, id: crypto.randomUUID(), title: thread.title + ' (copie locale)', revision: 0, sharedStart: false };
+      const copy = { ...thread, id: crypto.randomUUID(), title: thread.title + ' (copie locale)', revision: 0 };
       local.set(copy.id, copy);
       if (currentId === thread.id) currentId = copy.id;
     }
@@ -1134,16 +1060,12 @@ async function pushHistory(user, thread) {
   const query = historyClient.from(historyTable);
   const write = oldRevision
     ? query.update({ ...row, revision }).eq('user_id', user.id).eq('id', thread.id).eq('revision', oldRevision)
-    : query.insert({ ...row, revision, open_on_devices: thread.sharedStart === true });
-  const { data, error } = await write.select('revision,open_on_devices,inserted_at').maybeSingle();
+    : query.insert({ ...row, revision });
+  const { data, error } = await write.select('revision').maybeSingle();
   if (error && error.code !== '23505') throw error;
   if (historyUser !== user) return false;
   if (!data) return true;
   thread.revision = data.revision;
-  if (!oldRevision && thread.sharedStart) {
-    const key = sharedLaunchKey({ ...data, id: thread.id });
-    if (key > lastSharedLaunch) lastSharedLaunch = key;
-  }
   if (thread.updated === row.updated_ms && thread.model === row.model) thread.dirty = false;
   return false;
 }
@@ -1167,16 +1089,12 @@ async function syncHistory() {
   historyTask = (async () => {
     const rows = await pullHistory(user);
     if (historyUser !== user || running) return;
-    const previousThread = current();
     if (mergeHistory(rows)) {
+      renderModels();
+      updateControls();
       renderHistory();
-      if (current() !== previousThread) {
-        renderModels();
-        updateControls();
-        showConversation();
-      }
+      showConversation();
     }
-    openLatestSharedThread(rows);
     renderHistoryAccount();
     persist();
     const remoteIds = new Set(rows.map(row => row.id));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
-<meta name="theme-color" content="#faf9f6">
+<meta name="theme-color" content="#212323">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./muse-180.png?v=musechat">
 <link rel="icon" href="./muse-192.png?v=musechat" type="image/png">
@@ -13,22 +13,33 @@
 <title>MuseChat</title>
 <style>
   :root {
-    color-scheme: light;
-    font: 16px/1.5 system-ui, -apple-system, sans-serif;
-    --canvas: #faf9f6; --paper: #fff; --side: #f0eee8; --ink: #1d2722;
-    --muted: #565f58; --line: #dedfd6; --hover: #e7e8df; --green: #245940;
-    --pale: #e5eee7; --error: #9a3626;
+    color-scheme: dark;
+    font: 16px/1.55 system-ui, -apple-system, sans-serif;
+    --canvas: #212323;
+    --paper: #2b2e2e;
+    --side: #181a1a;
+    --ink: #f3f5f4;
+    --muted: #adb7b3;
+    --line: #3a4040;
+    --hover: #363c3b;
+    --green: #91d6b7;
+    --green-hover: #ace6cc;
+    --green-ink: #14281f;
+    --user-bubble: #303936;
+    --error: #ffb6a7;
+    --chat-width: 760px;
   }
   * { box-sizing: border-box; }
   body { margin: 0; color: var(--ink); background: var(--canvas); }
   button, input, select, textarea { font: inherit; color: inherit; }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   button { cursor: pointer; }
   button:disabled { cursor: default; opacity: .48; }
   :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
   [hidden] { display: none !important; }
   .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: var(--app-height, 100dvh); }
   #sidebar { min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 25px 17px 18px; background: var(--side); border-right: 1px solid var(--line); }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 0 7px; font-size: 19px; font-weight: 720; letter-spacing: -.05em; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 7px; font-size: 19px; font-weight: 690; letter-spacing: -.025em; }
   .mark { width: 32px; height: 32px; border-radius: 9px; }
   .actions { display: grid; gap: 10px; }
   .button, .model { min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); padding: 7px 12px; font-size: 14px; }
@@ -41,37 +52,64 @@
   #threads { display: grid; align-content: start; gap: 3px; overflow-y: auto; padding: 3px; }
   .thread { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; padding: 8px; border: 0; border-radius: 7px; background: none; font-size: 14px; }
   .thread:hover, .thread[aria-current="true"] { background: var(--hover); }
-  .thread[aria-current="true"] { font-weight: 650; }
+  .thread[aria-current="true"] { font-weight: 650; color: #d3f0e2; }
   .hint { margin: 4px 7px; font-size: 13px; color: var(--muted); }
   main { min-width: 0; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
-  header { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 16px 27px; border-bottom: 1px solid var(--line); }
+  header { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 64px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
   .header-left { display: flex; gap: 8px; align-items: center; min-width: 0; }
-  .model { font-weight: 650; min-width: 0; max-width: 100%; }
+  .model { font-weight: 630; min-width: 0; max-width: 100%; background: transparent; padding-right: 10px; }
+  #open-settings { background: transparent; color: var(--muted); }
+  #open-settings:hover { background: var(--hover); color: var(--ink); }
   #toggle-history { display: none; }
   .workspace { min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
   .workspace.empty { grid-template-rows: auto auto; align-content: center; padding-bottom: min(12dvh, 85px); }
-  #feed { overflow-y: auto; min-height: 0; padding: 26px 26px 15px; }
-  .empty #feed { padding-bottom: 12px; }
-  .welcome { margin: 0 auto; max-width: 740px; text-align: center; font: 400 clamp(31px, 5vw, 52px)/1.15 Georgia, serif; letter-spacing: -.045em; }
-  #messages { max-width: 740px; margin: 0 auto; display: grid; gap: 24px; }
+  #feed { overflow-y: auto; min-height: 0; padding: 30px 26px 14px; }
+  .empty #feed { padding-bottom: 15px; }
+  .welcome {
+    margin: 0 auto; max-width: var(--chat-width); text-align: center;
+    font-size: clamp(26px, 4vw, 39px); line-height: 1.2; font-weight: 520; letter-spacing: -.035em;
+  }
+  #messages { max-width: var(--chat-width); margin: 0 auto; display: grid; gap: 28px; }
   .message { min-width: 0; }
   .message h2 { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
   .message p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-  .user { justify-self: end; max-width: 92%; background: var(--pale); padding: 10px 15px; border-radius: 16px 16px 4px 16px; }
-  .assistant { padding: 0 6px; }
-  .reply-actions { max-width: 740px; margin: 12px auto 0; display: flex; justify-content: flex-end; gap: 8px; }
-  .reply-actions .button { background: transparent; }
-  .reply-actions .button:hover { background: var(--hover); }
-  #composer { width: min(100%, 790px); margin: 0 auto; padding: 12px 25px 22px; }
-  .prompt { display: flex; align-items: end; gap: 10px; background: var(--paper); border: 1px solid #d6dacd; border-radius: 21px; padding: 10px; box-shadow: 0 8px 32px rgb(27 41 31 / .07); }
-  .prompt:focus-within { border-color: #648773; }
+  .user { justify-self: end; max-width: 90%; background: var(--user-bubble); padding: 11px 15px; border-radius: 17px 17px 5px 17px; }
+  .assistant { padding: 0 3px; }
+  .assistant h2 { color: var(--green); margin-bottom: 8px; font-weight: 650; }
+  .assistant p { font-size: 17px; line-height: 1.67; }
+  .reply-actions {
+    max-width: var(--chat-width); margin: 15px auto 0; padding-top: 6px;
+    border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 4px;
+  }
+  .reply-actions .button {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 36px;
+    padding: 5px 10px; border-color: transparent; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 13px; font-weight: 600;
+  }
+  .reply-actions .button:hover { background: var(--hover); color: var(--ink); }
+  .reply-actions .button[data-copied] { color: var(--green); }
+  .action-icon { width: 15px; height: 15px; flex: none; position: relative; }
+  .retry-icon { font: 400 20px/14px system-ui, sans-serif; }
+  .copy-icon::before, .copy-icon::after {
+    content: ''; position: absolute; width: 9px; height: 10px; border: 1px solid currentColor; border-radius: 2px;
+  }
+  .copy-icon::before { top: 0; left: 0; opacity: .7; }
+  .copy-icon::after { right: 0; bottom: 0; background: var(--canvas); }
+  .button:hover .copy-icon::after { background: var(--hover); }
+  #composer { width: min(100%, calc(var(--chat-width) + 52px)); margin: 0 auto; padding: 11px 26px 22px; }
+  .prompt {
+    display: flex; align-items: end; gap: 10px; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 20px; padding: 9px;
+    box-shadow: 0 8px 28px rgb(0 0 0 / .18);
+  }
+  .prompt:focus-within { border-color: var(--green); }
   #prompt { flex: 1; width: 0; min-height: 43px; max-height: 176px; resize: none; border: 0; background: transparent; padding: 9px 5px 5px; outline: none; }
-  .send { flex: none; display: grid; place-items: center; min-width: 42px; height: 42px; border: 0; border-radius: 13px; background: var(--green); color: white; font-size: 21px; }
-  .send:hover:not(:disabled) { background: #18432e; }
+  .send { flex: none; display: grid; place-items: center; min-width: 42px; height: 42px; border: 0; border-radius: 13px; background: var(--green); color: var(--green-ink); font-size: 21px; font-weight: 650; }
+  .send:hover:not(:disabled) { background: var(--green-hover); }
   #status { margin: 8px 4px 0; font-size: 13px; color: var(--error); }
   #status:empty { display: none; }
   dialog { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 16px; }
-  dialog::backdrop { background: rgb(26 36 31 / .23); }
+  dialog::backdrop { background: rgb(0 0 0 / .45); }
   #settings { margin: 74px 22px auto auto; width: min(360px, calc(100vw - 28px)); max-height: calc(var(--app-height, 100dvh) - 90px); padding: 19px; }
   .settings-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; }
   .settings-head h2 { font-size: 18px; margin: 0; }
@@ -87,7 +125,7 @@
   @media (pointer: coarse) {
     .button, .model, .search { min-height: 44px; }
     .search, .model, .fields input, .fields select, .fields textarea { font-size: 16px; }
-    .thread { min-height: 44px; }
+    .thread, .reply-actions .button { min-height: 44px; }
     .send { min-width: 44px; height: 44px; }
   }
   @media (display-mode: standalone), (pointer: coarse) {
@@ -108,12 +146,13 @@
     .app { grid-template-columns: minmax(0, 1fr); }
     #sidebar { display: none; }
     #sidebar.drawer-open { display: flex; position: fixed; inset: 0 auto 0 0; width: min(84vw, 285px); z-index: 4; }
-    .drawer-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 3; background: rgb(26 36 31 / .28); border: 0; }
+    .drawer-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 3; background: rgb(0 0 0 / .45); border: 0; }
     #toggle-history { display: inline-block; padding-inline: 9px; }
     header { padding: 10px; gap: 6px; }
     .model { padding-left: 5px; }
     #open-settings { padding-inline: 7px; }
     #feed { padding-inline: 14px; }
+    .assistant p { font-size: 16px; line-height: 1.65; }
     #composer { padding: 8px 12px max(12px, env(safe-area-inset-bottom)); }
     #settings { margin: calc(60px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) auto auto; max-height: calc(var(--app-height, 100dvh) - 75px - env(safe-area-inset-top)); }
   }
@@ -146,8 +185,12 @@
         <h1 class="welcome" id="welcome">Que souhaitez-vous explorer ?</h1>
         <div id="messages" role="log" aria-label="Conversation"></div>
         <div id="reply-actions" class="reply-actions" hidden>
-          <button class="button" id="retry-reply" type="button">Refaire</button>
-          <button class="button" id="copy-reply" type="button">Copier</button>
+          <button class="button" id="retry-reply" type="button" title="Refaire cette réponse">
+            <span class="action-icon retry-icon" aria-hidden="true">↻</span><span>Refaire</span>
+          </button>
+          <button class="button" id="copy-reply" type="button" title="Copier la réponse">
+            <span class="action-icon copy-icon" aria-hidden="true"></span><span id="copy-label" aria-live="polite">Copier</span>
+          </button>
         </div>
       </div>
       <form id="composer" autocomplete="off">
@@ -657,14 +700,20 @@ document.addEventListener('keydown', event => {
 });
 $('stop').addEventListener('click', () => running?.abort());
 $('retry-reply').addEventListener('click', () => void send({ retry: true }));
+let copyFeedbackTimer;
 $('copy-reply').addEventListener('click', async event => {
   const reply = current()?.messages.at(-1);
   if (running || reply?.role !== 'assistant') return;
   const button = event.currentTarget;
   try {
     await navigator.clipboard.writeText(reply.content);
-    button.textContent = 'Copié';
-    setTimeout(() => { button.textContent = 'Copier'; }, 1400);
+    $('copy-label').textContent = 'Copié';
+    button.setAttribute('data-copied', '');
+    clearTimeout(copyFeedbackTimer);
+    copyFeedbackTimer = setTimeout(() => {
+      $('copy-label').textContent = 'Copier';
+      button.removeAttribute('data-copied');
+    }, 1400);
   } catch {
     status('Impossible de copier la réponse dans le presse-papiers.');
   }

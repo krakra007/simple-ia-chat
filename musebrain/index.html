@@ -107,6 +107,8 @@
   #prompt { flex: 1; width: 0; min-height: 43px; max-height: 176px; resize: none; border: 0; background: transparent; padding: 9px 5px 5px; outline: none; }
   .send { flex: none; display: grid; place-items: center; min-width: 42px; height: 42px; border: 0; border-radius: 13px; background: var(--green); color: var(--green-ink); font-size: 21px; font-weight: 650; }
   .send:hover:not(:disabled) { background: var(--green-hover); }
+  .response-length { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 8px 4px 0; color: var(--muted); font-size: 13px; }
+  .response-length select { min-height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; background: var(--paper); color: var(--ink); }
   #status { margin: 8px 4px 0; font-size: 13px; color: var(--error); }
   #status:empty { display: none; }
   dialog { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 16px; }
@@ -126,7 +128,8 @@
   @media (pointer: coarse) {
     .button, .model, .search { min-height: 44px; }
     .search, .model, .fields input, .fields select, .fields textarea { font-size: 16px; }
-    .thread, .reply-actions .button { min-height: 44px; }
+    .thread, .reply-actions .button, .response-length select { min-height: 44px; }
+    .response-length select { font-size: 16px; }
     .send { min-width: 44px; height: 44px; }
   }
   @media (display-mode: standalone), (pointer: coarse) {
@@ -200,6 +203,14 @@
           <button class="send" id="send" type="submit" aria-label="Envoyer" title="Envoyer">↑</button>
           <button class="send" id="stop" type="button" aria-label="Arrêter la génération" title="Arrêter la génération" hidden>■</button>
         </div>
+        <label class="response-length">
+          Longueur de la réponse
+          <select id="response-length">
+            <option value="300">300 mots</option>
+            <option value="500">500 mots</option>
+            <option value="1000">1 000 mots</option>
+          </select>
+        </label>
         <p id="status" role="status"></p>
       </form>
     </section>
@@ -309,6 +320,8 @@ const threads = Array.isArray(saved?.threads) ? saved.threads : [];
 const preferences = saved?.preferences ?? {};
 let currentId = saved?.currentId ?? null;
 let idleModel = saved?.idleModel ?? defaultModel;
+const responseLength = $('response-length');
+if (['300', '500', '1000'].includes(saved?.responseWords)) responseLength.value = saved.responseWords;
 let running = null;
 let storageFailed = false;
 
@@ -324,7 +337,7 @@ function status(message = '') {
 
 function persist() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ threads, preferences, currentId, idleModel }));
+    localStorage.setItem(storageKey, JSON.stringify({ threads, preferences, currentId, idleModel, responseWords: responseLength.value }));
     storageFailed = false;
   } catch {
     storageFailed = true;
@@ -608,7 +621,8 @@ async function send({ retry = false } = {}) {
   const instructions = [];
   if (settings.professionalLayout !== false) instructions.push(professionalLayout);
   if (settings.system) instructions.push(settings.system);
-  if (instructions.length) body.messages.push({ role: 'system', content: instructions.join('\n\n') });
+  instructions.push('Vise environ ' + responseLength.value + ' mots pour cette réponse. Si le dernier message fixe une autre longueur, suis cette demande.');
+  body.messages.push({ role: 'system', content: instructions.join('\n\n') });
   if (supports('temperature') && typeof settings.temperature === 'number') body.temperature = settings.temperature;
   if (supports('max_tokens') && typeof settings.max_tokens === 'number') {
     body.max_tokens = model.limit > 0 ? Math.min(model.limit, settings.max_tokens) : settings.max_tokens;
@@ -754,6 +768,7 @@ $('copy-reply').addEventListener('click', async event => {
     status('Impossible de copier la réponse dans le presse-papiers.');
   }
 });
+responseLength.addEventListener('change', persist);
 $('composer').addEventListener('submit', event => {
   event.preventDefault();
   void send();

@@ -58,6 +58,9 @@
   main { min-width: 0; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
   header { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 64px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
   .header-left { display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .header-right { display: flex; gap: 8px; align-items: center; flex: none; }
+  #new-header { min-width: 40px; padding: 0; font-size: 23px; line-height: 1; background: transparent; }
+  #new-header:hover:not(:disabled) { background: var(--hover); }
   .model { font-weight: 630; min-width: 0; max-width: 100%; background: transparent; padding-right: 10px; }
   #open-settings { background: transparent; color: var(--muted); }
   #open-settings:hover { background: var(--hover); color: var(--ink); }
@@ -139,6 +142,7 @@
   .drawer-backdrop { display: none; }
   @media (pointer: coarse) {
     .button, .model, .search { min-height: 44px; }
+    #new-header { min-width: 44px; }
     .search, .model, .fields input, .fields select, .fields textarea { font-size: 16px; }
     .thread, .reply-actions .button, .response-length select, .web-option { min-height: 44px; }
     .response-length select { font-size: 16px; }
@@ -165,6 +169,7 @@
     .drawer-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 3; background: rgb(26 36 31 / .28); border: 0; }
     #toggle-history { display: inline-block; padding-inline: 9px; }
     header { padding: 10px; gap: 6px; }
+    .header-right { gap: 4px; }
     .model { padding-left: 5px; }
     #open-settings { padding-inline: 7px; }
     #feed { padding-inline: 14px; }
@@ -203,7 +208,10 @@
         <button id="toggle-history" class="button" type="button" aria-label="Ouvrir l’historique" aria-controls="sidebar" aria-expanded="false">☰</button>
         <select id="model" class="model" aria-label="Modèle Muse"></select>
       </div>
-      <button class="button" id="open-settings" type="button" aria-haspopup="dialog">Paramètres</button>
+      <div class="header-right">
+        <button class="button" id="new-header" type="button" aria-label="Nouvelle conversation" title="Nouvelle conversation">+</button>
+        <button class="button" id="open-settings" type="button" aria-haspopup="dialog">Paramètres</button>
+      </div>
     </header>
     <section class="workspace empty" id="workspace">
       <div id="feed">
@@ -235,7 +243,7 @@
           </label>
           <label class="web-option" title="Les recherches effectuées peuvent être facturées par OpenRouter">
             <input id="web-enabled" type="checkbox" checked>
-            Recherche Web
+            Web
           </label>
         </div>
         <p id="status" role="status"></p>
@@ -404,6 +412,7 @@ function updateControls() {
   $('stop').hidden = !running;
   $('reply-actions').hidden = Boolean(running) || current()?.messages.at(-1)?.role !== 'assistant';
   $('new').disabled = Boolean(running);
+  $('new-header').disabled = Boolean(running);
   chooseModel.disabled = Boolean(running);
 }
 
@@ -861,7 +870,7 @@ chooseModel.addEventListener('change', () => {
   persist();
 });
 $('search').addEventListener('input', renderHistory);
-$('new').addEventListener('click', () => switchTo(null));
+for (const id of ['new', 'new-header']) $(id).addEventListener('click', () => switchTo(null));
 $('open-settings').addEventListener('click', () => openSettings());
 $('toggle-history').addEventListener('click', () => drawer(!$('sidebar').classList.contains('drawer-open')));
 $('drawer-backdrop').addEventListener('click', () => {

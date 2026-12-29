@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
+<meta name="theme-color" content="#faf9f6">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./muse-180.png">
+<link rel="icon" href="./muse-192.png" type="image/png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://openrouter.ai; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>MuseBrain</title>
+<style>
+  :root {
+    color-scheme: light;
+    font: 16px/1.5 system-ui, -apple-system, sans-serif;
+    --canvas: #faf9f6; --paper: #fff; --side: #f0eee8; --ink: #1d2722;
+    --muted: #565f58; --line: #dedfd6; --hover: #e7e8df; --green: #245940;
+    --pale: #e5eee7; --error: #9a3626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--canvas); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .48; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: var(--app-height, 100dvh); }
+  #sidebar { min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 25px 17px 18px; background: var(--side); border-right: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 7px; font-size: 19px; font-weight: 720; letter-spacing: -.05em; }
+  .mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--green); color: #fff; font: bold 18px Georgia, serif; }
+  .actions { display: grid; gap: 10px; }
+  .button, .model { min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); padding: 7px 12px; font-size: 14px; }
+  .button:hover:not(:disabled), .model:hover { background: var(--hover); }
+  .new { text-align: left; font-weight: 650; }
+  .new span { margin-right: 5px; }
+  .search { width: 100%; min-width: 0; background: var(--canvas); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+  .history { min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  .history h2 { font-size: 13px; font-weight: 650; color: var(--muted); margin: 0 7px 3px; }
+  #threads { display: grid; align-content: start; gap: 3px; overflow-y: auto; padding: 3px; }
+  .thread { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; padding: 8px; border: 0; border-radius: 7px; background: none; font-size: 14px; }
+  .thread:hover, .thread[aria-current="true"] { background: var(--hover); }
+  .thread[aria-current="true"] { font-weight: 650; }
+  .hint { margin: 4px 7px; font-size: 13px; color: var(--muted); }
+  main { min-width: 0; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  header { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 16px 27px; border-bottom: 1px solid var(--line); }
+  .header-left { display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .model { font-weight: 650; min-width: 0; max-width: 100%; }
+  #toggle-history { display: none; }
+  .workspace { min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .workspace.empty { grid-template-rows: auto auto; align-content: center; padding-bottom: min(12dvh, 85px); }
+  #feed { overflow-y: auto; min-height: 0; padding: 26px 26px 15px; }
+  .empty #feed { padding-bottom: 12px; }
+  .welcome { margin: 0 auto; max-width: 740px; text-align: center; font: 400 clamp(31px, 5vw, 52px)/1.15 Georgia, serif; letter-spacing: -.045em; }
+  #messages { max-width: 740px; margin: 0 auto; display: grid; gap: 24px; }
+  .message { min-width: 0; }
+  .message h2 { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  .message p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .user { justify-self: end; max-width: 92%; background: var(--pale); padding: 10px 15px; border-radius: 16px 16px 4px 16px; }
+  .assistant { padding: 0 6px; }
+  #composer { width: min(100%, 790px); margin: 0 auto; padding: 12px 25px 22px; }
+  .prompt { display: flex; align-items: end; gap: 10px; background: var(--paper); border: 1px solid #d6dacd; border-radius: 21px; padding: 10px; box-shadow: 0 8px 32px rgb(27 41 31 / .07); }
+  .prompt:focus-within { border-color: #648773; }
+  #prompt { flex: 1; width: 0; min-height: 43px; max-height: 176px; resize: none; border: 0; background: transparent; padding: 9px 5px 5px; outline: none; }
+  .send { flex: none; display: grid; place-items: center; min-width: 42px; height: 42px; border: 0; border-radius: 13px; background: var(--green); color: white; font-size: 21px; }
+  .send:hover:not(:disabled) { background: #18432e; }
+  #status { margin: 8px 4px 0; font-size: 13px; color: var(--error); }
+  #status:empty { display: none; }
+  dialog { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 16px; }
+  dialog::backdrop { background: rgb(26 36 31 / .23); }
+  #settings { margin: 74px 22px auto auto; width: min(360px, calc(100vw - 28px)); max-height: calc(var(--app-height, 100dvh) - 90px); padding: 19px; }
+  .settings-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; }
+  .settings-head h2 { font-size: 18px; margin: 0; }
+  .fields { display: grid; gap: 13px; }
+  .fields label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+  .fields small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .fields input, .fields select, .fields textarea { padding: 7px 9px; background: var(--canvas); border: 1px solid var(--line); border-radius: 8px; width: 100%; min-width: 0; }
+  .fields textarea { resize: vertical; }
+  .drawer-backdrop { display: none; }
+  @media (pointer: coarse) {
+    .button, .model, .search { min-height: 44px; }
+    .search, .model, .fields input, .fields select, .fields textarea { font-size: 16px; }
+    .thread { min-height: 44px; }
+    .send { min-width: 44px; height: 44px; }
+  }
+  @media (display-mode: standalone), (pointer: coarse) {
+    .app {
+      padding-top: env(safe-area-inset-top);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    #sidebar { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+    #composer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    #sidebar.drawer-open {
+      top: env(safe-area-inset-top);
+      left: env(safe-area-inset-left);
+    }
+    #settings { margin-top: calc(74px + env(safe-area-inset-top)); }
+  }
+  @media (max-width: 650px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    #sidebar { display: none; }
+    #sidebar.drawer-open { display: flex; position: fixed; inset: 0 auto 0 0; width: min(84vw, 285px); z-index: 4; }
+    .drawer-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 3; background: rgb(26 36 31 / .28); border: 0; }
+    #toggle-history { display: inline-block; padding-inline: 9px; }
+    header { padding: 10px; gap: 6px; }
+    .model { padding-left: 5px; }
+    #open-settings { padding-inline: 7px; }
+    #feed { padding-inline: 14px; }
+    #composer { padding: 8px 12px max(12px, env(safe-area-inset-bottom)); }
+    #settings { margin: calc(60px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) auto auto; max-height: calc(var(--app-height, 100dvh) - 75px - env(safe-area-inset-top)); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" aria-label="Historique">
+    <div class="brand"><span class="mark" aria-hidden="true">M</span>MuseBrain</div>
+    <div class="actions">
+      <button class="button new" id="new" type="button"><span aria-hidden="true">＋</span> Nouvelle conversation</button>
+      <input class="search" id="search" type="search" aria-label="Rechercher dans l’historique" placeholder="Rechercher dans l’historique">
+    </div>
+    <section class="history" aria-labelledby="history-title">
+      <h2 id="history-title">Historique</h2>
+      <div id="threads"></div>
+    </section>
+  </aside>
+  <button class="drawer-backdrop" id="drawer-backdrop" type="button" aria-label="Fermer l’historique" hidden></button>
+  <main>
+    <header>
+      <div class="header-left">
+        <button id="toggle-history" class="button" type="button" aria-label="Ouvrir l’historique" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <select id="model" class="model" aria-label="Modèle Muse"></select>
+      </div>
+      <button class="button" id="open-settings" type="button" aria-haspopup="dialog">Paramètres</button>
+    </header>
+    <section class="workspace empty" id="workspace">
+      <div id="feed">
+        <h1 class="welcome" id="welcome">Que souhaitez-vous explorer ?</h1>
+        <div id="messages" role="log" aria-label="Conversation"></div>
+      </div>
+      <form id="composer" autocomplete="off">
+        <div class="prompt">
+          <textarea id="prompt" rows="1" aria-label="Votre message" placeholder="Écrivez votre question…"></textarea>
+          <button class="send" id="send" type="submit" aria-label="Envoyer" title="Envoyer">↑</button>
+          <button class="send" id="stop" type="button" aria-label="Arrêter la génération" title="Arrêter la génération" hidden>■</button>
+        </div>
+        <p id="status" role="status"></p>
+      </form>
+    </section>
+  </main>
+</div>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog" class="settings-head">
+    <h2 id="settings-title">Paramètres</h2>
+    <button class="button" type="submit">Fermer</button>
+  </form>
+  <div class="fields">
+    <label>Clé API OpenRouter
+      <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-v1-…">
+      <small>À ressaisir après fermeture ou rechargement de la page.</small>
+    </label>
+    <label>Température
+      <input id="temperature" type="number" min="0" max="2" step="0.05" placeholder="Valeur du modèle">
+    </label>
+    <label>Limite de génération (tokens)
+      <input id="max_tokens" type="number" min="1" step="1" placeholder="Valeur du modèle">
+      <small>Le raisonnement peut consommer une partie de ce maximum.</small>
+    </label>
+    <label>Effort de raisonnement
+      <select id="reasoning">
+        <option value="">Valeur du modèle</option>
+        <option value="low">Faible</option>
+        <option value="medium">Moyen</option>
+        <option value="high">Élevé</option>
+      </select>
+    </label>
+    <label>Instruction système
+      <textarea id="system" rows="3" placeholder="Facultatif"></textarea>
+    </label>
+  </div>
+</dialog>
+<script>
+'use strict';
+
+const api = 'https://openrouter.ai/api/v1';
+const storageKey = 'musebrain.v1';
+const defaultModel = 'meta/muse-ember-1.1';
+const fallbackNames = {
+  'meta/muse-ember-1.1': 'Muse Ember 1.1',
+  'meta/muse-ember': 'Muse Ember',
+  'meta/muse-glimmer-1.5': 'Muse Glimmer 1.5',
+  'meta/muse-glimmer-1.5:tee': 'Muse Glimmer 1.5 (TEE)',
+  'meta/muse-glimmer-30b': 'Muse Glimmer 30B',
+  'meta/muse-spark-1.3': 'Muse Spark 1.3',
+  'meta/muse-spark-1.2': 'Muse Spark 1.2',
+  'meta/muse-spark-1.1': 'Muse Spark 1.1',
+  'meta/muse-spark-open': 'Muse Spark Open',
+  'meta/muse-wonder': 'Muse Wonder'
+};
+let models = Object.entries(fallbackNames).map(([id, name]) => ({ id, name }));
+const $ = id => document.getElementById(id);
+const input = $('prompt');
+const chooseModel = $('model');
+const dialog = $('settings');
+
+let saved;
+try {
+  saved = JSON.parse(localStorage.getItem(storageKey));
+} catch {
+  saved = null;
+}
+const threads = Array.isArray(saved?.threads) ? saved.threads : [];
+const preferences = saved?.preferences ?? {};
+let currentId = saved?.currentId ?? null;
+let idleModel = saved?.idleModel ?? defaultModel;
+let running = null;
+let storageFailed = false;
+
+const current = () => threads.find(thread => thread.id === currentId);
+const selected = () => current()?.model ?? idleModel;
+const activeModel = () => models.find(model => model.id === selected()) ?? models[0];
+const modelName = id => models.find(model => model.id === id)?.name ?? fallbackNames[id] ?? id;
+const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+function status(message = '') {
+  $('status').textContent = message || (storageFailed ? 'L’historique ne peut pas être enregistré dans ce navigateur.' : '');
+}
+
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({ threads, preferences, currentId, idleModel }));
+    storageFailed = false;
+  } catch {
+    storageFailed = true;
+    if (!$('status').textContent) status();
+  }
+}
+
+function updateControls() {
+  $('send').disabled = !input.value.trim();
+  $('send').hidden = Boolean(running);
+  $('stop').hidden = !running;
+  $('new').disabled = Boolean(running);
+  chooseModel.disabled = Boolean(running);
+}
+
+function renderModels() {
+  chooseModel.replaceChildren(...models.map(model => new Option(model.name, model.id)));
+  chooseModel.value = activeModel().id;
+}
+
+async function refreshModels() {
+  try {
+    const query = 'q=muse&input_modalities=text&output_modalities=text&endpoints=%2Fapi%2Fv1%2Fchat%2Fcompletions';
+    const response = await fetch(api + '/models?' + query, {
+      signal: AbortSignal.timeout(7000)
+    });
+    if (!response.ok) return;
+    const { data } = await response.json();
+    const available = data.filter(model =>
+      /^meta\/muse-[\w.:-]+$/.test(model.id) &&
+      !model.id.endsWith(':batch') &&
+      model.architecture?.input_modalities?.includes('text') &&
+      model.architecture?.output_modalities?.includes('text')
+    );
+    if (!available.length) return;
+    models = available.map(model => ({
+      id: model.id, name: model.name.replace(/^Meta:\s*/i, ''),
+      parameters: model.supported_parameters,
+      limit: model.top_provider?.max_completion_tokens
+    }));
+    renderModels();
+    renderSettings();
+  } catch {
+    // The verified snapshot remains available if the catalog cannot be loaded.
+  }
+}
+
+const controls = ['temperature', 'max_tokens', 'reasoning', 'system'];
+
+function renderSettings() {
+  const model = activeModel();
+  const values = preferences[model.id] ?? {};
+  for (const name of controls) {
+    const field = $(name);
+    field.value = values[name] ?? '';
+    field.disabled = name !== 'system' && Array.isArray(model.parameters) &&
+      !model.parameters.includes(name);
+    if (name === 'max_tokens') {
+      if (model.limit > 0) field.max = model.limit;
+      else field.removeAttribute('max');
+    }
+  }
+}
+
+function openSettings(focusKey = false) {
+  renderSettings();
+  if (!dialog.open) dialog.showModal();
+  if (focusKey) $('api-key').focus();
+}
+
+for (const name of controls) {
+  $(name).addEventListener('change', event => {
+    const field = event.target;
+    if (!field.reportValidity()) return;
+    const values = preferences[activeModel().id] ??= {};
+    values[name] = field.type === 'number' && field.value !== '' ? field.valueAsNumber : field.value.trim();
+    persist();
+  });
+}
+
+function resizePrompt() {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 176) + 'px';
+}
+
+function renderHistory() {
+  const query = normalize($('search').value.trim());
+  const matches = threads.filter(thread =>
+    !query || normalize(thread.title).includes(query) ||
+      thread.messages.some(message => normalize(message.content).includes(query))
+  ).sort((first, second) => second.updated - first.updated);
+
+  $('threads').replaceChildren();
+  if (!matches.length) {
+    const hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = query ? 'Aucune conversation trouvée.' : 'Aucune conversation.';
+    $('threads').append(hint);
+  }
+  for (const thread of matches) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'thread';
+    button.textContent = thread.title;
+    button.title = thread.title;
+    button.disabled = Boolean(running);
+    if (thread.id === currentId) button.setAttribute('aria-current', 'true');
+    button.addEventListener('click', () => switchTo(thread.id));
+    $('threads').append(button);
+  }
+}
+
+function addMessage(message) {
+  const item = document.createElement('article');
+  item.className = 'message ' + message.role;
+  const label = document.createElement('h2');
+  label.textContent = message.role === 'user' ? 'Vous' : modelName(message.model);
+  const body = document.createElement('p');
+  body.textContent = message.content;
+  item.append(label, body);
+  $('messages').append(item);
+  return body;
+}
+
+function bottom() {
+  const feed = $('feed');
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function showConversation() {
+  const messages = current()?.messages ?? [];
+  $('workspace').classList.toggle('empty', !messages.length);
+  $('welcome').hidden = Boolean(messages.length);
+  $('messages').replaceChildren();
+  messages.forEach(addMessage);
+  bottom();
+}
+
+function drawer(open) {
+  if (open && !matchMedia('(max-width: 650px)').matches) return;
+  $('sidebar').classList.toggle('drawer-open', open);
+  $('drawer-backdrop').hidden = !open;
+  $('toggle-history').setAttribute('aria-expanded', String(open));
+  $('toggle-history').setAttribute('aria-label', open ? 'Fermer l’historique' : 'Ouvrir l’historique');
+  if (open) $('search').focus();
+}
+
+function switchTo(id) {
+  if (running) return;
+  if (!id) idleModel = activeModel().id;
+  currentId = id;
+  input.value = '';
+  resizePrompt();
+  status();
+  drawer(false);
+  renderModels();
+  renderHistory();
+  showConversation();
+  updateControls();
+  persist();
+  input.focus();
+}
+
+async function streamReply(response, onText) {
+  if (!response.ok) {
+    const details = await response.json().catch(() => null);
+    throw new Error(details?.error?.message || 'Requête refusée par OpenRouter (' + response.status + ').');
+  }
+
+  if (!response.headers.get('content-type')?.includes('text/event-stream')) {
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message || 'Erreur OpenRouter.');
+    const choice = data.choices?.[0];
+    if (typeof choice?.message?.content === 'string') onText(choice.message.content);
+    return choice?.finish_reason;
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let reason;
+  let eventData = [];
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += done ? decoder.decode() + '\n\n' : decoder.decode(value, { stream: true });
+      let newline;
+      while ((newline = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, newline).replace(/\r$/, '');
+        buffer = buffer.slice(newline + 1);
+        if (line.startsWith('data:')) eventData.push(line.slice(5).trimStart());
+        if (line !== '' || !eventData.length) continue;
+        const payload = eventData.join('\n');
+        eventData = [];
+        if (payload === '[DONE]') return reason;
+        const chunk = JSON.parse(payload);
+        const choice = chunk.choices?.[0];
+        if (chunk.error || choice?.error || choice?.finish_reason === 'error') {
+          throw new Error(chunk.error?.message || choice?.error?.message || 'OpenRouter a interrompu la génération.');
+        }
+        if (typeof choice?.delta?.content === 'string') onText(choice.delta.content);
+        if (choice?.finish_reason) reason = choice.finish_reason;
+      }
+      if (done) {
+        if (!reason) throw new Error('La connexion a été interrompue pendant la génération.');
+        return reason;
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
+async function send() {
+  const prompt = input.value.trim();
+  if (!prompt || running) return;
+  const key = $('api-key').value.trim();
+  if (!key) {
+    openSettings(true);
+    return;
+  }
+
+  const model = activeModel();
+  const settings = preferences[model.id] ?? {};
+  const supports = name => !Array.isArray(model.parameters) || model.parameters.includes(name);
+  const body = { model: model.id, stream: true, messages: [] };
+  if (settings.system) body.messages.push({ role: 'system', content: settings.system });
+  if (supports('temperature') && typeof settings.temperature === 'number') body.temperature = settings.temperature;
+  if (supports('max_tokens') && typeof settings.max_tokens === 'number') {
+    body.max_tokens = model.limit > 0 ? Math.min(model.limit, settings.max_tokens) : settings.max_tokens;
+  }
+  if (supports('reasoning')) {
+    body.reasoning = { exclude: true };
+    if (settings.reasoning) body.reasoning.effort = settings.reasoning;
+  }
+
+  let thread = current();
+  const isNew = !thread;
+  if (isNew) {
+    const title = prompt.replace(/\s+/g, ' ');
+    thread = {
+      id: crypto.randomUUID(), model: model.id, updated: Date.now(),
+      title: title.length > 56 ? title.slice(0, 55) + '…' : title, messages: []
+    };
+    threads.push(thread);
+    currentId = thread.id;
+  }
+  thread.model = model.id;
+  body.messages.push(...thread.messages.map(({ role, content }) => ({ role, content })));
+  body.messages.push({ role: 'user', content: prompt });
+  const reply = { role: 'assistant', content: '', model: model.id };
+  thread.messages.push({ role: 'user', content: prompt });
+  thread.updated = Date.now();
+
+  const controller = new AbortController();
+  running = controller;
+  input.value = '';
+  resizePrompt();
+  status();
+  updateControls();
+  renderHistory();
+  showConversation();
+  const output = addMessage({ ...reply, content: 'Réponse en cours…' });
+  bottom();
+
+  let notice = '';
+  try {
+    const response = await fetch(api + '/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: controller.signal
+    });
+    const finish = await streamReply(response, text => {
+      const feed = $('feed');
+      const follow = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 75;
+      reply.content += text;
+      output.textContent = reply.content;
+      if (follow) bottom();
+    });
+    if (finish === 'length') notice = 'Limite de génération atteinte. Vous pouvez l’augmenter dans Paramètres.';
+    else if (!reply.content.trim()) notice = 'Le modèle n’a renvoyé aucun texte.';
+  } catch (error) {
+    notice = controller.signal.aborted ? 'Génération arrêtée.' :
+      error instanceof TypeError ? 'Connexion à OpenRouter indisponible.' :
+      String(error.message || 'Erreur OpenRouter.').split(key).join('[clé masquée]');
+  } finally {
+    if (reply.content.trim()) {
+      thread.messages.push(reply);
+    } else {
+      thread.messages.pop();
+      if (isNew) {
+        threads.splice(threads.indexOf(thread), 1);
+        currentId = null;
+      }
+      if (!input.value) input.value = prompt;
+      showConversation();
+      resizePrompt();
+    }
+    running = null;
+    persist();
+    status(notice);
+    updateControls();
+    renderHistory();
+  }
+}
+
+chooseModel.addEventListener('change', () => {
+  const thread = current();
+  if (thread) thread.model = chooseModel.value;
+  idleModel = chooseModel.value;
+  renderSettings();
+  persist();
+});
+$('search').addEventListener('input', renderHistory);
+$('new').addEventListener('click', () => switchTo(null));
+$('open-settings').addEventListener('click', () => openSettings());
+$('toggle-history').addEventListener('click', () => drawer(!$('sidebar').classList.contains('drawer-open')));
+$('drawer-backdrop').addEventListener('click', () => {
+  drawer(false);
+  $('toggle-history').focus();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && $('sidebar').classList.contains('drawer-open')) {
+    drawer(false);
+    $('toggle-history').focus();
+  }
+});
+$('stop').addEventListener('click', () => running?.abort());
+$('composer').addEventListener('submit', event => {
+  event.preventDefault();
+  void send();
+});
+input.addEventListener('input', () => {
+  resizePrompt();
+  updateControls();
+});
+input.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    void send();
+  }
+});
+
+// Safari overlays its keyboard on the layout viewport.
+const viewport = window.visualViewport;
+if (viewport && matchMedia('(pointer: coarse)').matches) {
+  function fitVisibleViewport() {
+    if (viewport.scale !== 1) return;
+    document.documentElement.style.setProperty('--app-height', Math.floor(viewport.height) + 'px');
+  }
+  viewport.addEventListener('resize', fitVisibleViewport);
+  fitVisibleViewport();
+}
+
+renderModels();
+renderHistory();
+showConversation();
+updateControls();
+void refreshModels();
+</script>
+</body>
+</html>

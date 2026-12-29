@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content, viewport-fit=cover">
 <meta name="theme-color" content="#faf9f6">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./muse-180.png">
-<link rel="icon" href="./muse-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./muse-180.png?v=musechat">
+<link rel="icon" href="./muse-192.png?v=musechat" type="image/png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://openrouter.ai; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>MuseBrain</title>
+<meta name="apple-mobile-web-app-title" content="MuseChat">
+<title>MuseChat</title>
 <style>
   :root {
     color-scheme: light;
@@ -28,7 +29,7 @@
   .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: var(--app-height, 100dvh); }
   #sidebar { min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 25px 17px 18px; background: var(--side); border-right: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: 10px; padding: 0 7px; font-size: 19px; font-weight: 720; letter-spacing: -.05em; }
-  .mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--green); color: #fff; font: bold 18px Georgia, serif; }
+  .mark { width: 32px; height: 32px; border-radius: 9px; }
   .actions { display: grid; gap: 10px; }
   .button, .model { min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); padding: 7px 12px; font-size: 14px; }
   .button:hover:not(:disabled), .model:hover { background: var(--hover); }
@@ -76,8 +77,8 @@
   .fields small { font-size: 12px; font-weight: 400; color: var(--muted); }
   .fields input, .fields select, .fields textarea { padding: 7px 9px; background: var(--canvas); border: 1px solid var(--line); border-radius: 8px; width: 100%; min-width: 0; }
   .fields textarea { resize: vertical; }
-  .fields .remember-key { display: flex; align-items: center; gap: 8px; min-height: 32px; }
-  .fields .remember-key input { width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
+  .fields .check-setting { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  .fields .check-setting input { width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
   #key-storage-status:empty { display: none; }
   .drawer-backdrop { display: none; }
   @media (pointer: coarse) {
@@ -118,7 +119,7 @@
 <body>
 <div class="app">
   <aside id="sidebar" aria-label="Historique">
-    <div class="brand"><span class="mark" aria-hidden="true">M</span>MuseBrain</div>
+    <div class="brand"><img class="mark" src="./muse-192.png?v=musechat" alt="">MuseChat</div>
     <div class="actions">
       <button class="button new" id="new" type="button"><span aria-hidden="true">＋</span> Nouvelle conversation</button>
       <input class="search" id="search" type="search" aria-label="Rechercher dans l’historique" placeholder="Rechercher dans l’historique">
@@ -162,7 +163,7 @@
     <label>Clé API OpenRouter
       <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-v1-…">
     </label>
-    <label class="remember-key">
+    <label class="check-setting">
       <input id="remember-key" type="checkbox">
       <span>Mémoriser la clé dans ce navigateur</span>
     </label>
@@ -182,6 +183,10 @@
         <option value="high">Élevé</option>
       </select>
     </label>
+    <label class="check-setting">
+      <input id="professional-layout" type="checkbox">
+      <span>Mise en page professionnelle</span>
+    </label>
     <label>Instruction système
       <textarea id="system" rows="3" placeholder="Facultatif"></textarea>
     </label>
@@ -194,6 +199,11 @@ const api = 'https://openrouter.ai/api/v1';
 const storageKey = 'musebrain.v1';
 const keyStorageName = 'musebrain.openrouter-key';
 const defaultModel = 'meta/muse-ember-1.1';
+const professionalLayout = [
+  'Présente la réponse dans un style clair, sobre et professionnel. Utilise la langue demandée et commence directement par la réponse utile.',
+  'Adapte la structure à la longueur et à la demande. Pour un développement, utilise des titres courts sur des lignes distinctes et des paragraphes aérés. Réserve les listes aux énumérations, les listes numérotées aux étapes et les comparaisons structurées aux différences utiles.',
+  'Pour cette présentation, écris en texte simple, sans syntaxe Markdown, LaTeX ou HTML. Utilise des caractères Unicode pour les formules chimiques, les indices et les exposants, par exemple H₂O, Ca²⁺ et OH⁻. Respecte un format de sortie explicitement demandé.'
+].join(' ');
 const fallbackNames = {
   'meta/muse-ember-1.1': 'Muse Ember 1.1',
   'meta/muse-ember': 'Muse Ember',
@@ -316,6 +326,7 @@ const controls = ['temperature', 'max_tokens', 'reasoning', 'system'];
 function renderSettings() {
   const model = activeModel();
   const values = preferences[model.id] ?? {};
+  $('professional-layout').checked = values.professionalLayout !== false;
   for (const name of controls) {
     const field = $(name);
     field.value = values[name] ?? '';
@@ -333,6 +344,12 @@ function openSettings(focusKey = false) {
   if (!dialog.open) dialog.showModal();
   if (focusKey) keyInput.focus();
 }
+
+$('professional-layout').addEventListener('change', event => {
+  const values = preferences[activeModel().id] ??= {};
+  values.professionalLayout = event.target.checked;
+  persist();
+});
 
 for (const name of controls) {
   $(name).addEventListener('change', event => {
@@ -491,7 +508,10 @@ async function send() {
   const settings = preferences[model.id] ?? {};
   const supports = name => !Array.isArray(model.parameters) || model.parameters.includes(name);
   const body = { model: model.id, stream: true, messages: [] };
-  if (settings.system) body.messages.push({ role: 'system', content: settings.system });
+  const instructions = [];
+  if (settings.professionalLayout !== false) instructions.push(professionalLayout);
+  if (settings.system) instructions.push(settings.system);
+  if (instructions.length) body.messages.push({ role: 'system', content: instructions.join('\n\n') });
   if (supports('temperature') && typeof settings.temperature === 'number') body.temperature = settings.temperature;
   if (supports('max_tokens') && typeof settings.max_tokens === 'number') {
     body.max_tokens = model.limit > 0 ? Math.min(model.limit, settings.max_tokens) : settings.max_tokens;

@@ -76,6 +76,9 @@
   .fields small { font-size: 12px; font-weight: 400; color: var(--muted); }
   .fields input, .fields select, .fields textarea { padding: 7px 9px; background: var(--canvas); border: 1px solid var(--line); border-radius: 8px; width: 100%; min-width: 0; }
   .fields textarea { resize: vertical; }
+  .fields .remember-key { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  .fields .remember-key input { width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
+  #key-storage-status:empty { display: none; }
   .drawer-backdrop { display: none; }
   @media (pointer: coarse) {
     .button, .model, .search { min-height: 44px; }
@@ -158,8 +161,12 @@
   <div class="fields">
     <label>Clé API OpenRouter
       <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-v1-…">
-      <small>À ressaisir après fermeture ou rechargement de la page.</small>
     </label>
+    <label class="remember-key">
+      <input id="remember-key" type="checkbox">
+      <span>Mémoriser la clé dans ce navigateur</span>
+    </label>
+    <small id="key-storage-status" role="status"></small>
     <label>Température
       <input id="temperature" type="number" min="0" max="2" step="0.05" placeholder="Valeur du modèle">
     </label>
@@ -185,6 +192,7 @@
 
 const api = 'https://openrouter.ai/api/v1';
 const storageKey = 'musebrain.v1';
+const keyStorageName = 'musebrain.openrouter-key';
 const defaultModel = 'meta/muse-ember-1.1';
 const fallbackNames = {
   'meta/muse-ember-1.1': 'Muse Ember 1.1',
@@ -203,6 +211,32 @@ const $ = id => document.getElementById(id);
 const input = $('prompt');
 const chooseModel = $('model');
 const dialog = $('settings');
+const keyInput = $('api-key');
+const rememberKey = $('remember-key');
+const keyStorageStatus = $('key-storage-status');
+
+try {
+  keyInput.value = localStorage.getItem(keyStorageName) ?? '';
+  rememberKey.checked = Boolean(keyInput.value);
+} catch {
+  // Browser storage may be unavailable.
+}
+
+function saveKeyPreference() {
+  const key = keyInput.value.trim();
+  try {
+    if (rememberKey.checked && key) localStorage.setItem(keyStorageName, key);
+    else localStorage.removeItem(keyStorageName);
+    keyStorageStatus.textContent = '';
+  } catch {
+    keyStorageStatus.textContent = rememberKey.checked
+      ? 'Ce navigateur ne permet pas de mémoriser la clé.'
+      : 'La suppression de la clé enregistrée a échoué.';
+  }
+}
+
+keyInput.addEventListener('change', saveKeyPreference);
+rememberKey.addEventListener('change', saveKeyPreference);
 
 let saved;
 try {
@@ -279,16 +313,12 @@ async function refreshModels() {
 
 const controls = ['temperature', 'max_tokens', 'reasoning', 'system'];
 
-function reasoningEffort(modelId) {
-  return preferences[modelId]?.reasoning ?? (modelId === defaultModel ? 'low' : '');
-}
-
 function renderSettings() {
   const model = activeModel();
   const values = preferences[model.id] ?? {};
   for (const name of controls) {
     const field = $(name);
-    field.value = name === 'reasoning' ? reasoningEffort(model.id) : values[name] ?? '';
+    field.value = values[name] ?? '';
     field.disabled = name !== 'system' && Array.isArray(model.parameters) &&
       !model.parameters.includes(name);
     if (name === 'max_tokens') {
@@ -301,7 +331,7 @@ function renderSettings() {
 function openSettings(focusKey = false) {
   renderSettings();
   if (!dialog.open) dialog.showModal();
-  if (focusKey) $('api-key').focus();
+  if (focusKey) keyInput.focus();
 }
 
 for (const name of controls) {
@@ -451,7 +481,7 @@ async function streamReply(response, onText) {
 async function send() {
   const prompt = input.value.trim();
   if (!prompt || running) return;
-  const key = $('api-key').value.trim();
+  const key = keyInput.value.trim();
   if (!key) {
     openSettings(true);
     return;
@@ -468,8 +498,7 @@ async function send() {
   }
   if (supports('reasoning')) {
     body.reasoning = { exclude: true };
-    const effort = reasoningEffort(model.id);
-    if (effort) body.reasoning.effort = effort;
+    if (settings.reasoning) body.reasoning.effort = settings.reasoning;
   }
 
   let thread = current();

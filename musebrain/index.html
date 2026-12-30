@@ -123,6 +123,23 @@
   }
   .prompt:focus-within { border-color: var(--green); }
   #prompt { flex: 1; width: 0; min-height: 43px; max-height: 176px; resize: none; border: 0; background: transparent; padding: 9px 5px 5px; outline: none; }
+  #prompt { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
+  @supports (field-sizing: content) {
+    #prompt { field-sizing: content; }
+  }
+  @media (any-pointer: coarse) {
+    .app { position: fixed; inset: var(--app-top, 0px) 0 auto; grid-template-rows: minmax(0, 1fr); }
+    #feed { overscroll-behavior-y: contain; }
+    #composer { min-width: 0; }
+    #prompt { max-height: clamp(48px, calc(var(--app-height, 100dvh) - 235px), 176px); }
+    .compact-input .workspace.empty { padding-bottom: 0; }
+    .compact-input .workspace.empty #feed { display: none; }
+    .compact-input #feed { padding-block: 0; }
+    .compact-input #composer { padding-block: 4px; }
+    .compact-input .composer-options { margin-top: 2px; }
+    .compact-input header { padding-block: 3px; min-height: 0; }
+    .compact-input #status { max-height: 2.8em; overflow-y: auto; }
+  }
   .send { flex: none; display: grid; place-items: center; min-width: 42px; height: 42px; border: 0; border-radius: 13px; background: var(--green); color: var(--green-ink); font-size: 21px; font-weight: 650; }
   .send:hover:not(:disabled) { background: var(--green-hover); }
   .composer-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin: 8px 4px 0; }
@@ -256,9 +273,9 @@
           </button>
         </div>
       </div>
-      <form id="composer" autocomplete="off">
+      <form id="composer">
         <div class="prompt">
-          <textarea id="prompt" rows="1" aria-label="Votre message" placeholder="Écrivez votre question…"></textarea>
+          <textarea id="prompt" rows="1" lang="fr" spellcheck="true" autocorrect="on" autocapitalize="sentences" autocomplete="on" aria-label="Votre message" placeholder="Écrivez votre question…"></textarea>
           <button class="send" id="send" type="submit" aria-label="Envoyer" title="Envoyer">↑</button>
           <button class="send" id="stop" type="button" aria-label="Arrêter la génération" title="Arrêter la génération" hidden>■</button>
         </div>
@@ -520,6 +537,7 @@ for (const name of controls) {
 }
 
 function resizePrompt() {
+  if (CSS.supports('field-sizing: content')) return;
   input.style.height = 'auto';
   input.style.height = Math.min(input.scrollHeight, 176) + 'px';
 }
@@ -1014,7 +1032,7 @@ input.addEventListener('input', () => {
   updateControls();
 });
 input.addEventListener('keydown', event => {
-  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
     event.preventDefault();
     void send();
   }
@@ -1435,14 +1453,32 @@ function startHistorySync() {
 
 document.addEventListener('DOMContentLoaded', startHistorySync);
 
-// Safari overlays its keyboard on the layout viewport.
+// A touch keyboard can pan the visual viewport as well as shrink it.
 const viewport = window.visualViewport;
-if (viewport && matchMedia('(pointer: coarse)').matches) {
+if (viewport && matchMedia('(any-pointer: coarse)').matches) {
+  const root = document.documentElement;
+  let pendingFit = false;
   function fitVisibleViewport() {
-    if (viewport.scale !== 1) return;
-    document.documentElement.style.setProperty('--app-height', Math.floor(viewport.height) + 'px');
+    pendingFit = false;
+    if (Math.abs(viewport.scale - 1) > 0.01 || viewport.height <= 0) return;
+    const height = Math.floor(viewport.height);
+    const top = Math.max(0, Math.round(viewport.offsetTop));
+    const follow = nearBottom();
+    root.style.setProperty('--app-height', height + 'px');
+    root.style.setProperty('--app-top', top + 'px');
+    root.classList.toggle('compact-input', height < 420);
+    if (follow) bottom();
   }
-  viewport.addEventListener('resize', fitVisibleViewport);
+  function queueFit() {
+    if (pendingFit) return;
+    pendingFit = true;
+    requestAnimationFrame(fitVisibleViewport);
+  }
+  viewport.addEventListener('resize', queueFit);
+  viewport.addEventListener('scroll', queueFit);
+  window.addEventListener('pageshow', queueFit);
+  input.addEventListener('focus', queueFit);
+  input.addEventListener('blur', queueFit);
   fitVisibleViewport();
 }
 

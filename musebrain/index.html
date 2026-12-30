@@ -96,6 +96,7 @@
   .assistant h2 { color: var(--green); margin-bottom: 8px; font-weight: 650; }
   .assistant p { font-size: 17px; line-height: 1.67; }
   .assistant .reply-title { font-weight: 720; color: var(--ink); }
+  .usage { font-size: 11px; color: #999; margin-top: 5px; }
   .reply-actions {
     max-width: var(--chat-width); margin: 15px auto 0; padding-top: 6px;
     border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 4px;
@@ -789,6 +790,26 @@ function appendWebSources(item, message) {
   item.append(section);
 }
 
+const usageRows = new WeakMap();
+function displayUsage(item, message) {
+  const u = message.usage;
+  if (!u) return;
+  let row = usageRows.get(message);
+  if (item) {
+    row = document.createElement('div');
+    row.className = 'usage';
+    item.append(row);
+    usageRows.set(message, row);
+  }
+  if (!row) return;
+  const details = [(u.input ?? '—') + ' entrée', (u.output ?? '—') + ' sortie'];
+  if (u.limit && u.output != null) details.push(Math.round(100 * u.output / u.limit) + ' % du plafond');
+  const cost = costAmount(u.cost);
+  details.push(cost === null ? 'coût inconnu' : '$' + cost.toFixed(5));
+  details.push(message.content.trim().split(/\s+/).filter(Boolean).length + ' mots');
+  row.textContent = details.join(' · ');
+}
+
 function addMessage(message) {
   const item = document.createElement('article');
   item.className = 'message ' + message.role;
@@ -814,6 +835,7 @@ function addMessage(message) {
   }
   item.append(label, body);
   if (message.role === 'assistant' && (message.sources?.length || message.webSearches)) appendWebSources(item, message);
+  if (message.role === 'assistant') displayUsage(item, message);
   $('messages').append(item);
   return body;
 }
@@ -1058,6 +1080,8 @@ async function send({ retry = false } = {}) {
     }, (annotations, usage, id) => {
       collectWebSources(reply, annotations, usage);
       if (!billing.id && typeof id === 'string') billing.id = id;
+      billing.input = costAmount(usage?.prompt_tokens) ?? billing.input;
+      billing.output = costAmount(usage?.completion_tokens) ?? billing.output;
       const amount = costAmount(usage?.cost);
       if (amount !== null) billing.amount = amount;
     });
@@ -1070,6 +1094,9 @@ async function send({ retry = false } = {}) {
       String(error.message || 'Erreur OpenRouter.').split(key).join('[clé masquée]');
   } finally {
     if (frame !== null) cancelAnimationFrame(frame);
+    reply.usage = { input: billing.input, output: billing.output, limit: body.max_tokens, cost: billing.amount };
+    if (billing.id) reply.usage.id = billing.id;
+    billing.threadId = thread.id;
     void settleRequestCost(billing, key);
     if (retry) {
       if (finished && reply.content.trim()) {
@@ -1101,6 +1128,7 @@ async function send({ retry = false } = {}) {
     if (thread.messages.at(-1) === reply && (reply.sources?.length || reply.webSearches)) {
       appendWebSources(output.parentElement, reply);
     }
+    if (thread.messages.at(-1) === reply) displayUsage(output.parentElement, reply);
     updateControls();
     if (follow) bottom();
     renderHistory();
@@ -1278,6 +1306,8 @@ async function settleRequestCost(billing, key) {
         if (!response.ok) continue;
         const { data } = await response.json();
         billing.amount = costAmount(data?.total_cost);
+        billing.input ??= costAmount(data?.tokens_prompt);
+        billing.output ??= costAmount(data?.tokens_completion);
         if (billing.amount !== null) break;
       } catch {
         // A cancelled or interrupted request may take time to appear.
@@ -1285,6 +1315,19 @@ async function settleRequestCost(billing, key) {
     }
   }
   saveRequestCost(billing);
+  if (billing.id && billing.amount !== null && billing.scope === costScope()) {
+    const thread = threads.find(item => item.id === billing.threadId);
+    const message = thread?.messages.find(m => m.usage?.id === billing.id && m.usage.cost === null);
+    if (message) {
+      Object.assign(message.usage, { cost: billing.amount, input: billing.input, output: billing.output });
+      displayUsage(null, message);
+      if (historyUser) thread.dirty = true;
+      if (!running) {
+        persist();
+        scheduleHistorySync();
+      }
+    }
+  }
 }
 
 async function syncCosts() {
@@ -1414,6 +1457,7 @@ function sameMessages(first, second) {
     const sources = message.sources ?? [];
     const otherSources = other.sources ?? [];
     return message.role === other.role && message.content === other.content && message.model === other.model &&
+      ['id','cost','input','output','limit'].every(key => message.usage?.[key] === other.usage?.[key]) &&
       (message.webSearches ?? 0) === (other.webSearches ?? 0) &&
       sources.length === otherSources.length &&
       sources.every((source, i) => source.url === otherSources[i].url && source.title === otherSources[i].title);

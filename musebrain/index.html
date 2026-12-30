@@ -354,6 +354,7 @@
     </label>
     <label>Instruction système
       <textarea id="system" rows="3" placeholder="Facultatif"></textarea>
+      <small id="prompt-state" role="status">Sur cet appareil</small>
     </label>
     <section class="history-sync" aria-labelledby="history-sync-title">
       <h3 id="history-sync-title">Synchronisation de l’historique</h3>
@@ -601,11 +602,110 @@ async function refreshModels() {
   }
 }
 
-const controls = ['temperature', 'max_tokens', 'reasoning', 'system'];
+const controls = ['temperature', 'max_tokens', 'reasoning'];
+let promptAccount = null;
+let promptTimer;
+function systemText(id) {
+  return promptAccount ? promptAccount.rows[id]?.instruction ?? '' : preferences[id]?.system ?? '';
+}
+function showPromptState(message) {
+  $('prompt-state').textContent = message;
+}
+function cachePrompts(account) {
+  try { localStorage.setItem(account.key, JSON.stringify(account.rows)); } catch {}
+}
+function loadPrompts(user) {
+  clearTimeout(promptTimer);
+  promptAccount = null;
+  if (user) {
+    const key = storageKey + '.prompts.' + user.id;
+    let rows = {};
+    try { rows = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+    // Legacy device preferences have no timestamp. Seed once, never overwrite a cloud edit.
+    const marker = storageKey + '.promptMigration';
+    try {
+      if (!localStorage.getItem(marker)) {
+        for (const id of modelIds) {
+          const value = preferences[id]?.system;
+          if (!rows[id] && value) rows[id] = {model:id, instruction:value, edited_ms:0, pending:true};
+        }
+        localStorage.setItem(key, JSON.stringify(rows));
+        localStorage.setItem(marker, 'done');
+      }
+    } catch {}
+    promptAccount = {owner:user.id, key, rows, offset:0};
+    void syncPrompts();
+  } else showPromptState('Sur cet appareil');
+  $('system').value = systemText(activeModel().id);
+}
+async function syncPrompts() {
+  const account = promptAccount;
+  if (!account) return true;
+  if (account.task) {
+    const ok = await account.task;
+    if (account !== promptAccount || !ok) return false;
+    if (!Object.values(account.rows).some(row => row.pending)) return true;
+    return syncPrompts();
+  }
+  const edits = Object.values(account.rows).filter(row => row.pending);
+  const started = Date.now();
+  account.task = (async () => {
+    try {
+      const {data,error} = await historyClient.rpc('musechat_sync_prompts', {
+        owner_id:account.owner, edits:edits.map(({model,instruction,edited_ms}) => ({model,instruction,edited_ms}))
+      }).abortSignal(AbortSignal.timeout(4500));
+      if (error || !data || account !== promptAccount) throw Error();
+      account.offset = data.now_ms - Math.round((started + Date.now()) / 2);
+      for (const row of data.rows) {
+        const local = account.rows[row.model];
+        if (local?.pending && !edits.includes(local)) continue;
+        account.rows[row.model] = row;
+      }
+      cachePrompts(account);
+      const value = systemText(activeModel().id);
+      if ($('system').value !== value) $('system').value = value;
+      showPromptState(Object.values(account.rows).some(r => r.pending) ? 'Synchronisation…' : 'Synchronisé sur vos appareils');
+      return true;
+    } catch {
+      if (account === promptAccount) showPromptState('Synchronisation en attente · version locale');
+      return false;
+    }
+  })();
+  try { return await account.task; } finally { account.task = null; }
+}
+$('system').addEventListener('input', () => {
+  const id = activeModel().id;
+  const instruction = $('system').value;
+  const account = promptAccount;
+  if (!account) {
+    (preferences[id] ??= {}).system = instruction;
+    persist();
+    return;
+  }
+  const edited_ms = Math.max(Date.now() + account.offset, (account.rows[id]?.edited_ms ?? 0) + 1);
+  account.rows[id] = {model:id, instruction, edited_ms, pending:true};
+  cachePrompts(account);
+  showPromptState('Synchronisation…');
+  clearTimeout(promptTimer);
+  promptTimer = setTimeout(syncPrompts, 450);
+});
+dialog.addEventListener('close', () => {
+  clearTimeout(promptTimer);
+  if (promptAccount && Object.values(promptAccount.rows).some(r => r.pending)) void syncPrompts();
+});
+window.addEventListener('online', syncPrompts);
+window.addEventListener('focus', syncPrompts);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || promptAccount && Object.values(promptAccount.rows).some(r => r.pending)) void syncPrompts();
+});
+setInterval(() => {
+  if (!document.hidden && promptAccount && (dialog.open || Object.values(promptAccount.rows).some(r => r.pending))) void syncPrompts();
+}, 10000);
 
 function renderSettings() {
   const model = activeModel();
   const values = preferences[model.id] ?? {};
+  $('system').value = systemText(model.id);
   $('professional-layout').checked = values.professionalLayout !== false;
   for (const name of controls) {
     const field = $(name);
@@ -621,6 +721,7 @@ function renderSettings() {
 
 function openSettings(focusKey = false) {
   renderSettings();
+  void syncPrompts();
   cancelSpeech();
   if (!dialog.open) dialog.showModal();
   if (focusKey) keyInput.focus();
@@ -1004,13 +1105,13 @@ async function send({ retry = false } = {}) {
   const body = { model: model.id, stream: true, messages: [] };
   const instructions = [];
   if (settings.professionalLayout !== false) instructions.push(professionalLayout);
-  if (settings.system) instructions.push(settings.system);
+  const systemIndex = instructions.length;
   if (webEnabled.checked) {
     body.tools = [{ type: 'openrouter:web_search', parameters: { engine: 'exa', max_uses: 2, max_results: 4 } }];
     instructions.push('Utilise la recherche Web si la demande porte sur des faits récents, une vérification, des sources précises ou si l’utilisateur demande de chercher. Pour les questions scientifiques, privilégie les publications originales et les organismes de référence. Cite uniquement les sources effectivement consultées et indique si la recherche n’a pas donné de résultat fiable.');
   }
   instructions.push('Vise environ ' + responseLength.value + ' mots pour cette réponse. Si le dernier message fixe une autre longueur, suis cette demande.');
-  body.messages.push({ role: 'system', content: instructions.join('\n\n') });
+  body.messages.push({ role: 'system', content: '' });
   if (supports('temperature') && typeof settings.temperature === 'number') body.temperature = settings.temperature;
   if (supports('max_tokens') && typeof settings.max_tokens === 'number') {
     body.max_tokens = model.limit > 0 ? Math.min(model.limit, settings.max_tokens) : settings.max_tokens;
@@ -1067,6 +1168,10 @@ async function send({ retry = false } = {}) {
   let notice = '';
   let finished = false;
   try {
+    if (promptAccount && !await syncPrompts()) notice = 'Instruction système locale utilisée · synchronisation en attente.';
+    const instruction = systemText(model.id).trim();
+    if (instruction) instructions.splice(systemIndex, 0, instruction);
+    body.messages[0].content = instructions.join('\n\n');
     const response = await fetch(api + '/chat/completions', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
@@ -1424,6 +1529,7 @@ function useHistoryAccount(user) {
   threads = cached.threads;
   currentId = null;
   idleModel = defaultModel;
+  loadPrompts(user);
   renderHistoryAccount();
   renderModels();
   updateControls();
@@ -1632,7 +1738,7 @@ function startHistorySync() {
     scheduleHistorySync(0);
   });
 
-  $('history-refresh').addEventListener('click', () => scheduleHistorySync(0));
+  $('history-refresh').addEventListener('click', () => { void syncPrompts(); scheduleHistorySync(0); });
   window.addEventListener('online', () => {
     scheduleHistorySync(0);
     void syncCosts();

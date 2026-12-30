@@ -140,6 +140,17 @@
     .compact-input header { padding-block: 3px; min-height: 0; }
     .compact-input #status { max-height: 2.8em; overflow-y: auto; }
   }
+  .assistant p, .assistant p * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; cursor: text; }
+  .excerpt { float: right; background: transparent; color: var(--muted); border: none; font-size: 14px; padding: 8px; margin: -8px 0 0 8px; }
+  #extract { width: min(94vw, 740px); padding: 16px; }
+  #passage { width: 100%; height: min(58dvh, 560px); font: 18px/1.6 system-ui; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); resize: none; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  #copy-part { margin-top: 8px; }
+  #mic { display: grid; place-items: center; flex: none; width: 42px; height: 43px; padding: 0; border: none; border-radius: 50%; color: var(--green); background: transparent; }
+  #mic:hover { background: var(--hover); }
+  #mic[aria-pressed="true"] { color: #a62232; background: #ffe8ec; }
+  #mic[aria-pressed="true"] svg, #mic[aria-pressed="false"] span { display: none; }
+  #mic span { width: 14px; height: 14px; border-radius: 3px; background: currentColor; }
+  @media(max-width: 380px) { .prompt { gap: 3px; } }
   .send { flex: none; display: grid; place-items: center; min-width: 42px; height: 42px; border: 0; border-radius: 13px; background: var(--green); color: var(--green-ink); font-size: 21px; font-weight: 650; }
   .send:hover:not(:disabled) { background: var(--green-hover); }
   .composer-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin: 8px 4px 0; }
@@ -276,6 +287,9 @@
       <form id="composer">
         <div class="prompt">
           <textarea id="prompt" rows="1" lang="fr" spellcheck="true" autocorrect="on" autocapitalize="sentences" autocomplete="on" aria-label="Votre message" placeholder="Écrivez votre question…"></textarea>
+          <button type="button" id="mic" aria-pressed="false" aria-label="Dicter en français" title="Dicter en français">
+            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"/></svg><span aria-hidden="true"></span>
+          </button>
           <button class="send" id="send" type="submit" aria-label="Envoyer" title="Envoyer">↑</button>
           <button class="send" id="stop" type="button" aria-label="Arrêter la génération" title="Arrêter la génération" hidden>■</button>
         </div>
@@ -298,6 +312,12 @@
     </section>
   </main>
 </div>
+<dialog id="extract" aria-labelledby="extract-title">
+  <form method="dialog" class="settings-head"><h2 id="extract-title">Sélectionner un extrait</h2><button class="button">Fermer</button></form>
+  <textarea readonly id="passage" aria-label="Texte de la réponse" spellcheck="false"></textarea>
+  <button type="button" class="button" id="copy-part" disabled>Copier la sélection</button>
+  <span id="part-feedback" role="status"></span>
+</dialog>
 <dialog id="settings" aria-labelledby="settings-title">
   <form method="dialog" class="settings-head">
     <h2 id="settings-title">Paramètres</h2>
@@ -452,8 +472,92 @@ function persist() {
   }
 }
 
+const mic = $('mic');
+let speech = null;
+let useKeyboard = false;
+const keyboardHint = 'Touchez le micro du clavier pour dicter votre message.';
+function endSpeech(session, note = '') {
+  if (!session || session !== speech) return;
+  speech = null;
+  clearTimeout(session.timer);
+  mic.setAttribute('aria-pressed', 'false');
+  mic.setAttribute('aria-label', mic.title = 'Dicter en français');
+  status(note);
+  updateControls();
+}
+function cancelSpeech() {
+  if (!speech) return;
+  const session = speech;
+  endSpeech(session);
+  try { session.abort(); } catch {}
+}
+mic.addEventListener('click', () => {
+  if (speech) {
+    const active = speech;
+    active.timer ??= setTimeout(cancelSpeech, 4500);
+    try { active.stop(); } catch { cancelSpeech(); }
+    return;
+  }
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition || useKeyboard) {
+    input.focus();
+    status(keyboardHint);
+    return;
+  }
+  let session;
+  try {
+    session = new Recognition();
+    session.lang = 'fr-FR';
+    session.continuous = true;
+    session.interimResults = false;
+    let start = input.selectionStart, end = input.selectionEnd, next = 0;
+    session.onresult = event => {
+      if (speech !== session) return;
+      for (let i = next; i < event.results.length; i++) {
+        const result = event.results[i];
+        if (!result.isFinal) break;
+        next = i + 1;
+        const text = result[0].transcript.trim();
+        if (!text) continue;
+        const left = input.value.slice(0, start);
+        const right = input.value.slice(end);
+        const prefix = /[^\s’'(-]$/u.test(left) && !/^[.,…)]/.test(text) ? ' ' : '';
+        const suffix = /^[\p{L}\p{N}]/u.test(right) ? ' ' : '';
+        input.setRangeText(prefix + text + suffix, start, end, 'end');
+        start = end = input.selectionEnd;
+        resizePrompt();
+        input.scrollTop = input.scrollHeight;
+      }
+    };
+    session.onerror = e => {
+      if (speech !== session) return;
+      useKeyboard = ['not-allowed','service-not-allowed','language-not-supported'].includes(e.error);
+      endSpeech(session, e.error === 'no-speech' ? 'Aucune parole détectée. Réessayez.' :
+      (e.error === 'not-allowed' ? 'Accès au micro refusé. ' : 'Dictée indisponible. ') + keyboardHint);
+    };
+    session.onend = () => endSpeech(session);
+    speech = session;
+    mic.setAttribute('aria-pressed', 'true');
+    mic.setAttribute('aria-label', mic.title = 'Arrêter la dictée');
+    status('Dictée en cours…');
+    updateControls();
+    session.start();
+  } catch {
+    cancelSpeech();
+    input.focus();
+    status(keyboardHint);
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) cancelSpeech(); });
+window.addEventListener('pagehide', cancelSpeech);
+input.addEventListener('pointerdown', cancelSpeech);
+input.addEventListener('input', () => {
+  cancelSpeech();
+  if ($('status').textContent.endsWith(keyboardHint)) status();
+});
 function updateControls() {
-  $('send').disabled = !input.value.trim();
+  mic.disabled = Boolean(running);
+  $('send').disabled = Boolean(speech) || !input.value.trim();
   webEnabled.disabled = Boolean(running);
   $('send').hidden = Boolean(running);
   $('stop').hidden = !running;
@@ -516,6 +620,7 @@ function renderSettings() {
 
 function openSettings(focusKey = false) {
   renderSettings();
+  cancelSpeech();
   if (!dialog.open) dialog.showModal();
   if (focusKey) keyInput.focus();
 }
@@ -590,18 +695,45 @@ function replyParts(text) {
 
 function renderReplyText(body, text) {
   const parts = replyParts(text);
-  if (!parts.some(part => part.title)) {
-    body.textContent = text;
-    return;
-  }
-  body.replaceChildren(...parts.map(part => {
-    if (!part.title) return document.createTextNode(part.text);
-    const heading = document.createElement('strong');
-    heading.className = 'reply-title';
-    heading.textContent = part.text;
-    return heading;
-  }));
+  // Keep selection ranges anchored to existing text nodes as tokens arrive.
+  parts.forEach((part, i) => {
+    let node = body.childNodes[i];
+    if (!node || Boolean(part.title) !== (node.nodeName === 'STRONG')) {
+      const next = part.title ? document.createElement('strong') : document.createTextNode('');
+      if (part.title) next.className = 'reply-title';
+      if (node) node.replaceWith(next);
+      else body.append(next);
+      node = next;
+    }
+    const old = node.textContent;
+    if (old === part.text) return;
+    const leaf = part.title ? node.firstChild : node;
+    if (leaf && part.text.startsWith(old)) leaf.appendData(part.text.slice(old.length));
+    else node.textContent = part.text;
+  });
+  while (body.childNodes.length > parts.length) body.lastChild.remove();
 }
+
+const passage = $('passage');
+function updateExcerpt() {
+  $('copy-part').disabled = passage.selectionStart === passage.selectionEnd;
+  $('part-feedback').textContent = '';
+}
+for (const name of ['select','selectionchange','keyup','touchend']) passage.addEventListener(name, updateExcerpt);
+document.addEventListener('selectionchange', () => {
+  if (document.activeElement === passage) updateExcerpt();
+});
+$('copy-part').addEventListener('click', async () => {
+  const part = passage.value.slice(passage.selectionStart, passage.selectionEnd);
+  if (!part) return;
+  try {
+    await navigator.clipboard.writeText(part);
+    $('part-feedback').textContent = 'Extrait copié';
+  } catch {
+    $('part-feedback').textContent = 'Utilisez Copier dans le menu de sélection.';
+  }
+});
+$('extract').addEventListener('close', () => { passage.value = ''; });
 
 function sourceURL(value) {
   try {
@@ -665,6 +797,21 @@ function addMessage(message) {
   const body = document.createElement('p');
   if (message.role === 'assistant') renderReplyText(body, message.content);
   else body.textContent = message.content;
+  if (message.role === 'assistant') {
+    const extract = document.createElement('button');
+    extract.type = 'button';
+    extract.className = 'excerpt';
+    extract.textContent = 'Extrait';
+    extract.setAttribute('aria-haspopup', 'dialog');
+    extract.addEventListener('click', () => {
+      passage.value = body.textContent;
+      passage.setSelectionRange(0, 0);
+      updateExcerpt();
+      $('extract').showModal();
+      passage.scrollTop = 0;
+    });
+    item.append(extract);
+  }
   item.append(label, body);
   if (message.role === 'assistant' && (message.sources?.length || message.webSearches)) appendWebSources(item, message);
   $('messages').append(item);
@@ -746,6 +893,7 @@ function toggleHistory() {
 
 function switchTo(id) {
   if (running) return;
+  cancelSpeech();
   if (!id) idleModel = defaultModel;
   currentId = id;
   input.value = '';
@@ -814,7 +962,7 @@ async function streamReply(response, onText, onWebData) {
 }
 
 async function send({ retry = false } = {}) {
-  if (running) return;
+  if (running || speech) return;
   let thread = current();
   const lastReply = thread?.messages.at(-1);
   const lastQuestion = thread?.messages.at(-2);
@@ -888,7 +1036,8 @@ async function send({ retry = false } = {}) {
   let frame = null;
   function paintReply() {
     frame = null;
-    const follow = nearBottom();
+    const selection = window.getSelection();
+    const follow = nearBottom() && (!selection || selection.isCollapsed);
     renderReplyText(output, reply.content);
     if (follow) bottom();
   }
@@ -992,7 +1141,7 @@ $('drawer-backdrop').addEventListener('click', () => {
   $('toggle-history').focus();
 });
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || dialog.open) return;
+  if (event.key !== 'Escape' || dialog.open || $('extract').open) return;
   if (!historySearch.hidden) {
     setHistorySearch(false);
     $('toggle-history-search').focus();
@@ -1226,6 +1375,7 @@ function useHistoryAccount(user) {
 
   persist();
   clearTimeout(historyTimer);
+  cancelSpeech();
   historyUser = user;
   const cached = storedHistory(user ? historyKey(user) : storageKey);
   threads = cached.threads;

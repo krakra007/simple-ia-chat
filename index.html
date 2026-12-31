@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SimpleBrain v296 -->
+<!-- SimpleBrain v297 -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
@@ -262,7 +262,7 @@
       <div class="hint" id="ledgerStatus">Registre des dépenses par compte</div>
       <label class="field">Seuil d’alerte mensuel en dollars (facultatif)<input type="number" min="0" step="0.01" id="budgetAlert" placeholder="Sans alerte"></label>
       <label class="field">Plafond mensuel du compte en dollars<input id="hardBudget" type="number" step="0.01" min="0" max="100000" placeholder="Sans plafond"></label>
-      <small>Vide pour désactiver, 0 pour bloquer les appels payants. Réservation prudente avant chaque appel texte. Les images, le Web et les tarifs non vérifiables sont bloqués sous plafond. Une réservation incertaine reste comptée jusqu’à la fin du mois (Paris).</small>
+      <small>Vide pour désactiver, 0 pour bloquer les appels payants. Réservation avant chaque texte admissible et chaque planche Nano Banana 2.1. Les autres images, le Web et les opérations sans tarif vérifiable restent bloqués sous plafond. Une réservation incertaine reste comptée jusqu’à la fin du mois (Paris).</small>
       <button type="button" id="applyBudget">Enregistrer le plafond</button>
       <small id="guardInfo" role="status"></small>
       <div class="agent-settings"><label class="field"><span>Agent professeur-chercheur</span><div class="research-line"><span class="hint" id="agentHint">Applique le prompt pédagogique à cette conversation.</span><label class="switch"><input id="agentMode" type="checkbox"><span></span></label></div></label><label class="field"><span>Prompt système de l’agent</span><textarea id="agentPrompt" rows="18" spellcheck="false"></textarea></label><button class="agent-reset" id="resetAgentPrompt" type="button">Restaurer le prompt fourni</button></div>
@@ -286,7 +286,7 @@
     <section class="composer-wrap"><div class="attachment-list" id="attachmentList"></div><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.pdf,.docx,.xls,.xlsx,.pptx,.txt,.csv,.md" hidden><div class="composer"><textarea id="input" rows="1" placeholder="Écrivez votre message…"></textarea><button class="stop" id="stop" title="Arrêter la réponse">■</button><button class="dictate" id="dictate" title="Dicter un message" aria-label="Dicter un message" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg></button><button class="send" id="send" title="Envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"></path></svg></button></div><div class="composer-below"><div class="composer-external-tools" aria-label="Outils du message"><button class="attach" id="attachBtn" title="Joindre un PDF, fichier Office ou image" aria-label="Joindre un fichier">＋</button><button class="draw-image" id="drawImage" title="Dessiner une image, avec une référence visuelle si elle est jointe" aria-label="Dessiner une image">🎨</button><button class="draw-image" id="drawGemini" type="button" title="Dessiner avec Gemini (Nano Banana 2.1)" aria-label="Dessiner avec Gemini"><span class="gemini-draw-icon" aria-hidden="true">G</span></button></div><div class="web-state"><button id="webToggle" type="button" aria-pressed="false" disabled>Web non vérifié</button></div></div><div class="study-tools">
       <span id="tokenWarning" role="status" style="color:#ffbd83" hidden></span>
       <button type="button" hidden id="reuseImage" title="Joindre les dernières images de ce fil, sur cet appareil, pendant cette session">Réutiliser les images</button><button type="button" hidden id="compactContext">Contexte intégral</button>
-    </div><small class="brainshift-version">Brainshift v296</small></section>
+    </div><small class="brainshift-version">Brainshift v297</small></section>
     </div><section class="artifact-panel" id="artifactPanel" aria-label="Aperçu du document Word" hidden><div class="artifact-toolbar"><h2 id="artifactTitle">Document</h2><button id="artifactDownload">⇩ Télécharger Word</button><button id="artifactExpand" aria-pressed="false">Agrandir</button><button id="artifactClose" aria-label="Fermer le document">×</button></div><div class="artifact-body" id="artifactBody"></div><div class="artifact-status" id="artifactStatus" role="status"></div></section></div>
   </main>
 </div>
@@ -302,7 +302,7 @@
 
 <details><summary>Instructions de la compétence</summary><label>Instructions modifiables<textarea id="drawingInstructions"></textarea></label><button type="button" id="resetDrawingInstructions">Rétablir les instructions d’origine</button><p class="drawing-help">Les réglages et les instructions sont mémorisés sur cet appareil.</p></details>
 <p class="drawing-help">Chaque protéine abrégée est introduite avec son nom anglais entre parenthèses et en italique, dans le schéma et le texte.</p>
-<p class="drawing-help">Trois appels payants sont prévus pour la préparation du texte et les deux images. Une reprise du texte interrompu ou une réduction de la consigne peut entraîner des appels supplémentaires. Relis les légendes et le contenu scientifique.</p></div>
+<p class="drawing-help">Trois appels payants sont prévus pour la préparation du texte et les deux images. Avec un plafond mensuel, Nano Banana réserve le budget de chaque planche séparément. Une reprise du texte interrompu ou une réduction de la consigne peut entraîner des appels supplémentaires. Relis les légendes et le contenu scientifique.</p></div>
 <p id="drawingReferenceInfo" class="drawing-help"></p><p id="drawingDialogError" role="alert"></p>
 <div class="drawing-actions"><button type="button" id="cancelDrawingDialog">Annuler</button><button type="submit" class="drawing-primary">Générer</button></div></form></dialog>
 <dialog id="chapterDialog" aria-labelledby="chapterTitle">
@@ -1275,8 +1275,9 @@ function usageText(u){if(!u)return '';if(u.kind==='image')return `Image ${u.size
     const images=data.choices?.[0]?.message?.images;
     const image=Array.isArray(images)?images.map(item=>item.image_url?.url).find(url=>typeof url==='string'&&DRAW_IMAGE_DATA.test(url)):null;
     if(!image)throw Error('OpenRouter n’a renvoyé aucune image.'+(reference?' La référence est toujours jointe.':''));
-    const {input,output,routerCost,providerCost}=openRouterUsage(data.usage);
-    return {image,usage:{kind:'image',accountingVersion:1,size:reference?'avec référence':(body.image_config?.aspect_ratio||'format libre'),input,output,cost:providerCost??routerCost}};
+    const {input,output,routerCost,providerCost,isByok,routeKnown}=openRouterUsage(data.usage);
+    const cost=isByok?(providerCost===null?null:providerCost+(routerCost??0)):(routerCost??providerCost);
+    return {image,usage:{kind:'image',accountingVersion:1,size:reference?'avec référence':(body.image_config?.aspect_ratio||'format libre'),input,output,cost,routerCost,providerCost,isByok,costUnavailable:cost===null,costEstimated:!routeKnown||routerCost===null}};
   }
 
   async function drawImage(options={kind:'free'}){

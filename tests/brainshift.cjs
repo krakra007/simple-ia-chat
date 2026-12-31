@@ -3,7 +3,7 @@ const fs=require('fs'),vm=require('vm');
 let s=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8').split('<script>\n(async function bootSimpleBrain(){')[1].split('</script>')[0]
 const init="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{access_token:'mock',user:{id:'mock'}}}}),onAuthStateChange(){}}})}\n window.calls=[];window.reason='stop';window.confirm=()=>true;window.alert=()=>{};\n window.fetch=async (url,o)=>{\n if(url.endsWith('/verify-links'))return Response.json({valid:JSON.parse(o.body).urls.map(u=>u.includes('/uncertain')?null:u.startsWith('https://fr.wikipedia.org/'))});\n if(!url.endsWith('ai-proxy'))return Response.json({data:[]});\n const {body}=JSON.parse(o.body);calls.push(body);\n if(reason==='emptyReasoning')return Response.json({choices:[{message:{content:''},finish_reason:'length'}],usage:{completion_tokens:2048,completion_tokens_details:{reasoning_tokens:2048}}});\n if(reason==='fail')return Response.json({error:{message:'failure'}},{status:500});\n if(reason==='eof')return new Response('data: {\"choices\":[{\"delta\":{\"content\":\"fragment\"}}]}\\n\\n');\n return Response.json({id:'sim',choices:[{message:{content:'réponse'},finish_reason:reason}],usage:{prompt_tokens:1000,completion_tokens:200,cost:0.01,is_byok:false}})}";
 const el=()=>new Proxy({style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},value:'',children:[],options:[],files:[],querySelectorAll(){return []},querySelector(){return el()},getContext(){return el()}},{get:(o,k)=>k in o?o[k]:()=>{}})
-let nodes={},ctx={innerWidth:1000,console,crypto,URLSearchParams,URL,AbortController,Response,TextDecoder,structuredClone,document:Object.assign(el(),{body:el(),documentElement:el(),createElement:el,getElementById:id=>nodes[id]??=el()}),navigator:{},location:{search:'',href:'https://audit.test/'},localStorage:el(),history:el(),matchMedia:el,addEventListener(){},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},requestAnimationFrame(){},cancelAnimationFrame(){},Option:function(){return el()},Image:function(){return el()},ResizeObserver:function(){return el()}}
+let nodes={},ctx={innerWidth:1000,console,crypto,URLSearchParams,URL,AbortController,Response,TextDecoder,TextEncoder,structuredClone,document:Object.assign(el(),{body:el(),documentElement:el(),createElement:el,getElementById:id=>nodes[id]??=el()}),navigator:{},location:{search:'',href:'https://audit.test/'},localStorage:el(),history:el(),matchMedia:el,addEventListener(){},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},requestAnimationFrame(){},cancelAnimationFrame(){},Option:function(){return el()},Image:function(){return el()},ResizeObserver:function(){return el()}}
 ctx.window=ctx
 
 const ids=[...fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8').split('<script>\n(async function bootSimpleBrain(){')[0].matchAll(/\bid="([a-zA-Z][\w-]*)"/g)].map(m=>m[1]);
@@ -86,10 +86,7 @@ check(calls.length===3,'aucun appel de titre');
    $('webToggle').onclick();
    await send('Explique ce phénomène.');
    check(last().tools?.[0]?.type==='openrouter:web_search'&&cfg.deepResearch&&$('deepResearch').checked,'Web du fil et réglages synchronisés');
-   $('model').onchange({target:{value:sonar}});
-   check($('webToggle').disabled&&$('webToggle').textContent==='Web intégré'&&$('deepResearch').checked&&!cfg.deepResearch,'Sonar signale sa recherche intégrée');
-   const sonarReply=await send('Donne-moi un lien Wikipédia.');
-   check(last().model===sonar&&!last().tools&&sonarReply.model.includes('recherche web'),'Sonar utilise uniquement sa recherche intégrée');
+   check(!modelList().some(m=>m.id===sonar),'Sonar retiré');
    $('agentBtn').onclick();
    check($('webToggle').disabled&&$('webToggle').textContent==='Web indisponible'&&!$('deepResearch').checked,'Mistral direct désactive le Web');
    const blocked=calls.length;
@@ -319,6 +316,63 @@ check(['drawImage','drawGemini'].every(id=>ids.includes(id)),'conservation des d
 check(!ids.includes('dsBtn')&&!ids.includes('dsDialog')&&!appHtml.includes('DrawScience'),'retrait de DrawScience');
 check(typeof dsRun==='undefined'&&typeof dsCall==='undefined','suppression des appels DrawScience');
 check(['drawImage','drawGemini'].every(id=>typeof $(id).onclick==='function'),'commandes de dessin actives');
+
+{
+ const ids=modelList().map(x=>x.id);
+ check(ids.length===17&&new Set(ids).size===17,'17 modèles ciblés et distincts');
+ check(MODEL_GROUPS[0].label==='Muse'&&MODEL_GROUPS[0].models.length===4,'4 Muse dans leur rubrique');
+ check(!ids.some(id=>/qwen|moonshot|nvidia|gemma|xiaomi|perplexity|gpt-5|^google\/gemini-3|mistral-large/.test(id)),'anciens modèles absents');
+ check(resumeModel({usage:{model:'qwen/qwen4-35b-a3b'}})===DEFAULT_CHAT_MODEL,'ancienne réponse redirigée vers Muse');
+ const original=proxyFetch, queue=[];
+ activeUser={id:'mock'};
+ let mode='normal',page=0;
+ const plan='=== PLAN IMAGE ===\n[E1] Étape initiale, repère bleu, ligand et récepteur de la membrane.\n[E2] Étape suivante, repère vert, relais intracellulaire.\n=== EXPLICATION ===\n[E1] Le ligand se fixe au récepteur de la membrane et modifie son état.\n[E2] Le récepteur transmet ensuite le signal à un relais intracellulaire.';
+ const image='data:image/png;base64,QQ==';
+ proxyFetch=async(action,body)=>{
+  queue.push({action,body});
+  const usage={prompt_tokens:110,completion_tokens:220,input_tokens:110,output_tokens:220,cost:.01,is_byok:false};
+  if(action==='openai-image')return Response.json({data:[{b64_json:'QQ=='}],usage});
+  if(body.modalities){
+    if(++page===2&&mode==='fail2')return Response.json({error:{message:'incident simulé'}},{status:503});
+    return Response.json({choices:[{message:{images:[{image_url:{url:image}}]}}],usage})
+  }
+  return Response.json({choices:[{finish_reason:mode==='short'&&queue.length===1?'max_output_tokens':'stop',message:{content:mode==='invalid'?plan.replace('[E2] Le','[E3] Le'):plan}}],usage})
+ };
+ const draw=async engine=>{
+  newChat();queue.length=0;page=0;
+  $('input').value='Signalisation';
+  await drawImage({kind:'scientific',format:'landscape',domain:'auto',level:'Université',instructions:'Test',engine});
+  return current().messages;
+ };
+ for(const engine of ['auto','gemini']){
+   const messages=await draw(engine);
+   check(messages.filter(m=>m.image).length===2&&queue.length===3,'deux planches '+engine);
+   check(queue[0].body.max_tokens===8192,'plafond de préparation');
+   check(messages.at(-1).content.includes('Étape 2')&&messages.at(-1).plates,'explication finale');
+   const prompts=queue.slice(1).map(x=>x.body.prompt||x.body.messages[0].content[0].text);
+   check(prompts[0].includes('Page 1/2')&&prompts[1].includes('Page 2/2')&&prompts.every(p=>p.includes('[E2] Étape suivante')),'repères communs');
+   check(engine==='auto'?queue[1].body.n===1:queue[1].body.image_config.aspect_ratio==='3:2','requête image bornée');
+ }
+ mode='short';await draw('gemini');check(queue.length===4&&queue[1].body.messages[0].content.includes('quatre étapes'),'une reprise concise après coupure');
+ mode='invalid';const errors=await draw('gemini');check(errors.at(-1).failed&&queue.length===1,'aucune image si repères contradictoires');
+ mode='fail2';const partial=await draw('gemini'), note=partial.at(-1);
+ check(missingPlates(current(),note).join()==='1'&&partial.filter(m=>m.image).length===1,'échec deuxième planche isolé');
+ const read=unpackCloudMessage({role:'assistant',content:cloudContent(note)});
+ check(read.plates.visualPrompt===note.plates.visualPrompt,'plan conservé après synchronisation');
+ await Promise.all([completePlate(current(),note,1),completePlate(current(),note,1)]);
+ check(queue.length===4&&partial.filter(m=>m.image).length===2&&!missingPlates(current(),note).length,'reprise unique deuxième planche');
+ check(!apiMessages(current(),teachingProfile()).some(m=>m.content.includes('incident simulé')),'incident absent du contexte suivant');
+ check(gptImage2Usage({input_tokens:1000,output_tokens:1000}).cost===.035,'coût image standard');
+ const cap=openRouterCapabilities.get(ECO_MODEL);
+ openRouterCapabilities.set(ECO_MODEL,{...cap,contextLength:500});
+ let stopped=false;try{checkContextBudget({model:ECO_MODEL,max_tokens:400,messages:[{role:'user',content:'x'.repeat(500)}]},false)}catch{stopped=true}
+ check(stopped,'fil trop long détecté avant envoi');
+ openRouterCapabilities.set(ECO_MODEL,cap);proxyFetch=original;
+ branchConversationAt(partial.indexOf(note));
+ const copied=current().messages.find(m=>m.plates);
+ check(copied&&copied.id!==note.id&&missingPlates(current(),copied).join()==='1','reprise de planche dans une branche');
+}
+
 
 `;
 s=s.split('const launchNewConversation=')[0]+tests

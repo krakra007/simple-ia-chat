@@ -864,8 +864,7 @@ function renderHistory() {
 }
 
 function replyParts(text) {
-  // Retire les séparateurs Markdown et reconnaît les titres même si le modèle
-  // les préfixe par des tirets ou des marqueurs de mise en forme.
+  // Normalise les préfixes typographiques avant toute détection de titre.
   const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
   const parts = [];
   let plain = [];
@@ -875,34 +874,37 @@ function replyParts(text) {
     if (value) parts.push({ text: value });
     plain = [];
   };
+  const normalizeLine = value => value.trim()
+    .replace(/^[\u002D\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]+\s*/, '')
+    .replace(/^[*_*]+\s*/, '')
+    .trim();
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
-    let trimmed = raw.trim();
-    if (!trimmed) { plain.push(''); continue; }
-    if (/^(?:-{3,}|_{3,}|\*{3,})$/.test(trimmed)) continue;
-    // Tolère un préfixe de tirets devant un titre, par ex. "---Conclusion".
-    trimmed = trimmed.replace(/^-{1,3}\s*/, '');
+    const trimmed = normalizeLine(raw);
+    // Les lignes constituées uniquement de tirets ou d'astérisques sont des séparateurs.
+    if (!trimmed) { if (raw.trim()) continue; plain.push(''); continue; }
     const markdownHeading = trimmed.match(/^#{1,6}\s+(.+?)\s*#*$/);
     const boldHeading = trimmed.match(/^\*{1,3}(.+?)\*{1,3}$/);
-    const nextNonEmptyIndex = lines.findIndex((line, index) => index > i && line.trim() && !/^(?:-{3,}|_{3,}|\*{3,})$/.test(line.trim()));
+    const nextNonEmptyIndex = lines.findIndex((line, index) => index > i && normalizeLine(line));
     const hasFollowingContent = nextNonEmptyIndex !== -1;
     const isolatedLine = hasFollowingContent &&
-      (nextNonEmptyIndex === i + 2 || trimmed.endsWith(':'));
+      (nextNonEmptyIndex === i + 2 || /[:：]$/.test(trimmed));
     const titleLike = trimmed.length <= 90 &&
       trimmed.split(/\s+/).length <= 12 &&
       !/[.!?;]$/.test(trimmed) &&
-      !/^([•*]|\d+[.)])\s/.test(trimmed);
+      !/^[•*]|^\d+[.)]\s/.test(trimmed);
     const simpleHeading = !markdownHeading && !boldHeading && isolatedLine && titleLike;
     const heading = markdownHeading?.[1] ?? boldHeading?.[1] ??
-      (simpleHeading ? trimmed.replace(/:$/, '') : null);
+      (simpleHeading ? trimmed.replace(/[:：]$/, '') : null);
     if (heading) {
       flush();
       parts.push({ text: cleanReplyInline(heading), title: true });
       continue;
     }
     plain.push(cleanReplyInline(raw)
-      .replace(/^\s*[-*+]+\s+/, '• ')
-      .replace(/^\s*(\d+)[.)]\s+/, '$1. '));
+      .replace(/^\s*[+]+\s+/, '• ')
+      .replace(/^\s*(\d+)[.)]\s+/, '$1. ')
+      .replace(/^\s*[\u002D\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]+\s*/, ''));
   }
   flush();
   return parts.length ? parts : [{ text: '' }];

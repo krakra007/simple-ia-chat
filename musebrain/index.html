@@ -792,8 +792,8 @@ function renderSettings() {
   for (const name of controls) {
     const field = $(name);
     field.value = values[name] ?? '';
-    field.disabled = name !== 'system' && Array.isArray(model.parameters) &&
-      !model.parameters.includes(name);
+    field.disabled = (name === 'reasoning' && model.id === directMistralModel) ||
+      (name !== 'system' && Array.isArray(model.parameters) && !model.parameters.includes(name));
     if (name === 'max_tokens') {
       if (model.limit > 0) field.max = model.limit;
       else field.removeAttribute('max');
@@ -1113,15 +1113,15 @@ function switchTo(id) {
   input.focus();
 }
 
-async function streamReply(response, onText, onWebData) {
+async function streamReply(response, onText, onWebData, providerName = 'OpenRouter') {
   if (!response.ok) {
     const details = await response.json().catch(() => null);
-    throw new Error(details?.error?.message || 'Requête refusée par OpenRouter (' + response.status + ').');
+    throw new Error(details?.error?.message || details?.detail || details?.message || 'Requête refusée par ' + providerName + ' (' + response.status + ').');
   }
 
   if (!response.headers.get('content-type')?.includes('text/event-stream')) {
     const data = await response.json();
-    if (data.error) throw new Error(data.error.message || 'Erreur OpenRouter.');
+    if (data.error || data.detail) throw new Error(data.error?.message || data.detail || 'Erreur ' + providerName + '.');
     const choice = data.choices?.[0];
     onWebData(choice?.message?.annotations ?? data.annotations, data.usage, data.id);
     if (typeof choice?.message?.content === 'string') onText(choice.message.content);
@@ -1199,7 +1199,7 @@ async function send({ retry = false } = {}) {
   if (supports('max_tokens') && typeof settings.max_tokens === 'number') {
     body.max_tokens = model.limit > 0 ? Math.min(model.limit, settings.max_tokens) : settings.max_tokens;
   }
-  if (supports('reasoning')) {
+  if (supports('reasoning') && !usesDirectMistral) {
     body.reasoning = { exclude: true };
     if (settings.reasoning) body.reasoning.effort = settings.reasoning;
   }
@@ -1272,7 +1272,7 @@ async function send({ retry = false } = {}) {
       billing.output = costAmount(usage?.completion_tokens) ?? billing.output;
       const amount = costAmount(usage?.cost);
       if (amount !== null) billing.amount = amount;
-    });
+    }, usesDirectMistral ? 'Mistral' : 'OpenRouter');
     finished = !controller.signal.aborted;
     if (finish === 'length') notice = 'Limite de génération atteinte. Vous pouvez l’augmenter dans Paramètres.';
     else if (!reply.content.trim()) notice = 'Le modèle n’a renvoyé aucun texte.';

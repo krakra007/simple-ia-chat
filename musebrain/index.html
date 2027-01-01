@@ -420,6 +420,7 @@ const mistralApi = 'https://api.mistral.ai/openai/v1';
 const mistralKeyStorageName = 'musebrain.mistral.apiKey';
 const directMistralModel = 'mistral-small-2603';
 const storageKey = 'musebrain.v1';
+const modelPreferenceKey = user => storageKey + '.model.' + user.id;
 const keyStorageName = 'musebrain.openrouter-key';
 const defaultModel = 'meta/muse-ember-1.1';
 const professionalLayout = [
@@ -550,6 +551,7 @@ function persist() {
     if (historyUser) localStorage.setItem(historyKey(historyUser), JSON.stringify(history));
     const localHistory = historyUser ? storedHistory(storageKey) : history;
     localStorage.setItem(storageKey, JSON.stringify({ ...localHistory, preferences, responseWords: responseLength.value, webSearch: webEnabled.checked, defaultModel: idleModel, defaultModelUpdated: modelPreferenceUpdated }));
+    if (historyUser) localStorage.setItem(modelPreferenceKey(historyUser), JSON.stringify({ defaultModel: idleModel, updated_ms: modelPreferenceUpdated }));
     storageFailed = false;
   } catch {
     storageFailed = true;
@@ -1639,6 +1641,16 @@ function useHistoryAccount(user) {
   persist();
   clearTimeout(historyTimer);
   cancelSpeech();
+  if (user) {
+    try {
+      const preference = JSON.parse(localStorage.getItem(modelPreferenceKey(user)));
+      idleModel = modelIds.includes(preference?.defaultModel) ? preference.defaultModel : defaultModel;
+      modelPreferenceUpdated = Number.isSafeInteger(preference?.updated_ms) ? preference.updated_ms : 0;
+    } catch {
+      idleModel = defaultModel;
+      modelPreferenceUpdated = 0;
+    }
+  }
   historyUser = user;
   const cached = storedHistory(user ? historyKey(user) : storageKey);
   threads = cached.threads;

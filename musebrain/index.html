@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./muse-180.png?v=musechat">
 <link rel="icon" href="./muse-192.png?v=musechat" type="image/png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src https://openrouter.ai https://bbfqsduftbemocruvxoy.supabase.co; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src https://openrouter.ai https://api.mistral.ai https://bbfqsduftbemocruvxoy.supabase.co; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="MuseChat">
 <title>MuseChat</title>
@@ -359,6 +359,15 @@
       <span>Mémoriser la clé dans ce navigateur</span>
     </label>
     <small id="key-storage-status" role="status"></small>
+    <label>Clé API Mistral — connexion directe
+      <input id="mistral-key" type="password" autocomplete="off" spellcheck="false" placeholder="Votre clé API Mistral">
+      <small>Utilisée uniquement pour Mistral Small 4. Enregistrée sur cet appareil.</small>
+    </label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="button" id="test-mistral" type="button">Tester la clé Mistral</button>
+      <button class="button" id="clear-mistral" type="button">Effacer la clé</button>
+    </div>
+    <small id="mistral-key-status" role="status"></small>
     <label>Température
       <input id="temperature" type="number" min="0" max="2" step="0.05" placeholder="Valeur du modèle">
     </label>
@@ -407,6 +416,9 @@
 'use strict';
 
 const api = 'https://openrouter.ai/api/v1';
+const mistralApi = 'https://api.mistral.ai/v1';
+const mistralKeyStorageName = 'musebrain.mistral.apiKey';
+const directMistralModel = 'mistral-small-2603';
 const storageKey = 'musebrain.v1';
 const keyStorageName = 'musebrain.openrouter-key';
 const defaultModel = 'meta/muse-ember-1.1';
@@ -415,7 +427,7 @@ const professionalLayout = [
   'Adapte la structure à la longueur et à la demande. Pour un développement, écris chaque titre court en gras, seul sur sa ligne, au format **Titre**. Saute une ligne avant le paragraphe suivant. Réserve les listes aux énumérations, les listes numérotées aux étapes et les comparaisons structurées aux différences utiles.',
   'Écris le reste en texte simple, sans autre syntaxe Markdown, LaTeX ou HTML. Utilise des caractères Unicode pour les formules chimiques, les indices et les exposants, par exemple H₂O, Ca²⁺ et OH⁻. Respecte un format de sortie explicitement demandé.'
 ].join(' ');
-const modelIds = [defaultModel, 'meta/muse-glimmer-1.5', 'meta/muse-spark-1.3'];
+const modelIds = [defaultModel, 'meta/muse-glimmer-1.5', 'meta/muse-spark-1.3', directMistralModel];
 const modelNames = {
   'meta/muse-ember-1.1': 'Muse Ember 1.1',
   'meta/muse-ember': 'Muse Ember',
@@ -426,7 +438,8 @@ const modelNames = {
   'meta/muse-spark-1.2': 'Muse Spark 1.2',
   'meta/muse-spark-1.1': 'Muse Spark 1.1',
   'meta/muse-spark-open': 'Muse Spark Open',
-  'meta/muse-wonder': 'Muse Wonder'
+  'meta/muse-wonder': 'Muse Wonder',
+  'mistral-small-2603': 'Mistral Small 4 · API directe'
 };
 let models = modelIds.map(id => ({ id, name: modelNames[id] }));
 const $ = id => document.getElementById(id);
@@ -436,6 +449,10 @@ const dialog = $('settings');
 const keyInput = $('api-key');
 const rememberKey = $('remember-key');
 const keyStorageStatus = $('key-storage-status');
+const mistralKeyInput = $('mistral-key');
+let mistralKey = '';
+try { mistralKey = localStorage.getItem(mistralKeyStorageName) || ''; } catch {}
+mistralKeyInput.value = mistralKey;
 
 try {
   keyInput.value = localStorage.getItem(keyStorageName) ?? '';
@@ -458,6 +475,45 @@ function saveKeyPreference() {
 }
 
 keyInput.addEventListener('change', saveKeyPreference);
+mistralKeyInput.addEventListener('change', () => {
+  mistralKey = mistralKeyInput.value.trim();
+  try {
+    if (mistralKey) localStorage.setItem(mistralKeyStorageName, mistralKey);
+    else localStorage.removeItem(mistralKeyStorageName);
+    $('mistral-key-status').textContent = 'Clé enregistrée localement sur cet appareil.';
+  } catch {
+    $('mistral-key-status').textContent = 'Stockage local indisponible : la clé ne sera conservée que jusqu’au rechargement.';
+  }
+});
+$('clear-mistral').addEventListener('click', () => {
+  mistralKey = ''; mistralKeyInput.value = '';
+  try { localStorage.removeItem(mistralKeyStorageName); } catch {}
+  $('mistral-key-status').textContent = 'Clé Mistral effacée.';
+});
+$('test-mistral').addEventListener('click', async () => {
+  const key = mistralKeyInput.value.trim(), status = $('mistral-key-status');
+  if (!key) { status.textContent = 'Saisis d’abord ta clé API Mistral.'; mistralKeyInput.focus(); return; }
+  const button = $('test-mistral'); button.disabled = true; status.textContent = 'Test de connexion…';
+  try {
+    const response = await fetch(mistralApi + '/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: directMistralModel, messages: [{ role: 'user', content: 'Réponds uniquement : OK' }], max_tokens: 8 }),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || data.detail || data.error?.message || ('Erreur HTTP ' + response.status));
+    }
+    const data = await response.json();
+    if (!data.choices?.[0]?.message?.content) throw new Error('Aucune réponse textuelle reçue.');
+    mistralKey = key;
+    try { localStorage.setItem(mistralKeyStorageName, key); } catch {}
+    status.textContent = 'Connexion Mistral Small 4 opérationnelle.';
+  } catch (error) {
+    status.textContent = 'Test impossible : ' + String(error.message || error).split(key).join('[clé masquée]');
+  } finally { button.disabled = false; }
+});
 rememberKey.addEventListener('change', saveKeyPreference);
 
 let saved;
@@ -1119,20 +1175,21 @@ async function send({ retry = false } = {}) {
 
   const prompt = retry ? lastQuestion.content : input.value.trim();
   if (!prompt) return;
-  const key = keyInput.value.trim();
+  const model = activeModel();
+  const usesDirectMistral = model.id === directMistralModel;
+  const key = usesDirectMistral ? (mistralKeyInput.value.trim() || mistralKey) : keyInput.value.trim();
   if (!key) {
     openSettings(true);
     return;
   }
 
-  const model = activeModel();
   const settings = preferences[model.id] ?? {};
   const supports = name => !Array.isArray(model.parameters) || model.parameters.includes(name);
   const body = { model: model.id, stream: true, messages: [] };
   const instructions = [];
   if (settings.professionalLayout !== false) instructions.push(professionalLayout);
   const systemIndex = instructions.length;
-  if (webEnabled.checked) {
+  if (webEnabled.checked && !usesDirectMistral) {
     body.tools = [{ type: 'openrouter:web_search', parameters: { engine: 'exa', max_uses: 2, max_results: 4 } }];
     instructions.push('Utilise la recherche Web si la demande porte sur des faits récents, une vérification, des sources précises ou si l’utilisateur demande de chercher. Pour les questions scientifiques, privilégie les publications originales et les organismes de référence. Cite uniquement les sources effectivement consultées et indique si la recherche n’a pas donné de résultat fiable.');
   }
@@ -1198,7 +1255,7 @@ async function send({ retry = false } = {}) {
     const instruction = systemText(model.id).trim();
     if (instruction) instructions.splice(systemIndex, 0, instruction);
     body.messages[0].content = instructions.join('\n\n');
-    const response = await fetch(api + '/chat/completions', {
+    const response = await fetch((usesDirectMistral ? mistralApi : api) + '/chat/completions', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify(body), signal: controller.signal
@@ -1221,14 +1278,14 @@ async function send({ retry = false } = {}) {
     else if (!reply.content.trim()) notice = 'Le modèle n’a renvoyé aucun texte.';
   } catch (error) {
     notice = controller.signal.aborted ? 'Génération arrêtée.' :
-      error instanceof TypeError ? 'Connexion à OpenRouter indisponible.' :
-      String(error.message || 'Erreur OpenRouter.').split(key).join('[clé masquée]');
+      error instanceof TypeError ? (usesDirectMistral ? 'Connexion à Mistral indisponible.' : 'Connexion à OpenRouter indisponible.') :
+      String(error.message || (usesDirectMistral ? 'Erreur Mistral.' : 'Erreur OpenRouter.')).split(key).join('[clé masquée]');
   } finally {
     if (frame !== null) cancelAnimationFrame(frame);
     reply.usage = { input: billing.input, output: billing.output, limit: body.max_tokens, cost: billing.amount };
     if (billing.id) reply.usage.id = billing.id;
     billing.threadId = thread.id;
-    void settleRequestCost(billing, key);
+    if (!usesDirectMistral) void settleRequestCost(billing, key);
     if (retry) {
       if (finished && reply.content.trim()) {
         thread.messages[thread.messages.length - 1] = reply;

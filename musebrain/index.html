@@ -427,7 +427,7 @@ const keyStorageName = 'musebrain.openrouter-key';
 const defaultModel = 'meta/muse-ember-1.1';
 const professionalLayout = [
   'Présente la réponse dans un style clair, sobre et professionnel. Utilise la langue demandée et commence directement par la réponse utile.',
-  'N’utilise aucune syntaxe Markdown, aucun opérateur ni délimiteur LaTeX, et aucun HTML. N’utilise jamais d’astérisques (*) ou de soulignés (_) pour mettre du texte en forme, même autour d’un mot ou d’une expression. N’écris pas de titres avec #. Pour structurer une réponse, écris chaque titre ou intertitre court seul sur sa ligne, en texte simple, puis laisse une ligne vide. L’interface détectera ces lignes et les affichera en gras. Le corps du texte reste en texte simple.',
+  'N’utilise aucune syntaxe Markdown, aucun opérateur ni délimiteur LaTeX, et aucun HTML. N’utilise jamais d’astérisques (*) ou de soulignés (_) pour mettre du texte en forme, même autour d’un mot ou d’une expression. N’écris pas de titres avec # et n’insère jamais de séparateurs horizontaux (---, ___ ou ***). Ne commence jamais un titre par un tiret. Pour structurer une réponse, écris chaque titre ou intertitre court seul sur sa ligne, en texte simple, puis laisse une ligne vide. L’interface détectera ces lignes et les affichera en gras. Le corps du texte reste en texte simple.',
   'Pour les listes, utilise uniquement le caractère • ou une numérotation simple suivie d’un point. Pour les formules scientifiques, écris directement les caractères Unicode avec indices et exposants, sans notation LaTeX, par exemple H₂O, Ca²⁺, OH⁻, ΔG et α. N’entoure jamais les formules de délimiteurs. Respecte un format de sortie explicitement demandé.'
 ].join(' ');
 const modelIds = [defaultModel, 'meta/muse-glimmer-1.5', 'meta/muse-spark-1.3', directMistralModel];
@@ -864,7 +864,8 @@ function renderHistory() {
 }
 
 function replyParts(text) {
-  // Analyse les lignes avant de nettoyer les marqueurs : les titres restent identifiables.
+  // Retire les séparateurs Markdown et reconnaît les titres même si le modèle
+  // les préfixe par des tirets ou des marqueurs de mise en forme.
   const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
   const parts = [];
   let plain = [];
@@ -876,18 +877,21 @@ function replyParts(text) {
   };
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
-    const trimmed = raw.trim();
+    let trimmed = raw.trim();
     if (!trimmed) { plain.push(''); continue; }
+    if (/^(?:-{3,}|_{3,}|\*{3,})$/.test(trimmed)) continue;
+    // Tolère un préfixe de tirets devant un titre, par ex. "---Conclusion".
+    trimmed = trimmed.replace(/^-{1,3}\s*/, '');
     const markdownHeading = trimmed.match(/^#{1,6}\s+(.+?)\s*#*$/);
-    const boldHeading = trimmed.match(/^\*\*(.+?)\*\*$/);
-    const nextNonEmptyIndex = lines.findIndex((line, index) => index > i && line.trim());
+    const boldHeading = trimmed.match(/^\*{1,3}(.+?)\*{1,3}$/);
+    const nextNonEmptyIndex = lines.findIndex((line, index) => index > i && line.trim() && !/^(?:-{3,}|_{3,}|\*{3,})$/.test(line.trim()));
     const hasFollowingContent = nextNonEmptyIndex !== -1;
     const isolatedLine = hasFollowingContent &&
       (nextNonEmptyIndex === i + 2 || trimmed.endsWith(':'));
     const titleLike = trimmed.length <= 90 &&
       trimmed.split(/\s+/).length <= 12 &&
       !/[.!?;]$/.test(trimmed) &&
-      !/^([•*-]|\d+[.)])\s/.test(trimmed);
+      !/^([•*]|\d+[.)])\s/.test(trimmed);
     const simpleHeading = !markdownHeading && !boldHeading && isolatedLine && titleLike;
     const heading = markdownHeading?.[1] ?? boldHeading?.[1] ??
       (simpleHeading ? trimmed.replace(/:$/, '') : null);
@@ -897,7 +901,7 @@ function replyParts(text) {
       continue;
     }
     plain.push(cleanReplyInline(raw)
-      .replace(/^\s*[-*+]\s+/, '• ')
+      .replace(/^\s*[-*+]+\s+/, '• ')
       .replace(/^\s*(\d+)[.)]\s+/, '$1. '));
   }
   flush();

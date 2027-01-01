@@ -1190,6 +1190,8 @@ async function send({ retry = false } = {}) {
   const settings = preferences[model.id] ?? {};
   const supports = name => !Array.isArray(model.parameters) || model.parameters.includes(name);
   const body = { model: model.id, stream: true, messages: [] };
+  // Mistral n'inclut pas les tokens d'usage dans le flux sans cette option.
+  if (usesDirectMistral) body.stream_options = { include_usage: true };
   const instructions = [];
   if (settings.professionalLayout !== false) instructions.push(professionalLayout);
   const systemIndex = instructions.length;

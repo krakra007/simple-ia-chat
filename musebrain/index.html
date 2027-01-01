@@ -903,15 +903,15 @@ function replyParts(text) {
 
 function cleanReplyInline(value) {
   return String(value)
-    .replace(/\\$\\$([\\s\\S]*?)\\$\\$/g, '$1')
-    .replace(/\\\\\\[([\\s\\S]*?)\\\\\\]/g, '$1')
-    .replace(/\\\\\\(([\\s\\S]*?)\\\\\\)/g, '$1')
-    .replace(/\\*\\*(.*?)\\*\\*/g, '$1')
+    .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
+    .replace(/\\\[([\s\S]*?)\\\]/g, '$1')
+    .replace(/\\\(([\s\S]*?)\\\)/g, '$1')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
     .replace(/__(.*?)__/g, '$1')
-    .replace(/\\*([^*\\n]+)\\*/g, '$1')
-    .replace(/_([^_\\n]+)_/g, '$1')
-    .replace(/`{1,3}/g, '')
-    .replace(/\\\\(?:text|mathrm|mathbf|mathit)\\s*\\{([^{}]*)\\}/g, '$1');
+    .replace(/\*([^*\n]+)\*/g, '$1')
+    .replace(/_([^_\n]+)_/g, '$1')
+    .replace(/\x60{1,3}/g, '')
+    .replace(/\\(?:text|mathrm|mathbf|mathit)\s*\{([^{}]*)\}/g, '$1');
 }
 
 function renderReplyText(body, text) {

@@ -419,6 +419,8 @@ const api = 'https://openrouter.ai/api/v1';
 const mistralApi = 'https://api.mistral.ai/openai/v1';
 const mistralKeyStorageName = 'musebrain.mistral.apiKey';
 const directMistralModel = 'mistral-small-2603';
+const mistralSmall4InputPrice = 0.15;
+const mistralSmall4OutputPrice = 0.60;
 const storageKey = 'musebrain.v1';
 const modelPreferenceKey = user => storageKey + '.model.' + user.id;
 const keyStorageName = 'musebrain.openrouter-key';
@@ -1269,10 +1271,11 @@ async function send({ retry = false } = {}) {
     }, (annotations, usage, id) => {
       collectWebSources(reply, annotations, usage);
       if (!billing.id && typeof id === 'string') billing.id = id;
-      billing.input = costAmount(usage?.prompt_tokens) ?? billing.input;
-      billing.output = costAmount(usage?.completion_tokens) ?? billing.output;
+      billing.input = costAmount(usage?.prompt_tokens ?? usage?.input_tokens) ?? billing.input;
+      billing.output = costAmount(usage?.completion_tokens ?? usage?.output_tokens) ?? billing.output;
       const amount = costAmount(usage?.cost);
       if (amount !== null) billing.amount = amount;
+      else if (usesDirectMistral) billing.amount = estimateMistralSmall4Cost(billing.input, billing.output) ?? billing.amount;
     }, usesDirectMistral ? 'Mistral' : 'OpenRouter');
     finished = !controller.signal.aborted;
     if (finish === 'length') notice = 'Limite de génération atteinte. Vous pouvez l’augmenter dans Paramètres.';
@@ -1286,7 +1289,8 @@ async function send({ retry = false } = {}) {
     reply.usage = { input: billing.input, output: billing.output, limit: body.max_tokens, cost: billing.amount };
     if (billing.id) reply.usage.id = billing.id;
     billing.threadId = thread.id;
-    if (!usesDirectMistral) void settleRequestCost(billing, key);
+    if (usesDirectMistral) saveRequestCost(billing);
+    else void settleRequestCost(billing, key);
     if (retry) {
       if (finished && reply.content.trim()) {
         thread.messages[thread.messages.length - 1] = reply;
@@ -1439,6 +1443,11 @@ function costAmount(value) {
   if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const amount = Number(value);
   return Number.isFinite(amount) && amount >= 0 ? amount : null;
+}
+
+function estimateMistralSmall4Cost(inputTokens, outputTokens) {
+  if (!Number.isFinite(inputTokens) || !Number.isFinite(outputTokens) || inputTokens < 0 || outputTokens < 0) return null;
+  return (inputTokens * mistralSmall4InputPrice + outputTokens * mistralSmall4OutputPrice) / 1000000;
 }
 
 function readCosts(scope) {

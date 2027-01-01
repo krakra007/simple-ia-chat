@@ -864,13 +864,13 @@ function renderHistory() {
 }
 
 function replyParts(text) {
-  // Nettoie les marqueurs de présentation et transforme les titres en éléments gras.
-  const lines = String(text).replace(/\\r\\n?/g, '\\n').split('\\n');
+  // Analyse les lignes avant de nettoyer les marqueurs : les titres restent identifiables.
+  const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
   const parts = [];
   let plain = [];
   const flush = () => {
     if (!plain.length) return;
-    const value = plain.join('\\n');
+    const value = plain.join('\n');
     if (value) parts.push({ text: value });
     plain = [];
   };
@@ -878,24 +878,27 @@ function replyParts(text) {
     const raw = lines[i];
     const trimmed = raw.trim();
     if (!trimmed) { plain.push(''); continue; }
-    // Titres Markdown existants, titres encadrés d’astérisques et titres simples isolés.
-    const markdownHeading = trimmed.match(/^#{1,6}\\s+(.+?)\\s*#*$/);
-    const boldHeading = trimmed.match(/^\\*\\*(.+?)\\*\\*$/);
-    const nextNonEmpty = lines.slice(i + 1).find(line => line.trim());
-    const simpleHeading = !markdownHeading && !boldHeading &&
-      trimmed.length <= 90 && !/[.!?;]$/.test(trimmed) &&
-      nextNonEmpty !== undefined && trimmed.split(/\\s+/).length <= 12 &&
-      !/^([•*-]|\\d+[.)])\\s/.test(trimmed) &&
-      (trimmed.endsWith(':') || /^[A-ZÀ-ÖØ-Þ0-9][^\\n]*$/.test(trimmed) && lines[i + 1]?.trim() === '');
-    const heading = markdownHeading?.[1] ?? boldHeading?.[1] ?? (simpleHeading ? trimmed.replace(/:$/, '') : null);
+    const markdownHeading = trimmed.match(/^#{1,6}\s+(.+?)\s*#*$/);
+    const boldHeading = trimmed.match(/^\*\*(.+?)\*\*$/);
+    const nextNonEmptyIndex = lines.findIndex((line, index) => index > i && line.trim());
+    const hasFollowingContent = nextNonEmptyIndex !== -1;
+    const isolatedLine = hasFollowingContent &&
+      (nextNonEmptyIndex === i + 2 || trimmed.endsWith(':'));
+    const titleLike = trimmed.length <= 90 &&
+      trimmed.split(/\s+/).length <= 12 &&
+      !/[.!?;]$/.test(trimmed) &&
+      !/^([•*-]|\d+[.)])\s/.test(trimmed);
+    const simpleHeading = !markdownHeading && !boldHeading && isolatedLine && titleLike;
+    const heading = markdownHeading?.[1] ?? boldHeading?.[1] ??
+      (simpleHeading ? trimmed.replace(/:$/, '') : null);
     if (heading) {
       flush();
       parts.push({ text: cleanReplyInline(heading), title: true });
       continue;
     }
     plain.push(cleanReplyInline(raw)
-      .replace(/^\\s*[-*+]\\s+/, '• ')
-      .replace(/^\\s*(\\d+)[.)]\\s+/, '$1. '));
+      .replace(/^\s*[-*+]\s+/, '• ')
+      .replace(/^\s*(\d+)[.)]\s+/, '$1. '));
   }
   flush();
   return parts.length ? parts : [{ text: '' }];

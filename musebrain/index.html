@@ -528,8 +528,8 @@ try {
 let threads = Array.isArray(saved?.threads) ? saved.threads : [];
 const preferences = saved?.preferences ?? {};
 let currentId = null;
-let idleModel = modelIds.includes(saved?.defaultModel) ? saved.defaultModel : defaultModel;
-let modelPreferenceUpdated = Number.isSafeInteger(saved?.defaultModelUpdated) ? saved.defaultModelUpdated : 0;
+let idleModel = defaultModel;
+let modelPreferenceUpdated = 0;
 const responseLength = $('response-length');
 const webEnabled = $('web-enabled');
 webEnabled.checked = saved?.webSearch !== false;
@@ -1623,22 +1623,24 @@ async function syncDefaultModelPreference(user = historyUser) {
       .select('default_model,updated_ms').eq('user_id', user.id).maybeSingle();
     if (error) throw error;
     if (historyUser !== user) return;
-    if (data && Number(data.updated_ms) >= modelPreferenceUpdated) {
-      if (modelIds.includes(data.default_model)) {
-        idleModel = data.default_model;
-        modelPreferenceUpdated = Number(data.updated_ms);
-        persist();
-        renderModels();
-      }
-      return;
+
+    // Muse Ember 1.1 est le modèle par défaut fixe. Une ancienne préférence
+    // Mistral enregistrée localement ou dans Supabase ne doit pas la remplacer.
+    idleModel = defaultModel;
+    const remoteUpdated = Number(data?.updated_ms) || 0;
+    if (!data || data.default_model !== defaultModel) {
+      const updated = Math.max(Date.now(), remoteUpdated + 1, modelPreferenceUpdated + 1);
+      modelPreferenceUpdated = updated;
+      persist();
+      const { error: writeError } = await historyClient.from('musechat_settings').upsert({
+        user_id: user.id, default_model: defaultModel, updated_ms: updated
+      }, { onConflict: 'user_id' });
+      if (writeError) throw writeError;
+    } else {
+      modelPreferenceUpdated = Math.max(modelPreferenceUpdated, remoteUpdated);
+      persist();
     }
-    const updated = Math.max(modelPreferenceUpdated, Date.now());
-    modelPreferenceUpdated = updated;
-    persist();
-    const { error: writeError } = await historyClient.from('musechat_settings').upsert({
-      user_id: user.id, default_model: idleModel, updated_ms: updated
-    }, { onConflict: 'user_id' });
-    if (writeError) throw writeError;
+    renderModels();
   } catch {
     if (historyUser === user) historyStatus('Historique synchronisé ; synchronisation du modèle indisponible.');
   }
@@ -1660,16 +1662,9 @@ function useHistoryAccount(user) {
   persist();
   clearTimeout(historyTimer);
   cancelSpeech();
-  if (user) {
-    try {
-      const preference = JSON.parse(localStorage.getItem(modelPreferenceKey(user)));
-      idleModel = modelIds.includes(preference?.defaultModel) ? preference.defaultModel : defaultModel;
-      modelPreferenceUpdated = Number.isSafeInteger(preference?.updated_ms) ? preference.updated_ms : 0;
-    } catch {
-      idleModel = defaultModel;
-      modelPreferenceUpdated = 0;
-    }
-  }
+  // Le modèle par défaut reste Ember sur chaque appareil et chaque compte.
+  idleModel = defaultModel;
+  modelPreferenceUpdated = 0;
   historyUser = user;
   const cached = storedHistory(user ? historyKey(user) : storageKey);
   threads = cached.threads;

@@ -1332,7 +1332,12 @@ async function send({ retry = false } = {}) {
 
 chooseModel.addEventListener('change', () => {
   const thread = current();
-  if (thread) thread.model = chooseModel.value;
+  if (thread) {
+    thread.model = chooseModel.value;
+    thread.updated = Date.now();
+    thread.dirty = true;
+    scheduleHistorySync();
+  }
   idleModel = chooseModel.value;
   modelPreferenceUpdated = Date.now();
   renderSettings();

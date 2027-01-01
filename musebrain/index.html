@@ -416,7 +416,7 @@
 'use strict';
 
 const api = 'https://openrouter.ai/api/v1';
-const mistralApi = 'https://api.mistral.ai/v1';
+const mistralApi = 'https://api.mistral.ai/openai/v1';
 const mistralKeyStorageName = 'musebrain.mistral.apiKey';
 const directMistralModel = 'mistral-small-2603';
 const storageKey = 'musebrain.v1';
@@ -525,7 +525,8 @@ try {
 let threads = Array.isArray(saved?.threads) ? saved.threads : [];
 const preferences = saved?.preferences ?? {};
 let currentId = null;
-let idleModel = defaultModel;
+let idleModel = modelIds.includes(saved?.defaultModel) ? saved.defaultModel : defaultModel;
+let modelPreferenceUpdated = Number.isSafeInteger(saved?.defaultModelUpdated) ? saved.defaultModelUpdated : 0;
 const responseLength = $('response-length');
 const webEnabled = $('web-enabled');
 webEnabled.checked = saved?.webSearch !== false;
@@ -548,7 +549,7 @@ function persist() {
     const history = { threads };
     if (historyUser) localStorage.setItem(historyKey(historyUser), JSON.stringify(history));
     const localHistory = historyUser ? storedHistory(storageKey) : history;
-    localStorage.setItem(storageKey, JSON.stringify({ ...localHistory, preferences, responseWords: responseLength.value, webSearch: webEnabled.checked }));
+    localStorage.setItem(storageKey, JSON.stringify({ ...localHistory, preferences, responseWords: responseLength.value, webSearch: webEnabled.checked, defaultModel: idleModel, defaultModelUpdated: modelPreferenceUpdated }));
     storageFailed = false;
   } catch {
     storageFailed = true;
@@ -1099,7 +1100,6 @@ function toggleHistory() {
 function switchTo(id) {
   if (running) return;
   cancelSpeech();
-  if (!id) idleModel = defaultModel;
   currentId = id;
   input.value = '';
   resizePrompt();
@@ -1194,7 +1194,6 @@ async function send({ retry = false } = {}) {
     instructions.push('Utilise la recherche Web si la demande porte sur des faits récents, une vérification, des sources précises ou si l’utilisateur demande de chercher. Pour les questions scientifiques, privilégie les publications originales et les organismes de référence. Cite uniquement les sources effectivement consultées et indique si la recherche n’a pas donné de résultat fiable.');
   }
   instructions.push('Vise environ ' + responseLength.value + ' mots pour cette réponse. Si le dernier message fixe une autre longueur, suis cette demande.');
-  body.messages.push({ role: 'system', content: '' });
   if (supports('temperature') && typeof settings.temperature === 'number') body.temperature = settings.temperature;
   if (supports('max_tokens') && typeof settings.max_tokens === 'number') {
     body.max_tokens = model.limit > 0 ? Math.min(model.limit, settings.max_tokens) : settings.max_tokens;
@@ -1254,7 +1253,7 @@ async function send({ retry = false } = {}) {
     if (promptAccount && !await syncPrompts()) notice = 'Instruction système locale utilisée · synchronisation en attente.';
     const instruction = systemText(model.id).trim();
     if (instruction) instructions.splice(systemIndex, 0, instruction);
-    body.messages[0].content = instructions.join('\n\n');
+    if (instructions.length) body.messages.unshift({ role: 'system', content: instructions.join('\n\n') });
     const response = await fetch((usesDirectMistral ? mistralApi : api) + '/chat/completions', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
@@ -1333,8 +1332,10 @@ chooseModel.addEventListener('change', () => {
   const thread = current();
   if (thread) thread.model = chooseModel.value;
   idleModel = chooseModel.value;
+  modelPreferenceUpdated = Date.now();
   renderSettings();
   persist();
+  void syncDefaultModelPreference();
 });
 $('search').addEventListener('input', renderHistory);
 for (const id of ['new', 'new-header']) $(id).addEventListener('click', () => switchTo(null));
@@ -1594,13 +1595,44 @@ function renderHistoryAccount() {
   );
 }
 
+async function syncDefaultModelPreference(user = historyUser) {
+  if (!user || !historyClient) return;
+  try {
+    const { data, error } = await historyClient.from('musechat_settings')
+      .select('default_model,updated_ms').eq('user_id', user.id).maybeSingle();
+    if (error) throw error;
+    if (historyUser !== user) return;
+    if (data && Number(data.updated_ms) >= modelPreferenceUpdated) {
+      if (modelIds.includes(data.default_model)) {
+        idleModel = data.default_model;
+        modelPreferenceUpdated = Number(data.updated_ms);
+        persist();
+        renderModels();
+      }
+      return;
+    }
+    const updated = Math.max(modelPreferenceUpdated, Date.now());
+    modelPreferenceUpdated = updated;
+    persist();
+    const { error: writeError } = await historyClient.from('musechat_settings').upsert({
+      user_id: user.id, default_model: idleModel, updated_ms: updated
+    }, { onConflict: 'user_id' });
+    if (writeError) throw writeError;
+  } catch {
+    if (historyUser === user) historyStatus('Historique synchronisé ; synchronisation du modèle indisponible.');
+  }
+}
+
 function useHistoryAccount(user) {
   if (running) {
     pendingHistoryUser = user;
     return;
   }
   if ((historyUser?.id ?? null) === (user?.id ?? null)) {
-    if (user) scheduleHistorySync();
+    if (user) {
+      scheduleHistorySync();
+      void syncDefaultModelPreference(user);
+    }
     return;
   }
 
@@ -1611,7 +1643,6 @@ function useHistoryAccount(user) {
   const cached = storedHistory(user ? historyKey(user) : storageKey);
   threads = cached.threads;
   currentId = null;
-  idleModel = defaultModel;
   loadPrompts(user);
   renderHistoryAccount();
   renderModels();
@@ -1623,6 +1654,7 @@ function useHistoryAccount(user) {
   if (user) {
     scheduleHistorySync();
     void syncCosts();
+    void syncDefaultModelPreference(user);
   }
 }
 
@@ -1825,12 +1857,14 @@ function startHistorySync() {
   window.addEventListener('online', () => {
     scheduleHistorySync(0);
     void syncCosts();
+    void syncDefaultModelPreference();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     scheduleHistorySync(0);
     renderCostTotals();
     void syncCosts();
+    void syncDefaultModelPreference();
   });
 }
 

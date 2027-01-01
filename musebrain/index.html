@@ -914,24 +914,21 @@ function cleanReplyInline(value) {
 }
 
 function renderReplyText(body, text) {
+  // Reconstruit les nœuds à chaque mise à jour du flux pour éviter
+  // qu'un nœud texte réutilisé remplace la mise en forme d'un titre.
   const parts = replyParts(text);
-  // Keep selection ranges anchored to existing text nodes as tokens arrive.
-  parts.forEach((part, i) => {
-    let node = body.childNodes[i];
-    if (!node || Boolean(part.title) !== (node.nodeName === 'STRONG')) {
-      const next = part.title ? document.createElement('strong') : document.createTextNode('');
-      if (part.title) next.className = 'reply-title';
-      if (node) node.replaceWith(next);
-      else body.append(next);
-      node = next;
+  const fragment = document.createDocumentFragment();
+  for (const part of parts) {
+    if (part.title) {
+      const strong = document.createElement('strong');
+      strong.className = 'reply-title';
+      strong.textContent = part.text;
+      fragment.append(strong);
+    } else {
+      fragment.append(document.createTextNode(part.text));
     }
-    const old = node.textContent;
-    if (old === part.text) return;
-    const leaf = part.title ? node.firstChild : node;
-    if (leaf && part.text.startsWith(old)) leaf.appendData(part.text.slice(old.length));
-    else node.textContent = part.text;
-  });
-  while (body.childNodes.length > parts.length) body.lastChild.remove();
+  }
+  body.replaceChildren(fragment);
 }
 
 const passage = $('passage');

@@ -1658,9 +1658,8 @@ async function syncDefaultModelPreference(user = historyUser) {
     if (error) throw error;
     if (historyUser !== user) return;
 
-    // Muse Ember 1.1 est le modèle par défaut fixe. Une ancienne préférence
-    // Mistral enregistrée localement ou dans Supabase ne doit pas la remplacer.
-    idleModel = defaultModel;
+    // Synchroniser la préférence de démarrage sans écraser le modèle
+    // actuellement choisi dans l’écran vide. Le défaut reste géré séparément.
     const remoteUpdated = Number(data?.updated_ms) || 0;
     if (!data || data.default_model !== defaultModel) {
       const updated = Math.max(Date.now(), remoteUpdated + 1, modelPreferenceUpdated + 1);

@@ -1339,16 +1339,19 @@ async function send({ retry = false } = {}) {
 chooseModel.addEventListener('change', () => {
   const thread = current();
   if (thread) {
+    // Le changement de modèle dans une conversation ne modifie pas le modèle par défaut.
     thread.model = chooseModel.value;
     thread.updated = Date.now();
     thread.dirty = true;
     scheduleHistorySync();
+  } else {
+    // Le modèle par défaut ne change que depuis une nouvelle conversation vide.
+    idleModel = chooseModel.value;
+    modelPreferenceUpdated = Date.now();
+    void syncDefaultModelPreference();
   }
-  idleModel = chooseModel.value;
-  modelPreferenceUpdated = Date.now();
   renderSettings();
   persist();
-  void syncDefaultModelPreference();
 });
 $('search').addEventListener('input', renderHistory);
 for (const id of ['new', 'new-header']) $(id).addEventListener('click', () => switchTo(null));

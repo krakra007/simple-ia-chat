@@ -53,9 +53,20 @@
   .history { min-height: 0; display: flex; flex-direction: column; gap: 6px; }
   .history h2 { font-size: 13px; font-weight: 650; color: var(--muted); margin: 0 7px 3px; }
   #threads { display: grid; align-content: start; gap: 3px; overflow-y: auto; padding: 3px; }
-  .thread { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; padding: 8px; border: 0; border-radius: 7px; background: none; font-size: 14px; }
-  .thread:hover, .thread[aria-current="true"] { background: var(--hover); }
+  .thread-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 34px; align-items: center; gap: 2px; border-radius: 8px; }
+  .thread-row:hover, .thread-row:focus-within { background: var(--hover); }
+  .thread { min-width: 0; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; padding: 8px; border: 0; border-radius: 7px; background: none; font-size: 14px; }
+  .thread:hover, .thread[aria-current="true"] { background: transparent; }
   .thread[aria-current="true"] { font-weight: 650; color: #245940; }
+  .thread[aria-current="true"]::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--green); }
+  .thread-mark { color: #9a6b16; margin-right: 5px; }
+  .thread-menu-wrap { position: relative; }
+  .thread-menu-button { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; }
+  .thread-menu-button:hover, .thread-menu-button[aria-expanded="true"] { background: var(--paper); color: var(--ink); }
+  .thread-menu { position: absolute; z-index: 8; right: 0; top: calc(100% + 3px); min-width: 150px; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); box-shadow: 0 8px 24px rgb(27 41 31 / .14); }
+  .thread-menu button { display: block; width: 100%; padding: 9px 10px; border: 0; border-radius: 7px; background: transparent; text-align: left; font-size: 14px; }
+  .thread-menu button:hover { background: var(--hover); }
+  .thread-menu .delete-thread { color: var(--error); }
   .hint { margin: 4px 7px; font-size: 13px; color: var(--muted); }
   main { min-width: 0; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
   header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; min-height: 64px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
@@ -836,12 +847,21 @@ function resizePrompt() {
   input.style.height = Math.min(input.scrollHeight, 176) + 'px';
 }
 
+function closeThreadMenus(except = null) {
+  document.querySelectorAll('.thread-menu').forEach(menu => {
+    if (menu !== except) menu.hidden = true;
+  });
+  document.querySelectorAll('.thread-menu-button').forEach(button => {
+    if (button.nextElementSibling !== except) button.setAttribute('aria-expanded', 'false');
+  });
+}
+
 function renderHistory() {
   const query = normalize($('search').value.trim());
   const matches = threads.filter(thread =>
     !query || normalize(thread.title).includes(query) ||
       thread.messages.some(message => normalize(message.content).includes(query))
-  ).sort((first, second) => second.updated - first.updated);
+  ).sort((first, second) => Number(Boolean(second.marked)) - Number(Boolean(first.marked)) || second.updated - first.updated);
 
   $('threads').replaceChildren();
   if (!matches.length) {
@@ -851,15 +871,95 @@ function renderHistory() {
     $('threads').append(hint);
   }
   for (const thread of matches) {
+    const row = document.createElement('div');
+    row.className = 'thread-row';
+
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'thread';
-    button.textContent = thread.title;
     button.title = thread.title;
     button.disabled = Boolean(running);
     if (thread.id === currentId) button.setAttribute('aria-current', 'true');
+    if (thread.marked) {
+      const marker = document.createElement('span');
+      marker.className = 'thread-mark';
+      marker.textContent = '★';
+      marker.setAttribute('aria-label', 'Conversation marquée');
+      button.append(marker);
+    }
+    button.append(document.createTextNode(thread.title));
     button.addEventListener('click', () => switchTo(thread.id));
-    $('threads').append(button);
+
+    const menuWrap = document.createElement('div');
+    menuWrap.className = 'thread-menu-wrap';
+    const menuButton = document.createElement('button');
+    menuButton.type = 'button';
+    menuButton.className = 'thread-menu-button';
+    menuButton.textContent = '⋯';
+    menuButton.title = 'Actions de la conversation';
+    menuButton.setAttribute('aria-label', 'Actions pour ' + thread.title);
+    menuButton.setAttribute('aria-haspopup', 'true');
+    menuButton.setAttribute('aria-expanded', 'false');
+    menuButton.disabled = Boolean(running);
+
+    const menu = document.createElement('div');
+    menu.className = 'thread-menu';
+    menu.hidden = true;
+    const mark = document.createElement('button');
+    mark.type = 'button';
+    mark.textContent = thread.marked ? 'Retirer le marqueur' : 'Marquer';
+    mark.addEventListener('click', () => {
+      thread.marked = !thread.marked;
+      persist();
+      closeThreadMenus();
+      renderHistory();
+    });
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'delete-thread';
+    remove.textContent = 'Effacer';
+    remove.addEventListener('click', () => {
+      closeThreadMenus();
+      void deleteThread(thread.id);
+    });
+    menu.append(mark, remove);
+    menuButton.addEventListener('click', event => {
+      event.stopPropagation();
+      const opening = menu.hidden;
+      closeThreadMenus();
+      menu.hidden = !opening;
+      menuButton.setAttribute('aria-expanded', String(opening));
+    });
+    menuWrap.append(menuButton, menu);
+    row.append(button, menuWrap);
+    $('threads').append(row);
+  }
+}
+
+async function deleteThread(id) {
+  if (running) return;
+  const thread = threads.find(item => item.id === id);
+  if (!thread || !window.confirm('Effacer définitivement cette conversation ?')) return;
+
+  clearTimeout(historyTimer);
+  try {
+    if (historyTask) await historyTask;
+    if (historyUser && historyClient) {
+      const { error } = await historyClient.from(historyTable)
+        .delete().eq('user_id', historyUser.id).eq('id', id);
+      if (error) throw error;
+    }
+    threads = threads.filter(item => item.id !== id);
+    if (currentId === id) {
+      currentId = null;
+      showConversation();
+    }
+    persist();
+    renderHistory();
+    renderHistoryAccount();
+    if (historyUser) scheduleHistorySync(0);
+  } catch {
+    historyStatus('Impossible d’effacer cette conversation. Réessaie lorsque la synchronisation est disponible.');
   }
 }
 
@@ -1784,7 +1884,7 @@ function mergeHistory(rows) {
       local.set(copy.id, copy);
       if (currentId === thread.id) currentId = copy.id;
     }
-    local.set(row.id, { ...remoteThread(row), importedFrom: thread.importedFrom });
+    local.set(row.id, { ...remoteThread(row), importedFrom: thread.importedFrom, marked: Boolean(thread.marked) });
     changed = true;
   }
   threads = [...local.values()];

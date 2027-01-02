@@ -946,17 +946,30 @@ async function deleteThread(id) {
   const thread = threads.find(item => item.id === id);
   if (!thread || !window.confirm('Effacer définitivement cette conversation ?')) return;
 
+  const user = historyUser;
+  const client = historyClient;
   clearTimeout(historyTimer);
   try {
     if (historyTask) await historyTask;
     // Une synchronisation terminée peut avoir reprogrammé un nouveau timer.
     clearTimeout(historyTimer);
-    if (historyUser && historyClient) {
-      const { data, error } = await historyClient.from(historyTable)
-        .delete().eq('user_id', historyUser.id).eq('id', id)
-        .select('id').maybeSingle();
+    if (user && client) {
+      if (historyUser?.id !== user.id) throw new Error('Le compte a changé pendant la suppression.');
+      // Ne pas demander RETURNING : une conversation déjà absente du cloud
+      // (copie locale ou suppression précédente) doit quand même disparaître ici.
+      const { error } = await client.from(historyTable).delete()
+        .eq('user_id', user.id).eq('id', id);
       if (error) throw error;
-      if (!data) throw new Error('Aucune ligne supprimée dans Supabase : vérifie la session et les droits du compte.');
+
+      // Vérification indépendante : distingue une suppression réussie d’un
+      // DELETE silencieusement filtré par RLS ou par les droits du compte.
+      const { data: remaining, error: verifyError } = await client.from(historyTable)
+        .select('id').eq('user_id', user.id).eq('id', id).maybeSingle();
+      if (verifyError) throw verifyError;
+      if (remaining) throw new Error('La conversation existe toujours dans Supabase : vérifie la règle DELETE du compte.');
+    }
+    if ((historyUser?.id ?? null) !== (user?.id ?? null)) {
+      throw new Error('Le compte a changé pendant la suppression.');
     }
     threads = threads.filter(item => item.id !== id);
     if (currentId === id) {
@@ -966,7 +979,8 @@ async function deleteThread(id) {
     persist();
     renderHistory();
     renderHistoryAccount();
-    if (historyUser) scheduleHistorySync(0);
+    if (user) scheduleHistorySync(0);
+    historyStatus('Conversation supprimée.');
   } catch (error) {
     console.error('MuseChat — échec de suppression de la conversation :', error);
     const detail = error?.message ? String(error.message) : 'Erreur inconnue';

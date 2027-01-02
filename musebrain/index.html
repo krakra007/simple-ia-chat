@@ -38,9 +38,13 @@
   button:disabled { cursor: default; opacity: .48; }
   :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
   [hidden] { display: none !important; }
-  .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: var(--app-height, 100dvh); }
+  .app { --sidebar-width: 260px; display: grid; grid-template-columns: minmax(190px, var(--sidebar-width)) 8px minmax(0, 1fr); height: var(--app-height, 100dvh); }
   .app.history-collapsed { grid-template-columns: minmax(0, 1fr); }
-  .app.history-collapsed #sidebar { display: none; }
+  .app.history-collapsed #sidebar, .app.history-collapsed #history-resizer { display: none; }
+  #history-resizer { position: relative; z-index: 2; width: 8px; min-width: 8px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+  #history-resizer::after { content: ''; position: absolute; inset: 0 3px; background: var(--line); transition: background .15s, inset .15s; }
+  #history-resizer:hover::after, #history-resizer:focus-visible::after, .app.resizing-history #history-resizer::after { inset-inline: 1px; background: var(--green); }
+  .app.resizing-history, .app.resizing-history * { cursor: col-resize !important; user-select: none !important; }
   #sidebar { min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 25px 17px 18px; background: var(--side); border-right: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: 10px; padding: 0 7px; font-size: 19px; font-weight: 690; letter-spacing: -.025em; }
   .mark { width: 32px; height: 32px; border-radius: 9px; }
@@ -219,7 +223,7 @@
   }
   @media (max-width: 650px) {
     .app { grid-template-columns: minmax(0, 1fr); }
-    #sidebar { display: none; }
+    #history-resizer, #sidebar { display: none; }
     #sidebar.drawer-open { display: flex; position: fixed; inset: var(--history-drawer-top, 0px) auto 0 env(safe-area-inset-left); width: min(84vw, 285px); z-index: 4; }
     .drawer-backdrop:not([hidden]) { display: block; position: fixed; inset: var(--history-drawer-top, 0px) 0 0; z-index: 3; background: rgb(26 36 31 / .28); border: 0; }
     .header-left { gap: 4px; }
@@ -290,6 +294,7 @@
       <div id="threads"></div>
     </section>
   </aside>
+  <button id="history-resizer" type="button" role="separator" aria-label="Redimensionner la largeur de l’historique" aria-orientation="vertical" aria-valuemin="190" aria-valuemax="480" aria-valuenow="260" title="Faire glisser pour modifier la largeur de l’historique"></button>
   <button class="drawer-backdrop" id="drawer-backdrop" type="button" aria-label="Fermer l’historique" hidden></button>
   <main>
     <header>
@@ -1184,7 +1189,59 @@ const historyMedia = matchMedia('(max-width: 650px)');
 const historySidebar = $('sidebar');
 const historySearch = $('search');
 const historyHeader = document.querySelector('main > header');
+const historyResizer = $('history-resizer');
+const historyApp = document.querySelector('.app');
+const historyWidthKey = storageKey + '.sidebar-width';
+const historyMinWidth = 190;
+const historyMaxWidth = 480;
 let desktopHistoryOpen = true;
+
+function setHistoryWidth(value, save = false) {
+  const width = Math.max(historyMinWidth, Math.min(historyMaxWidth, Math.round(value)));
+  historyApp.style.setProperty('--sidebar-width', width + 'px');
+  historyResizer.setAttribute('aria-valuenow', String(width));
+  if (save) {
+    try { localStorage.setItem(historyWidthKey, String(width)); } catch {}
+  }
+  return width;
+}
+
+try {
+  const savedWidth = Number(localStorage.getItem(historyWidthKey));
+  if (Number.isFinite(savedWidth) && savedWidth > 0) setHistoryWidth(savedWidth);
+} catch {}
+
+let resizePointer = null;
+historyResizer.addEventListener('pointerdown', event => {
+  if (historyMedia.matches || !isHistoryOpen() || event.button !== 0) return;
+  resizePointer = { id: event.pointerId, startX: event.clientX, startWidth: historySidebar.getBoundingClientRect().width };
+  historyResizer.setPointerCapture(event.pointerId);
+  historyApp.classList.add('resizing-history');
+  event.preventDefault();
+});
+historyResizer.addEventListener('pointermove', event => {
+  if (!resizePointer || event.pointerId !== resizePointer.id) return;
+  setHistoryWidth(resizePointer.startWidth + event.clientX - resizePointer.startX);
+});
+function finishHistoryResize(event) {
+  if (!resizePointer || (event && event.pointerId !== resizePointer.id)) return;
+  setHistoryWidth(historySidebar.getBoundingClientRect().width, true);
+  resizePointer = null;
+  historyApp.classList.remove('resizing-history');
+}
+historyResizer.addEventListener('pointerup', finishHistoryResize);
+historyResizer.addEventListener('pointercancel', finishHistoryResize);
+historyResizer.addEventListener('keydown', event => {
+  if (historyMedia.matches || !isHistoryOpen()) return;
+  const currentWidth = historySidebar.getBoundingClientRect().width;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    setHistoryWidth(currentWidth + (event.key === 'ArrowRight' ? 10 : -10), true);
+  } else if (event.key === 'Home' || event.key === 'End') {
+    event.preventDefault();
+    setHistoryWidth(event.key === 'Home' ? historyMinWidth : historyMaxWidth, true);
+  }
+});
 
 function isHistoryOpen() {
   return historyMedia.matches ? historySidebar.classList.contains('drawer-open') : desktopHistoryOpen;

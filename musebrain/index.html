@@ -705,7 +705,11 @@ input.addEventListener('input', () => {
 function updateControls() {
   mic.disabled = Boolean(running);
   $('send').disabled = Boolean(speech) || !input.value.trim();
-  webEnabled.disabled = Boolean(running);
+  const directMetaSelected = activeModel().id === directMetaModel;
+  webEnabled.disabled = Boolean(running) || directMetaSelected;
+  webEnabled.closest('.web-option').title = directMetaSelected
+    ? 'La recherche Web native de Meta nécessite une autre API et n’est pas encore activée dans cette première intégration directe.'
+    : 'Les recherches effectuées peuvent être facturées par OpenRouter';
   $('send').hidden = Boolean(running);
   $('stop').hidden = !running;
   $('reply-actions').hidden = Boolean(running) || current()?.messages.at(-1)?.role !== 'assistant';
@@ -855,7 +859,7 @@ function renderSettings() {
   for (const name of controls) {
     const field = $(name);
     field.value = values[name] ?? '';
-    field.disabled = (name === 'reasoning' && model.id === directMistralModel) ||
+    field.disabled = (name === 'reasoning' && [directMistralModel, directMetaModel].includes(model.id)) ||
       (name !== 'system' && Array.isArray(model.parameters) && !model.parameters.includes(name));
     if (name === 'max_tokens') {
       if (model.limit > 0) field.max = model.limit;
@@ -869,7 +873,10 @@ function openSettings(focusKey = false) {
   void syncPrompts();
   cancelSpeech();
   if (!dialog.open) dialog.showModal();
-  if (focusKey) keyInput.focus();
+  if (focusKey) {
+    const modelId = activeModel().id;
+    (modelId === directMetaModel ? metaKeyInput : modelId === directMistralModel ? mistralKeyInput : keyInput).focus();
+  }
 }
 
 $('professional-layout').addEventListener('change', event => {
@@ -1245,7 +1252,7 @@ async function streamReply(response, onText, onWebData, providerName = 'OpenRout
         const chunk = JSON.parse(payload);
         const choice = chunk.choices?.[0];
         if (chunk.error || choice?.error || choice?.finish_reason === 'error') {
-          throw new Error(chunk.error?.message || choice?.error?.message || 'OpenRouter a interrompu la génération.');
+          throw new Error(chunk.error?.message || choice?.error?.message || providerName + ' a interrompu la génération.');
         }
         onWebData(choice?.delta?.annotations ?? choice?.message?.annotations ?? chunk.annotations, chunk.usage, chunk.id);
         if (typeof choice?.delta?.content === 'string') onText(choice.delta.content);

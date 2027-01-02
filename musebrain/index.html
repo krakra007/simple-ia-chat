@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./muse-180.png?v=musechat">
 <link rel="icon" href="./muse-192.png?v=musechat" type="image/png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src https://openrouter.ai https://api.mistral.ai https://bbfqsduftbemocruvxoy.supabase.co; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src https://openrouter.ai https://api.mistral.ai https://api.meta.ai https://bbfqsduftbemocruvxoy.supabase.co; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="MuseChat">
 <title>MuseChat</title>
@@ -368,6 +368,15 @@
       <button class="button" id="clear-mistral" type="button">Effacer la clé</button>
     </div>
     <small id="mistral-key-status" role="status"></small>
+    <label>Clé API Meta Muse — connexion directe
+      <input id="meta-key" type="password" autocomplete="off" spellcheck="false" placeholder="MODEL_API_KEY">
+      <small>Utilisée directement pour Muse Ember 1.1. Enregistrée sur cet appareil.</small>
+    </label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="button" id="test-meta" type="button">Tester la clé Meta</button>
+      <button class="button" id="clear-meta" type="button">Effacer la clé</button>
+    </div>
+    <small id="meta-key-status" role="status"></small>
     <label>Température
       <input id="temperature" type="number" min="0" max="2" step="0.05" placeholder="Valeur du modèle">
     </label>
@@ -417,6 +426,12 @@
 
 const api = 'https://openrouter.ai/api/v1';
 const mistralApi = 'https://api.mistral.ai/openai/v1';
+const metaApi = 'https://api.meta.ai/v1';
+const metaKeyStorageName = 'musebrain.meta.apiKey';
+const directMetaModel = 'meta/muse-ember-1.1';
+const metaEmberInputPrice = 0.07;
+const metaEmberCachedInputPrice = 0.002;
+const metaEmberOutputPrice = 0.35;
 const mistralKeyStorageName = 'musebrain.mistral.apiKey';
 const directMistralModel = 'mistral-small-2603';
 const mistralSmall4InputPrice = 0.15;
@@ -453,6 +468,10 @@ const keyInput = $('api-key');
 const rememberKey = $('remember-key');
 const keyStorageStatus = $('key-storage-status');
 const mistralKeyInput = $('mistral-key');
+const metaKeyInput = $('meta-key');
+let metaKey = '';
+try { metaKey = localStorage.getItem(metaKeyStorageName) || ''; } catch {}
+metaKeyInput.value = metaKey;
 let mistralKey = '';
 try { mistralKey = localStorage.getItem(mistralKeyStorageName) || ''; } catch {}
 mistralKeyInput.value = mistralKey;
@@ -513,6 +532,45 @@ $('test-mistral').addEventListener('click', async () => {
     mistralKey = key;
     try { localStorage.setItem(mistralKeyStorageName, key); } catch {}
     status.textContent = 'Connexion Mistral Small 4 opérationnelle.';
+  } catch (error) {
+    status.textContent = 'Test impossible : ' + String(error.message || error).split(key).join('[clé masquée]');
+  } finally { button.disabled = false; }
+});
+metaKeyInput.addEventListener('change', () => {
+  metaKey = metaKeyInput.value.trim();
+  try {
+    if (metaKey) localStorage.setItem(metaKeyStorageName, metaKey);
+    else localStorage.removeItem(metaKeyStorageName);
+    $('meta-key-status').textContent = 'Clé Meta enregistrée localement sur cet appareil.';
+  } catch {
+    $('meta-key-status').textContent = 'Stockage local indisponible : la clé ne sera conservée que jusqu’au rechargement.';
+  }
+});
+$('clear-meta').addEventListener('click', () => {
+  metaKey = ''; metaKeyInput.value = '';
+  try { localStorage.removeItem(metaKeyStorageName); } catch {}
+  $('meta-key-status').textContent = 'Clé Meta effacée.';
+});
+$('test-meta').addEventListener('click', async () => {
+  const key = metaKeyInput.value.trim(), status = $('meta-key-status');
+  if (!key) { status.textContent = 'Saisis d’abord ta clé API Meta.'; metaKeyInput.focus(); return; }
+  const button = $('test-meta'); button.disabled = true; status.textContent = 'Test de connexion Meta…';
+  try {
+    const response = await fetch(metaApi + '/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'muse-ember-1.1', messages: [{ role: 'user', content: 'Réponds uniquement : OK' }], max_tokens: 8 }),
+      signal: AbortSignal.timeout(20000)
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.message || data.detail || data.error?.message || ('Erreur HTTP ' + response.status));
+    }
+    const data = await response.json();
+    if (!data.choices?.[0]?.message?.content) throw new Error('Aucune réponse textuelle reçue.');
+    metaKey = key;
+    try { localStorage.setItem(metaKeyStorageName, key); } catch {}
+    status.textContent = 'Connexion directe à Muse Ember 1.1 opérationnelle.';
   } catch (error) {
     status.textContent = 'Test impossible : ' + String(error.message || error).split(key).join('[clé masquée]');
   } finally { button.disabled = false; }
@@ -1215,7 +1273,9 @@ async function send({ retry = false } = {}) {
   if (!prompt) return;
   const model = activeModel();
   const usesDirectMistral = model.id === directMistralModel;
-  const key = usesDirectMistral ? (mistralKeyInput.value.trim() || mistralKey) : keyInput.value.trim();
+  const usesDirectMeta = model.id === directMetaModel;
+  const key = usesDirectMistral ? (mistralKeyInput.value.trim() || mistralKey) :
+    usesDirectMeta ? (metaKeyInput.value.trim() || metaKey) : keyInput.value.trim();
   if (!key) {
     openSettings(true);
     return;
@@ -1223,13 +1283,13 @@ async function send({ retry = false } = {}) {
 
   const settings = preferences[model.id] ?? {};
   const supports = name => !Array.isArray(model.parameters) || model.parameters.includes(name);
-  const body = { model: model.id, stream: true, messages: [] };
+  const body = { model: usesDirectMeta ? 'muse-ember-1.1' : model.id, stream: true, messages: [] };
   // Mistral n'inclut pas les tokens d'usage dans le flux sans cette option.
-  if (usesDirectMistral) body.stream_options = { include_usage: true };
+  if (usesDirectMistral || usesDirectMeta) body.stream_options = { include_usage: true };
   const instructions = [];
   if (settings.professionalLayout !== false) instructions.push(professionalLayout);
   const systemIndex = instructions.length;
-  if (webEnabled.checked && !usesDirectMistral) {
+  if (webEnabled.checked && !usesDirectMistral && !usesDirectMeta) {
     body.tools = [{ type: 'openrouter:web_search', parameters: { engine: 'exa', max_uses: 2, max_results: 4 } }];
     instructions.push('Utilise la recherche Web si la demande porte sur des faits récents, une vérification, des sources précises ou si l’utilisateur demande de chercher. Pour les questions scientifiques, privilégie les publications originales et les organismes de référence. Cite uniquement les sources effectivement consultées et indique si la recherche n’a pas donné de résultat fiable.');
   }
@@ -1238,7 +1298,7 @@ async function send({ retry = false } = {}) {
   if (supports('max_tokens') && typeof settings.max_tokens === 'number') {
     body.max_tokens = model.limit > 0 ? Math.min(model.limit, settings.max_tokens) : settings.max_tokens;
   }
-  if (supports('reasoning') && !usesDirectMistral) {
+  if (supports('reasoning') && !usesDirectMistral && !usesDirectMeta) {
     body.reasoning = { exclude: true };
     if (settings.reasoning) body.reasoning.effort = settings.reasoning;
   }
@@ -1294,7 +1354,8 @@ async function send({ retry = false } = {}) {
     const instruction = systemText(model.id).trim();
     if (instruction) instructions.splice(systemIndex, 0, instruction);
     if (instructions.length) body.messages.unshift({ role: 'system', content: instructions.join('\n\n') });
-    const response = await fetch((usesDirectMistral ? mistralApi : api) + '/chat/completions', {
+    const endpoint = usesDirectMistral ? mistralApi : usesDirectMeta ? metaApi : api;
+    const response = await fetch(endpoint + '/chat/completions', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify(body), signal: controller.signal
@@ -1309,23 +1370,25 @@ async function send({ retry = false } = {}) {
       if (!billing.id && typeof id === 'string') billing.id = id;
       billing.input = costAmount(usage?.prompt_tokens ?? usage?.input_tokens) ?? billing.input;
       billing.output = costAmount(usage?.completion_tokens ?? usage?.output_tokens) ?? billing.output;
+      billing.cachedInput = costAmount(usage?.prompt_tokens_details?.cached_tokens ?? usage?.input_tokens_details?.cached_tokens) ?? billing.cachedInput;
       const amount = costAmount(usage?.cost);
       if (amount !== null) billing.amount = amount;
       else if (usesDirectMistral) billing.amount = estimateMistralSmall4Cost(billing.input, billing.output) ?? billing.amount;
-    }, usesDirectMistral ? 'Mistral' : 'OpenRouter');
+      else if (usesDirectMeta) billing.amount = estimateMetaEmberCost(billing.input, billing.output, billing.cachedInput) ?? billing.amount;
+    }, usesDirectMistral ? 'Mistral' : usesDirectMeta ? 'Meta' : 'OpenRouter');
     finished = !controller.signal.aborted;
     if (finish === 'length') notice = 'Limite de génération atteinte. Vous pouvez l’augmenter dans Paramètres.';
     else if (!reply.content.trim()) notice = 'Le modèle n’a renvoyé aucun texte.';
   } catch (error) {
     notice = controller.signal.aborted ? 'Génération arrêtée.' :
-      error instanceof TypeError ? (usesDirectMistral ? 'Connexion à Mistral indisponible.' : 'Connexion à OpenRouter indisponible.') :
-      String(error.message || (usesDirectMistral ? 'Erreur Mistral.' : 'Erreur OpenRouter.')).split(key).join('[clé masquée]');
+      error instanceof TypeError ? (usesDirectMistral ? 'Connexion à Mistral indisponible.' : usesDirectMeta ? 'Connexion à Meta indisponible.' : 'Connexion à OpenRouter indisponible.') :
+      String(error.message || (usesDirectMistral ? 'Erreur Mistral.' : usesDirectMeta ? 'Erreur Meta.' : 'Erreur OpenRouter.')).split(key).join('[clé masquée]');
   } finally {
     if (frame !== null) cancelAnimationFrame(frame);
     reply.usage = { input: billing.input, output: billing.output, limit: body.max_tokens, cost: billing.amount };
     if (billing.id) reply.usage.id = billing.id;
     billing.threadId = thread.id;
-    if (usesDirectMistral) saveRequestCost(billing);
+    if (usesDirectMistral || usesDirectMeta) saveRequestCost(billing);
     else void settleRequestCost(billing, key);
     if (retry) {
       if (finished && reply.content.trim()) {
@@ -1482,6 +1545,12 @@ function costAmount(value) {
   if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const amount = Number(value);
   return Number.isFinite(amount) && amount >= 0 ? amount : null;
+}
+
+function estimateMetaEmberCost(inputTokens, outputTokens, cachedInputTokens = 0) {
+  if (![inputTokens, outputTokens, cachedInputTokens].every(Number.isFinite) || inputTokens < 0 || outputTokens < 0 || cachedInputTokens < 0) return null;
+  const cached = Math.min(inputTokens, cachedInputTokens);
+  return ((inputTokens - cached) * metaEmberInputPrice + cached * metaEmberCachedInputPrice + outputTokens * metaEmberOutputPrice) / 1000000;
 }
 
 function estimateMistralSmall4Cost(inputTokens, outputTokens) {

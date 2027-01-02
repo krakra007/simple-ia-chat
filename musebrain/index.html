@@ -1037,7 +1037,7 @@ function replyParts(text) {
 
 function cleanReplyInline(value) {
   return String(value)
-    .replaceAll('*', '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
     .replaceAll('_', '')
     .replace(/\x60{1,3}/g, '')
     .replace(/^\s{0,3}#{1,6}\s+/gm, '')
@@ -1056,7 +1056,17 @@ function renderReplyText(body, text) {
       strong.textContent = part.text;
       fragment.append(strong);
     } else {
-      fragment.append(document.createTextNode(part.text));
+      const italicPattern = /\*([^*\n]+)\*/g;
+      let lastIndex = 0;
+      let match;
+      while ((match = italicPattern.exec(part.text)) !== null) {
+        fragment.append(document.createTextNode(part.text.slice(lastIndex, match.index)));
+        const emphasis = document.createElement('em');
+        emphasis.textContent = match[1];
+        fragment.append(emphasis);
+        lastIndex = italicPattern.lastIndex;
+      }
+      fragment.append(document.createTextNode(part.text.slice(lastIndex)));
     }
   }
   body.replaceChildren(fragment);

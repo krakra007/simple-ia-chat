@@ -963,8 +963,10 @@ async function deleteThread(id) {
     renderHistory();
     renderHistoryAccount();
     if (historyUser) scheduleHistorySync(0);
-  } catch {
-    historyStatus('Impossible d’effacer cette conversation. Réessaie lorsque la synchronisation est disponible.');
+  } catch (error) {
+    console.error('MuseChat — échec de suppression de la conversation :', error);
+    const detail = error?.message ? String(error.message) : 'Erreur inconnue';
+    historyStatus('Suppression impossible : ' + detail);
   }
 }
 

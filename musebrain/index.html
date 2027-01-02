@@ -949,10 +949,14 @@ async function deleteThread(id) {
   clearTimeout(historyTimer);
   try {
     if (historyTask) await historyTask;
+    // Une synchronisation terminée peut avoir reprogrammé un nouveau timer.
+    clearTimeout(historyTimer);
     if (historyUser && historyClient) {
-      const { error } = await historyClient.from(historyTable)
-        .delete().eq('user_id', historyUser.id).eq('id', id);
+      const { data, error } = await historyClient.from(historyTable)
+        .delete().eq('user_id', historyUser.id).eq('id', id)
+        .select('id').maybeSingle();
       if (error) throw error;
+      if (!data) throw new Error('Aucune ligne supprimée dans Supabase : vérifie la session et les droits du compte.');
     }
     threads = threads.filter(item => item.id !== id);
     if (currentId === id) {
